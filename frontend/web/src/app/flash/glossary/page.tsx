@@ -340,14 +340,17 @@ export default function GlossaryPage() {
 
         {/* ═══ Search + Filters ═══ */}
         <div className="fade-in" style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input
-            className="input"
-            type="text"
-            placeholder="Search terms..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{ maxWidth: 280, fontSize: '0.85rem', padding: '10px 16px' }}
-          />
+          <div style={{ position: 'relative', maxWidth: 280 }}>
+              <svg style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input
+                className="input-pill"
+                type="text"
+                placeholder="Search terms..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                style={{ width: '100%', paddingLeft: 42 }}
+              />
+            </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {CATEGORIES.map(cat => (
               <button key={cat} onClick={() => setFilter(cat)} style={{
