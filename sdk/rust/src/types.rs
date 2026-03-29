@@ -25,6 +25,7 @@ impl Default for VaeaConfig {
 pub enum Source {
     Sdk,
     Ui,
+    Protocol,
 }
 
 impl fmt::Display for Source {
@@ -32,6 +33,7 @@ impl fmt::Display for Source {
         match self {
             Source::Sdk => write!(f, "sdk"),
             Source::Ui => write!(f, "ui"),
+            Source::Protocol => write!(f, "protocol"),
         }
     }
 }
@@ -232,10 +234,24 @@ pub const VAEA_LOOKUP_TABLE: solana_sdk::pubkey::Pubkey =
     solana_sdk::pubkey!("DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH3XpR2XEuXNJr");
 
 pub const SUPPORTED_TOKENS: &[&str] = &[
+    // Direct routes
     "SOL", "USDC", "USDT", "JitoSOL", "JupSOL", "JUP", "JLP", "cbBTC",
-    "mSOL", "bSOL", "INF", "laineSOL", "wETH",
-    "BONK", "WIF", "PYTH", "RAY", "HNT", "RNDR", "JITO", "KMNO",
+    // Synthetic — LSTs
+    "mSOL", "bSOL", "INF", "laineSOL",
+    // Synthetic — Majors
+    "TRUMP", "PENGU",
+    // Synthetic — Mid-caps
+    "BONK", "WIF", "RAY", "HNT", "RNDR", "JITO", "KMNO",
+    // Synthetic — Stablecoins
+    "PYUSD", "USDS", "USD1", "USDG", "EURC",
+    // Synthetic — Infrastructure
+    "wETH", "PYTH", "W", "ORCA",
 ];
+
+/// Fee constants — v2 Zero-CPI Standard
+pub const FEE_BPS_SDK: u16 = 2;
+pub const FEE_BPS_UI: u16 = 3;
+pub const FEE_BPS_CPI: u16 = 5;
 
 // ═══════════════════════════════════════════════════════════
 //  Extended types
@@ -274,3 +290,75 @@ pub struct BorrowMultiParams {
     pub max_fee_bps: Option<u16>,
 }
 
+// ═══════════════════════════════════════════════════════════
+//  v2: Zero-CPI Types
+// ═══════════════════════════════════════════════════════════
+
+/// Source tier for fee routing
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FlashTier {
+    Sdk = 0,
+    Ui = 1,
+    Protocol = 2,
+}
+
+impl FlashTier {
+    pub fn from_u8(v: u8) -> Option<Self> {
+        match v {
+            0 => Some(Self::Sdk),
+            1 => Some(Self::Ui),
+            2 => Some(Self::Protocol),
+            _ => None,
+        }
+    }
+
+    pub fn fee_bps(&self) -> u16 {
+        match self {
+            Self::Sdk => FEE_BPS_SDK,
+            Self::Ui => FEE_BPS_UI,
+            Self::Protocol => FEE_BPS_CPI,
+        }
+    }
+}
+
+/// On-chain FlashState v2 (98 bytes)
+#[derive(Debug, Clone)]
+pub struct FlashStateInfo {
+    /// Borrower pubkey
+    pub payer: solana_sdk::pubkey::Pubkey,
+    /// Token mint borrowed
+    pub token_mint: solana_sdk::pubkey::Pubkey,
+    /// Amount borrowed in native units
+    pub amount: u64,
+    /// Fee in native units
+    pub fee: u64,
+    /// Source tier (0=SDK, 1=UI, 2=Protocol)
+    pub source_tier: u8,
+    /// Human-readable tier
+    pub tier: FlashTier,
+    /// Slot when created
+    pub slot_created: u64,
+    /// PDA bump
+    pub bump: u8,
+}
+
+/// Per-source capacity detail
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SourceCapacity {
+    pub protocol: String,
+    pub pool: String,
+    pub available: f64,
+    pub available_usd: f64,
+    pub utilization_pct: f64,
+    pub status: String,
+}
+
+/// Aggregated capacity for a token across all sources
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AggregatedTokenCapacity {
+    #[serde(flatten)]
+    pub base: TokenCapacity,
+    pub sources: Vec<SourceCapacity>,
+    pub total_available: f64,
+    pub total_available_usd: f64,
+}

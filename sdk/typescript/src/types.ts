@@ -6,8 +6,8 @@ import { PublicKey, TransactionInstruction } from '@solana/web3.js';
 
 export interface VaeaFlashConfig {
   apiUrl?: string;
-  /** "sdk" or "ui" — affects fee calculation */
-  source?: 'sdk' | 'ui';
+  /** Fee tier: 'sdk' (2 bps), 'ui' (3 bps), or 'protocol' (5 bps) */
+  source?: 'sdk' | 'ui' | 'protocol';
 }
 
 // ═══════════════════════════════════════════════════════════

@@ -19,6 +19,14 @@ from .types import (
     VAEA_API_URL,
     VAEA_PROGRAM_ID,
     SUPPORTED_TOKENS,
+    # v2: Zero-CPI types
+    FEE_BPS_SDK,
+    FEE_BPS_UI,
+    FEE_BPS_CPI,
+    FlashTier,
+    FlashStateInfo,
+    SourceCapacity,
+    AggregatedTokenCapacity,
 )
 
 from .client import VaeaFlash
@@ -57,4 +65,12 @@ __all__ = [
     "ProfitabilityParams",
     "ProfitabilityResult",
     "ProfitabilityBreakdown",
+    # v2: Zero-CPI
+    "FEE_BPS_SDK",
+    "FEE_BPS_UI",
+    "FEE_BPS_CPI",
+    "FlashTier",
+    "FlashStateInfo",
+    "SourceCapacity",
+    "AggregatedTokenCapacity",
 ]

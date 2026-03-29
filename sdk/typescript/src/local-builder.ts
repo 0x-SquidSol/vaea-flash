@@ -121,8 +121,8 @@ export interface LocalBuildParams {
   token: string | PublicKey;
   /** Amount in human units (e.g. 1000 for 1000 SOL) */
   amount: number;
-  /** Fee source: 'sdk' (3 bps) or 'ui' (5 bps) */
-  source?: 'sdk' | 'ui';
+  /** Fee source: 'sdk' (2 bps) or 'ui' (3 bps) — v2 Zero-CPI */
+  source?: 'sdk' | 'ui' | 'protocol';
 }
 
 export interface LocalBuildResult {
@@ -175,7 +175,7 @@ export function localBuild(params: LocalBuildParams): LocalBuildResult {
   }
 
   // 2. Calculate fee
-  const feeBps = params.source === 'ui' ? FEE_BPS_UI : FEE_BPS_SDK;
+  const feeBps = params.source === 'protocol' ? FEE_BPS_CPI : params.source === 'ui' ? FEE_BPS_UI : FEE_BPS_SDK;
   const decimalsFactor = BigInt(10 ** decimals);
   const amountNative = BigInt(Math.floor(params.amount * Number(decimalsFactor)));
   const expectedFeeNative = amountNative * BigInt(feeBps) / 10_000n;
@@ -184,7 +184,7 @@ export function localBuild(params: LocalBuildParams): LocalBuildResult {
   const flashState = deriveFlashState(params.payer, tokenMint);
 
   // 4. Build begin_flash instruction data (v2: includes source_tier)
-  const sourceTier = params.source === 'ui' ? 1 : 0; // 0=SDK, 1=UI
+  const sourceTier = params.source === 'protocol' ? 2 : params.source === 'ui' ? 1 : 0; // 0=SDK, 1=UI, 2=Protocol
   const beginData = Buffer.alloc(8 + 32 + 8 + 8 + 1); // disc + mint + amount + fee + source_tier
   DISC_BEGIN_FLASH.copy(beginData, 0);
   tokenMint.toBuffer().copy(beginData, 8);

@@ -14,10 +14,24 @@ VAEA_API_URL = "https://api.vaea.fi"
 VAEA_PROGRAM_ID = "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E"
 
 SUPPORTED_TOKENS = [
+    # Direct routes
     "SOL", "USDC", "USDT", "JitoSOL", "JupSOL", "JUP", "JLP", "cbBTC",
-    "mSOL", "bSOL", "INF", "laineSOL", "wETH",
-    "BONK", "WIF", "PYTH", "RAY", "HNT", "RNDR", "JITO", "KMNO",
+    # Synthetic — LSTs
+    "mSOL", "bSOL", "INF", "laineSOL",
+    # Synthetic — Majors
+    "TRUMP", "PENGU",
+    # Synthetic — Mid-caps
+    "BONK", "WIF", "RAY", "HNT", "RNDR", "JITO", "KMNO",
+    # Synthetic — Stablecoins
+    "PYUSD", "USDS", "USD1", "USDG", "EURC",
+    # Synthetic — Infrastructure
+    "wETH", "PYTH", "W", "ORCA",
 ]
+
+# Fee constants — v2 Zero-CPI Standard
+FEE_BPS_SDK = 2
+FEE_BPS_UI = 3
+FEE_BPS_CPI = 5
 
 
 # ═══════════════════════════════════════════════════════════
@@ -54,7 +68,7 @@ class VaeaError(Exception):
 
 class VaeaConfig(BaseModel):
     api_url: str = VAEA_API_URL
-    source: str = "sdk"  # "sdk" or "ui"
+    source: str = "sdk"  # "sdk" (2 bps), "ui" (3 bps), or "protocol" (5 bps)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -159,3 +173,47 @@ class HealthResponse(BaseModel):
     timestamp: int
     components: Dict[str, Any]
     sources: Dict[str, Any]
+
+
+# ═══════════════════════════════════════════════════════════
+#  v2: Zero-CPI Types
+# ═══════════════════════════════════════════════════════════
+
+class FlashTier(str, Enum):
+    """Source tier for fee routing."""
+    SDK = "sdk"          # 2 bps
+    UI = "ui"            # 3 bps
+    PROTOCOL = "protocol" # 5 bps
+
+    def fee_bps(self) -> int:
+        return {"sdk": FEE_BPS_SDK, "ui": FEE_BPS_UI, "protocol": FEE_BPS_CPI}[self.value]
+
+
+class FlashStateInfo(BaseModel):
+    """On-chain FlashState v2 (98 bytes) — deserialized."""
+    payer: str
+    token_mint: str
+    amount: int
+    fee: int
+    source_tier: int  # 0=SDK, 1=UI, 2=Protocol
+    tier: FlashTier
+    slot_created: int
+    bump: int
+    is_active: bool
+
+
+class SourceCapacity(BaseModel):
+    """Per-source capacity detail."""
+    protocol: str
+    pool: str
+    available: float
+    available_usd: float
+    utilization_pct: float
+    status: str
+
+
+class AggregatedTokenCapacity(TokenCapacity):
+    """Aggregated capacity for a token across all sources."""
+    sources: List[SourceCapacity]
+    total_available: float
+    total_available_usd: float
