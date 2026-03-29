@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 
 // ═══════════════════════════════════════════
-//  Glossary Data — 35 terms
+//  Glossary Data — 47 terms
 // ═══════════════════════════════════════════
 
 const GLOSSARY: Term[] = [
@@ -12,20 +12,33 @@ const GLOSSARY: Term[] = [
     term: 'Flash Loan',
     category: 'Core',
     definition: 'A loan that is borrowed and repaid within a single blockchain transaction. If the borrower fails to repay, the entire transaction reverts as if it never happened. Flash loans require zero collateral because the protocol guarantees repayment at the smart contract level.',
-    related: ['Atomic Transaction', 'Collateral'],
+    related: ['Atomic Transaction', 'Collateral', 'Transaction'],
     example: 'Borrow 10,000 USDC, use it to arbitrage between two DEXes, repay 10,003 USDC (with 0.03% fee) — all in one transaction.',
   },
   {
     term: 'Atomic Transaction',
     category: 'Core',
     definition: 'A transaction where all operations either succeed together or fail together. There is no partial execution. On Solana, a transaction can contain multiple instructions that all execute atomically — if any instruction fails, the entire transaction is rolled back.',
-    related: ['Flash Loan', 'Transaction'],
+    related: ['Flash Loan', 'Transaction', 'Solana'],
+  },
+  {
+    term: 'Transaction',
+    category: 'Solana',
+    definition: 'The fundamental unit of activity on Solana. A transaction contains one or more instructions that are executed sequentially. Transactions are signed by one or more keypairs and processed by validators. Flash loan transactions typically contain 4-20 instructions (begin, borrow, user logic, repay, end).',
+    related: ['Atomic Transaction', 'Compute Units (CU)', 'Transaction Simulation'],
+    example: 'A flash loan transaction: begin_flash → borrow SOL → swap SOL→USDC on Raydium → swap USDC→SOL on Orca → repay SOL + fee → end_flash.',
+  },
+  {
+    term: 'Solana',
+    category: 'Solana',
+    definition: 'A high-performance Layer-1 blockchain known for sub-second finality and near-zero transaction fees (~$0.0001). Solana processes thousands of transactions per second using its Proof-of-History consensus mechanism. Its atomic transaction model makes it ideal for flash loans — all instructions in a transaction succeed or fail together.',
+    related: ['Transaction', 'SPL Token', 'Compute Units (CU)'],
   },
   {
     term: 'Arbitrage',
     category: 'Strategy',
     definition: 'The practice of profiting from price differences of the same asset across different markets. In DeFi, this typically means buying a token cheaply on one DEX and selling it at a higher price on another, within the same atomic transaction using a flash loan.',
-    related: ['Flash Loan', 'DEX', 'MEV'],
+    related: ['Flash Loan', 'DEX (Decentralized Exchange)', 'MEV (Maximal Extractable Value)'],
     example: 'SOL trades at $140.00 on Raydium and $140.12 on Orca — borrow SOL via flash loan, buy on Raydium, sell on Orca, repay loan, keep the profit.',
   },
   {
@@ -50,13 +63,13 @@ const GLOSSARY: Term[] = [
     term: 'DEX (Decentralized Exchange)',
     category: 'DeFi',
     definition: 'A peer-to-peer marketplace for trading tokens directly on the blockchain, without a centralized intermediary. Popular Solana DEXes include Raydium, Orca, and Jupiter. DEX liquidity is provided by liquidity pools rather than order books.',
-    related: ['AMM', 'Liquidity Pool', 'Slippage'],
+    related: ['AMM (Automated Market Maker)', 'Liquidity Pool', 'Slippage'],
   },
   {
     term: 'AMM (Automated Market Maker)',
     category: 'DeFi',
     definition: 'A type of DEX that uses mathematical formulas (usually x*y=k) to price assets instead of an order book. Traders swap against a liquidity pool rather than matching with another trader. The price adjusts automatically based on supply and demand in the pool.',
-    related: ['DEX', 'Liquidity Pool', 'Price Impact'],
+    related: ['DEX (Decentralized Exchange)', 'Liquidity Pool', 'Price Impact'],
   },
   {
     term: 'Slippage',
@@ -69,13 +82,13 @@ const GLOSSARY: Term[] = [
     term: 'Slippage Tolerance',
     category: 'Trading',
     definition: 'The maximum acceptable difference between expected and actual trade price, expressed in basis points (bps). If slippage exceeds this threshold, the transaction fails. VAEA Flash uses auto-slippage to dynamically calculate the optimal tolerance.',
-    related: ['Slippage', 'Basis Points'],
+    related: ['Slippage', 'Basis Points (bps)'],
   },
   {
     term: 'Price Impact',
     category: 'Trading',
     definition: 'The effect that a single trade has on the market price of a token. Larger trades cause greater price impact because they consume more liquidity from the pool. This is different from slippage — price impact is deterministic and can be calculated before the trade.',
-    related: ['Slippage', 'Liquidity Pool', 'AMM'],
+    related: ['Slippage', 'Liquidity Pool', 'AMM (Automated Market Maker)'],
   },
   {
     term: 'MEV (Maximal Extractable Value)',
@@ -87,13 +100,13 @@ const GLOSSARY: Term[] = [
     term: 'Sandwich Attack',
     category: 'Advanced',
     definition: 'A form of MEV where an attacker places two transactions around a victim\'s trade — one before (front-running) and one after (back-running). The attacker buys before the victim\'s trade pushes the price up, then sells after for a profit. Flash loans can be used defensively to avoid sandwich attacks by executing entire strategies atomically.',
-    related: ['MEV', 'Front-running'],
+    related: ['MEV (Maximal Extractable Value)', 'Front-running'],
   },
   {
     term: 'Direct Route',
     category: 'VAEA',
     definition: 'A VAEA Flash route type where tokens are borrowed directly from a lending protocol (Marginfi, Kamino, or Save) without any swap. Direct routes have the lowest fee (0.03%) because there is no swap cost. Tokens with direct routes: SOL, USDC, USDT, cbBTC, JitoSOL, JupSOL, JUP, JLP.',
-    related: ['Synthetic Route', 'Lending Protocol'],
+    related: ['Synthetic Route', 'Lending Protocol', 'Fee'],
   },
   {
     term: 'Synthetic Route',
@@ -105,7 +118,14 @@ const GLOSSARY: Term[] = [
     term: 'Price-vs-Quote',
     category: 'VAEA',
     definition: 'VAEA\'s method for calculating real-time swap fees. The scanner compares the fair market price (from Jupiter Price API) against the actual execution price (from Jupiter Quote API) to derive the true cost of a synthetic swap. Formula: fee = 1 - (quote_rate / fair_rate). Updated every ~60 seconds.',
-    related: ['Synthetic Route', 'Jupiter'],
+    related: ['Synthetic Route', 'Jupiter', 'Fee'],
+  },
+  {
+    term: 'Fee',
+    category: 'VAEA',
+    definition: 'The cost charged for using a flash loan. VAEA charges a protocol fee of 0.03% (3 basis points) via SDK, or 0.05% (5 bps) via UI. For synthetic routes, an additional swap fee is calculated in real-time using the Price-vs-Quote method. The total fee is deducted from the repayment amount.',
+    related: ['Basis Points (bps)', 'Direct Route', 'Synthetic Route', 'Price-vs-Quote'],
+    example: 'Flash loan 10,000 SOL via direct route: fee = 10,000 × 0.03% = 3 SOL.',
   },
   {
     term: 'Basis Points (bps)',
@@ -129,14 +149,14 @@ const GLOSSARY: Term[] = [
   {
     term: 'Lending Protocol',
     category: 'DeFi',
-    definition: 'A DeFi protocol that allows users to deposit tokens to earn yield and borrow tokens against collateral. VAEA Flash sources liquidity from three major Solana lending protocols: Marginfi, Kamino Finance, and Save (formerly Solend). These protocols hold billions of dollars in deposits.',
-    related: ['Marginfi', 'Kamino', 'Collateral'],
+    definition: 'A DeFi protocol that allows users to deposit tokens to earn yield and borrow tokens against collateral. VAEA Flash sources liquidity from three major Solana lending protocols: Marginfi, Kamino Finance, and Save. These protocols hold billions of dollars in deposits.',
+    related: ['Marginfi', 'Kamino Finance', 'Save', 'Collateral'],
   },
   {
     term: 'Marginfi',
     category: 'Protocol',
     definition: 'One of the largest lending and borrowing protocols on Solana. Marginfi holds billions in total deposits and is a primary liquidity source for VAEA Flash direct-route tokens. It supports lending for SOL, USDC, USDT, JitoSOL, and more.',
-    related: ['Lending Protocol', 'Kamino', 'Direct Route'],
+    related: ['Lending Protocol', 'Kamino Finance', 'Direct Route'],
   },
   {
     term: 'Kamino Finance',
@@ -145,16 +165,22 @@ const GLOSSARY: Term[] = [
     related: ['Lending Protocol', 'Marginfi', 'Direct Route'],
   },
   {
+    term: 'Save',
+    category: 'Protocol',
+    definition: 'Formerly known as Solend, Save is one of the earliest and largest lending protocols on Solana. It offers permissionless lending and borrowing across dozens of token pools. VAEA Flash uses Save as one of its three liquidity sources for direct-route flash loans.',
+    related: ['Lending Protocol', 'Marginfi', 'Kamino Finance'],
+  },
+  {
     term: 'Jupiter',
     category: 'Protocol',
     definition: 'Solana\'s leading DEX aggregator, routing trades across all major pools for the best price. VAEA Flash uses Jupiter for synthetic route swaps (SOL → target token) and for real-time fee calculation via the Price V3 and Quote APIs.',
-    related: ['DEX', 'Synthetic Route', 'Price-vs-Quote'],
+    related: ['DEX (Decentralized Exchange)', 'Synthetic Route', 'Price-vs-Quote'],
   },
   {
     term: 'Sanctum',
     category: 'Protocol',
     definition: 'A Solana protocol specializing in liquid staking token (LST) swaps. Sanctum enables near-zero-fee conversions between LSTs like JitoSOL, mSOL, bSOL, and INF. VAEA Flash routes LST synthetic swaps through Sanctum for minimal cost.',
-    related: ['LST', 'Synthetic Route', 'Jupiter'],
+    related: ['LST (Liquid Staking Token)', 'Synthetic Route', 'Jupiter'],
   },
   {
     term: 'LST (Liquid Staking Token)',
@@ -162,6 +188,19 @@ const GLOSSARY: Term[] = [
     definition: 'A token that represents staked SOL while remaining liquid and tradeable. Instead of locking SOL in a validator, you receive an LST (like JitoSOL, mSOL, bSOL) that appreciates in value as staking rewards accrue. LSTs can be used in DeFi while earning staking yield.',
     related: ['Sanctum', 'JitoSOL', 'mSOL'],
     example: 'Deposit 100 SOL into Jito → receive ~95 JitoSOL (which grows in value over time).',
+  },
+  {
+    term: 'JitoSOL',
+    category: 'Protocol',
+    definition: 'Jito\'s liquid staking token, representing staked SOL with added MEV rewards. JitoSOL appreciates against SOL over time as staking + MEV rewards accrue. It is one of VAEA Flash\'s direct-route tokens and also a popular collateral asset in Solana lending protocols.',
+    related: ['LST (Liquid Staking Token)', 'mSOL', 'Direct Route'],
+    example: '1 JitoSOL ≈ 1.13 SOL (the ratio increases as staking rewards accumulate).',
+  },
+  {
+    term: 'mSOL',
+    category: 'Protocol',
+    definition: 'Marinade Finance\'s liquid staking token. mSOL represents SOL staked across hundreds of validators for maximum decentralization. It accrues staking rewards over time, making 1 mSOL worth more than 1 SOL. Available via synthetic route on VAEA Flash.',
+    related: ['LST (Liquid Staking Token)', 'JitoSOL', 'Sanctum'],
   },
   {
     term: 'Compute Units (CU)',
@@ -173,13 +212,13 @@ const GLOSSARY: Term[] = [
     term: 'Priority Fee',
     category: 'Solana',
     definition: 'An optional additional fee paid per compute unit to incentivize validators to prioritize your transaction. During high-congestion periods, higher priority fees increase the chance of transaction inclusion. MEV bots typically use dynamic priority fees based on expected profit.',
-    related: ['Compute Units', 'Transaction', 'Jito Tips'],
+    related: ['Compute Units (CU)', 'Transaction', 'Jito Tips'],
   },
   {
     term: 'Jito Tips',
     category: 'Solana',
     definition: 'A payment to Jito-powered validators (via the Jito Block Engine) to guarantee transaction inclusion and ordering. Jito tips are standard in MEV on Solana, offering more reliable inclusion than standard priority fees. Tips are sent to one of Jito\'s tip accounts.',
-    related: ['Priority Fee', 'MEV'],
+    related: ['Priority Fee', 'MEV (Maximal Extractable Value)', 'JitoSOL'],
   },
   {
     term: 'Overcollateralization',
@@ -191,7 +230,7 @@ const GLOSSARY: Term[] = [
     term: 'Liquidity Pool',
     category: 'DeFi',
     definition: 'A smart contract containing paired token reserves that enable decentralized trading. Traders swap against the pool rather than a counterparty. Liquidity providers (LPs) deposit tokens into pools and earn trading fees. Pool depth determines price impact for large trades.',
-    related: ['AMM', 'DEX', 'Price Impact'],
+    related: ['AMM (Automated Market Maker)', 'DEX (Decentralized Exchange)', 'Price Impact'],
   },
   {
     term: 'TVL (Total Value Locked)',
@@ -209,19 +248,51 @@ const GLOSSARY: Term[] = [
     term: 'Front-running',
     category: 'Advanced',
     definition: 'Placing a transaction ahead of another pending transaction to profit from the anticipated price movement. On Solana, front-running is less common than on Ethereum due to the different block production model, but it can still occur through validator-level ordering.',
-    related: ['MEV', 'Sandwich Attack'],
+    related: ['MEV (Maximal Extractable Value)', 'Sandwich Attack'],
   },
   {
     term: 'Transaction Simulation',
     category: 'Solana',
     definition: 'Running a transaction against the current blockchain state without actually submitting it. Simulation uses Solana\'s simulateTransaction RPC call with sigVerify: false, allowing you to test execution, check for errors, and measure compute units — all without spending SOL. VAEA SDK includes a built-in simulate() function.',
-    related: ['Compute Units', 'Transaction'],
+    related: ['Compute Units (CU)', 'Transaction'],
   },
   {
     term: 'Cross-Program Invocation (CPI)',
     category: 'Solana',
     definition: 'When one Solana program calls another program\'s instructions within the same transaction. VAEA Flash uses CPIs to interact with lending protocols (for borrowing/repaying) and DEX programs (for swapping). CPI depth is limited to 4 levels on Solana.',
     related: ['Solana', 'Transaction'],
+  },
+  {
+    term: 'Leverage Looping',
+    category: 'Strategy',
+    definition: 'A technique to create leveraged positions by repeatedly depositing collateral and borrowing against it. With a flash loan, you can achieve 3-5x leverage in a single transaction instead of manually repeating the loop. Flash-borrow → deposit → borrow → deposit → ... → repay flash loan.',
+    related: ['Flash Loan', 'Collateral', 'Lending Protocol'],
+    example: 'Deposit 100 SOL, flash-borrow 400 SOL, deposit all 500, borrow 400 SOL, repay flash loan → you now have 5x leveraged SOL position.',
+  },
+  {
+    term: 'Yield Farming',
+    category: 'DeFi',
+    definition: 'The practice of moving assets between DeFi protocols to maximize returns. Users deposit tokens into lending protocols, liquidity pools, or vaults to earn yield from trading fees, interest, or token rewards. Flash loans can be used to instantly rebalance yield farming positions.',
+    related: ['Lending Protocol', 'Liquidity Pool', 'TVL (Total Value Locked)'],
+  },
+  {
+    term: 'Oracle',
+    category: 'DeFi',
+    definition: 'A service that feeds real-world data (like token prices) to smart contracts on the blockchain. Popular Solana oracles include Pyth and Switchboard. Lending protocols rely on oracles to determine collateral values and trigger liquidations. Oracle delays can create MEV opportunities.',
+    related: ['Lending Protocol', 'Liquidation', 'MEV (Maximal Extractable Value)'],
+    example: 'Pyth reports SOL price at $140.50 → Marginfi uses this to calculate if a position is undercollateralized.',
+  },
+  {
+    term: 'Validator',
+    category: 'Solana',
+    definition: 'A node that processes transactions and produces blocks on the Solana network. Validators stake SOL to participate in consensus and earn rewards. Jito-powered validators additionally accept tips for transaction ordering, which is widely used in MEV strategies.',
+    related: ['Solana', 'Jito Tips', 'Priority Fee'],
+  },
+  {
+    term: 'Idempotent Transaction',
+    category: 'Advanced',
+    definition: 'A transaction designed to produce the same result regardless of how many times it is submitted. In flash loan strategies, idempotent design prevents double-execution risks when transactions are retried due to network congestion. VAEA SDK builds transactions with unique nonces to ensure idempotency.',
+    related: ['Transaction', 'Atomic Transaction'],
   },
 ];
 
