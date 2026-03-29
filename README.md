@@ -29,7 +29,7 @@
   <img alt="Mainnet" src="https://img.shields.io/badge/mainnet-April%202026-29C1A2?style=flat-square" />
 </p>
 
-> **⚠️ Status:** VAEA Flash est actuellement déployé sur **Solana Devnet**. Le lancement sur **Mainnet arrive très prochainement courant avril 2026**. Les SDKs, l'API et la documentation sont production-ready — seul le programme on-chain n'est pas encore live sur mainnet.
+> **⚠️ Status:** VAEA Flash is currently deployed on **Solana Devnet**. **Mainnet launch is coming very soon in April 2026**. SDKs, API, and documentation are production-ready — only the on-chain program is not yet live on mainnet.
 
 ---
 
