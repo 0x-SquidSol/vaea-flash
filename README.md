@@ -109,6 +109,28 @@ vaea-flash-ctx = "0.1"
 
 ---
 
+## Packages
+
+VAEA ships **3 client SDKs** + **1 on-chain crate**:
+
+### Client SDKs — build & send flash loan transactions
+
+| Package | Registry | Install | Language |
+|---|---|---|---|
+| **@vaea/flash** | npm | `npm i @vaea/flash` | TypeScript |
+| **vaea-flash-sdk** | crates.io | `cargo add vaea-flash-sdk` | Rust |
+| **vaea-flash** | PyPI | `pip install vaea-flash` | Python |
+
+### On-Chain Crate — verify flash loans from your Solana program
+
+| Crate | Registry | Install | Purpose |
+|---|---|---|---|
+| **vaea-flash-ctx** | crates.io | `vaea-flash-ctx = "0.1"` | Zero-CPI verification — read FlashState PDA, 0 CPI consumed |
+
+> The SDKs are **client-side** — they build, sign, and send transactions. The `vaea-flash-ctx` crate is **on-chain** — it lets your Solana program verify a flash loan is active without consuming any CPI depth. All packages will be published after mainnet validation.
+
+---
+
 ## Quick Start
 
 ### TypeScript

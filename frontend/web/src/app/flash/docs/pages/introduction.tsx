@@ -53,12 +53,31 @@ export default function Introduction() {
       ]}
     />
 
+    <h2 id="packages" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Packages</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA ships <strong>3 client SDKs</strong> (for bots, apps, scripts) + <strong>1 on-chain crate</strong> (for Solana programs that want to verify flash loan context without CPI).</p>
+    <DocTable
+      headers={['Package', 'Registry', 'Install', 'Usage']}
+      rows={[
+        [<strong>@vaea/flash</strong>, <Tag>npm</Tag>, <code>npm i @vaea/flash</code>, 'TypeScript SDK — bots, frontends, scripts'],
+        [<strong>vaea-flash-sdk</strong>, <Tag color="coral">crates.io</Tag>, <code>cargo add vaea-flash-sdk</code>, 'Rust SDK — high-frequency bots'],
+        [<strong>vaea-flash</strong>, <Tag color="purple">PyPI</Tag>, <code>pip install vaea-flash</code>, 'Python SDK — scripts, data science'],
+      ]}
+    />
+    <p style={{ color: 'var(--text-3)', fontSize: '0.78rem', fontWeight: 600, marginTop: 16, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>On-Chain Integration</p>
+    <DocTable
+      headers={['Crate', 'Registry', 'Install', 'Usage']}
+      rows={[
+        [<strong>vaea-flash-ctx</strong>, <Tag color="coral">crates.io</Tag>, <code>vaea-flash-ctx = "0.1"</code>, 'Zero-CPI verification — read FlashState PDA from your Solana program, 0 CPI consumed'],
+      ]}
+    />
+    <Callout type="info">The 3 SDKs are <strong>client-side</strong> — they build and send transactions. The <code>vaea-flash-ctx</code> crate is <strong>on-chain</strong> — it lets your Solana program verify a VAEA flash loan is active without a CPI call. Different tools, complementary purposes.</Callout>
+
     <h2 id="audiences" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Who Is It For</h2>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 24 }}>
       {[
         { icon: '🤖', title: 'Liquidation Bots', desc: 'Flash loan collateral tokens (JitoSOL, mSOL) to liquidate lending positions without owning the asset. ~100ms with Turbo Mode.' },
         { icon: '📊', title: 'Arbitrage Bots', desc: 'Instant capital on any token pair. Flash, arb, repay — zero upfront capital. Multi-token flash for cross-pair strategies.' },
-        { icon: '🏗️', title: 'DeFi Protocols', desc: 'Integrate VAEA Flash to offer leverage, looping, or collateral swaps to your users via SDK or REST API.' },
+        { icon: '🏗️', title: 'DeFi Protocols', desc: 'Integrate via SDK or add vaea-flash-ctx to your program for Zero-CPI verification.' },
         { icon: '👨‍💻', title: 'Solo Developers', desc: 'Build with flash loans in minutes. No routing code, no pool management, no RPC lookups.' },
       ].map(a => (
         <div key={a.title} style={{ background: 'white', borderRadius: 16, padding: '16px 18px', border: '1px solid var(--border)' }}>
@@ -74,12 +93,15 @@ export default function Introduction() {
       VAEA Flash v2 (Zero-CPI) is deployed on <strong>Solana Devnet</strong>. Mainnet launch expected <strong>April 2026</strong>.
     </Callout>
     <DocTable
-      headers={['', 'Status']}
+      headers={['Component', 'Status']}
       rows={[
         ['Program v2 (Devnet)', <Tag>✅ Live</Tag>],
-        ['Zero-CPI Crate', <Tag>✅ Ready</Tag>],
-        ['TypeScript SDK v2', <Tag>✅ Built</Tag>],
         ['REST API v2', <Tag>✅ Live</Tag>],
+        ['TypeScript SDK (@vaea/flash)', <Tag>✅ Built</Tag>],
+        ['Rust SDK (vaea-flash-sdk)', <Tag>✅ Built</Tag>],
+        ['Python SDK (vaea-flash)', <Tag>✅ Built</Tag>],
+        ['Zero-CPI Crate (vaea-flash-ctx)', <Tag>✅ Ready</Tag>],
+        ['npm + crates.io + PyPI publish', <Tag color="orange">After mainnet</Tag>],
         ['Program (Mainnet)', <Tag color="orange">April 2026</Tag>],
       ]}
     />
