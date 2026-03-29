@@ -68,7 +68,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <span style={{ margin: '0 8px' }}>·</span>
         <a href="https://discord.gg/Ttp3epNM" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Discord ↗</a>
         <span style={{ margin: '0 8px' }}>·</span>
-        <a href="https://twitter.com/vaboratory" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Twitter ↗</a>
+        <a href="https://x.com/vaea_flash" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Twitter ↗</a>
       </div>
     </aside>
   );

@@ -21,7 +21,7 @@
   <a href="#quick-start">Quick Start</a> ·
   <a href="examples/">Examples</a> ·
   <a href="https://discord.gg/Ttp3epNM">Discord</a> ·
-  <a href="https://twitter.com/vaboratory">Twitter</a>
+  <a href="https://x.com/vaea_flash">Twitter</a>
 </p>
 
 <p align="center">
@@ -726,7 +726,7 @@ We welcome contributions to the SDKs, frontend, and examples. Please read our [C
 
 - 🌐 **Website:** [vaea.fi](https://vaea.fi)
 - 📖 **Docs:** [vaea.fi/flash/docs](https://vaea.fi/flash/docs)
-- 🐦 **Twitter:** [@vaboratory](https://twitter.com/vaboratory)
+- 🐦 **Twitter:** [@vaea_flash](https://x.com/vaea_flash)
 - 💬 **Discord:** [discord.gg/Ttp3epNM](https://discord.gg/Ttp3epNM)
 
 ---
