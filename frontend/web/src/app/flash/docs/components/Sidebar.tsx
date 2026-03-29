@@ -66,7 +66,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border)', fontSize: '0.65rem', color: 'var(--text-3)' }}>
         <a href="https://github.com/vaea-protocol/vaea-flash" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>GitHub ↗</a>
         <span style={{ margin: '0 8px' }}>·</span>
-        <a href="https://discord.gg/vaea" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Discord ↗</a>
+        <a href="https://discord.gg/Ttp3epNM" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Discord ↗</a>
         <span style={{ margin: '0 8px' }}>·</span>
         <a href="https://twitter.com/vaboratory" target="_blank" rel="noopener" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Twitter ↗</a>
       </div>

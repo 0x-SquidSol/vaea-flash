@@ -130,4 +130,5 @@ Builds a ready-to-sign transaction for a flash loan.
 - Dashboard: https://vaea.fi/flash
 - Documentation: https://vaea.fi/flash/docs
 - GitHub: https://github.com/vaea-protocol
+- Discord: https://discord.gg/Ttp3epNM
 - API: https://api.vaea.fi
