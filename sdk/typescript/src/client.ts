@@ -60,6 +60,12 @@ export class VaeaFlash {
   private readonly wallet?: Keypair;
   private warmCache?: WarmCache;
 
+  // M1: Simple circuit breaker — avoid hammering a dead API
+  private circuitFailures = 0;
+  private circuitOpenUntil = 0;
+  private static readonly CIRCUIT_THRESHOLD = 3;
+  private static readonly CIRCUIT_RESET_MS = 10_000;
+
   constructor(config: VaeaFlashConfig & {
     connection?: Connection;
     wallet?: Keypair;
@@ -485,11 +491,35 @@ export class VaeaFlash {
   //  HTTP helpers with proper error handling
   // ═══════════════════════════════════════════════════════════
 
+  // M1: Circuit breaker check
+  private checkCircuit(): void {
+    if (this.circuitFailures >= VaeaFlash.CIRCUIT_THRESHOLD && Date.now() < this.circuitOpenUntil) {
+      throw new VaeaError('CIRCUIT_OPEN', `API circuit breaker open. Retrying in ${Math.ceil((this.circuitOpenUntil - Date.now()) / 1000)}s.`);
+    }
+    // Auto-reset after cooldown
+    if (Date.now() >= this.circuitOpenUntil) {
+      this.circuitFailures = 0;
+    }
+  }
+
+  private recordSuccess(): void {
+    this.circuitFailures = 0;
+  }
+
+  private recordFailure(): void {
+    this.circuitFailures++;
+    if (this.circuitFailures >= VaeaFlash.CIRCUIT_THRESHOLD) {
+      this.circuitOpenUntil = Date.now() + VaeaFlash.CIRCUIT_RESET_MS;
+    }
+  }
+
   private async apiGet<T>(path: string): Promise<T> {
+    this.checkCircuit();
     try {
       const res = await fetch(`${this.apiUrl}${path}`);
       if (!res.ok) {
         const body = await res.text();
+        this.recordFailure();
         try {
           const err = JSON.parse(body);
           throw new VaeaError(
@@ -502,14 +532,17 @@ export class VaeaFlash {
           throw new VaeaError('API_ERROR', `API returned ${res.status}: ${body}`);
         }
       }
+      this.recordSuccess();
       return res.json();
     } catch (e) {
       if (e instanceof VaeaError) throw e;
+      this.recordFailure();
       throw new VaeaError('NETWORK_ERROR', `Failed to reach VAEA API: ${(e as Error).message}`);
     }
   }
 
   private async apiPost<T>(path: string, body: any): Promise<T> {
+    this.checkCircuit();
     try {
       const res = await fetch(`${this.apiUrl}${path}`, {
         method: 'POST',
@@ -518,6 +551,7 @@ export class VaeaFlash {
       });
       if (!res.ok) {
         const text = await res.text();
+        this.recordFailure();
         try {
           const err = JSON.parse(text);
           throw new VaeaError(
@@ -530,9 +564,11 @@ export class VaeaFlash {
           throw new VaeaError('API_ERROR', `API returned ${res.status}: ${text}`);
         }
       }
+      this.recordSuccess();
       return res.json();
     } catch (e) {
       if (e instanceof VaeaError) throw e;
+      this.recordFailure();
       throw new VaeaError('NETWORK_ERROR', `Failed to reach VAEA API: ${(e as Error).message}`);
     }
   }

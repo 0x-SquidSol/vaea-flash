@@ -26,7 +26,8 @@ export type VaeaErrorCode =
   | 'INVALID_AMOUNT'
   | 'INSUFFICIENT_SOL_FOR_FEE'
   | 'API_ERROR'
-  | 'NETWORK_ERROR';
+  | 'NETWORK_ERROR'
+  | 'CIRCUIT_OPEN';
 
 export class VaeaError extends Error {
   constructor(

@@ -85,7 +85,7 @@ export async function sendWithRetry(
       // Escalate priority fee on congestion
       if (reason === 'congestion') {
         priorityMicroLamports = Math.floor(priorityMicroLamports * 1.5);
-        await sleep(400); // Wait 1 slot
+        await sleep(400 * Math.pow(2, attempt - 1)); // M5: exponential backoff: 400, 800, 1600ms
       }
       // Expired: just rebuild with new blockhash (next loop iteration)
     }
