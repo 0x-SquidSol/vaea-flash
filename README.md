@@ -516,6 +516,26 @@ VAEA Flash **owns no liquidity**. It routes borrows to existing lending protocol
 
 ---
 
+## Competitive Comparison
+
+How VAEA Flash stacks up against using native flash loan CPIs directly:
+
+| Feature | VAEA Flash | Marginfi Flash | Kamino Flash |
+|---|---|---|---|
+| **Flash Loan Tokens** | 30 | ~8 | ~10 |
+| **Min Fee** | 0.03% | 0% | 0% |
+| **Synthetic Routes** (any token) | ✅ 22 tokens via swap | ❌ Pool tokens only | ❌ Pool tokens only |
+| **SDKs** | TypeScript, Rust, Python | TypeScript, Rust | TypeScript, Rust |
+| **Turbo Mode** (local build) | ✅ `borrowLocal()` <1ms | ❌ Manual PDA derivation | ❌ Manual PDA derivation |
+| **Smart Retry** | ✅ Exponential backoff | ❌ DIY | ❌ DIY |
+| **Circuit Breaker** | ✅ Built-in | ❌ DIY | ❌ DIY |
+| **Jito Bundles** | ✅ `sendVia: 'jito'` | ❌ DIY | ❌ DIY |
+| **Real-time Fees** | ✅ Live (60s refresh) | ❌ Fixed | ❌ Fixed |
+| **Profitability Check** | ✅ `isProfitable()` | ❌ DIY | ❌ DIY |
+| **TX Latency** (total) | ~100ms (`executeLocal`) | ~100ms (direct CPI) | ~100ms (direct CPI) |
+
+> **Why 0.03%?** VAEA Flash aggregates liquidity from multiple lending protocols and handles routing, swap execution, and fee calculation automatically. The 0.03% fee covers this abstraction. On a typical 0.5% arbitrage profit, you keep **0.47%** — and get access to 22 more tokens than native CPIs.
+
 ## API Reference
 
 | Method | Endpoint | Description |

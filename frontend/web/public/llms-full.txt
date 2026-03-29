@@ -116,13 +116,17 @@ Builds a ready-to-sign transaction for a flash loan.
 
 ## Comparison with Other Protocols
 
-| Feature | VAEA Flash | Marginfi Flash | Jupiter Flash |
+| Feature | VAEA Flash | Marginfi Flash | Kamino Flash |
 |---|---|---|---|
-| Tokens Supported | 30 | ~8 | ~5 |
-| Min Fee | 0.03% | 0% | Variable |
-| Synthetic Routes | ✅ Yes | ❌ No | ❌ No |
-| Multi-SDK | TS, Rust, Python | Rust only | TS only |
-| Real-time Fees | ✅ Live | ❌ Fixed | ❌ Fixed |
+| Flash Loan Tokens | 30 | ~8 | ~10 |
+| Min Fee | 0.03% | 0% | 0% |
+| Synthetic Routes (any token) | ✅ 22 tokens via swap | ❌ Pool tokens only | ❌ Pool tokens only |
+| SDKs | TypeScript, Rust, Python | TypeScript, Rust | TypeScript, Rust |
+| Turbo Mode (local build <1ms) | ✅ borrowLocal() | ❌ | ❌ |
+| Smart Retry + Circuit Breaker | ✅ Built-in | ❌ | ❌ |
+| Jito Bundle Integration | ✅ sendVia: 'jito' | ❌ | ❌ |
+| Real-time Fees | ✅ Live (60s refresh) | ❌ Fixed | ❌ Fixed |
+| TX Latency (total) | ~100ms (executeLocal) | ~100ms (direct CPI) | ~100ms (direct CPI) |
 
 ## Links
 
