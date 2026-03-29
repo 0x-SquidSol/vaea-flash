@@ -105,7 +105,7 @@ Classic CPI flash loan:                    Zero-CPI (VAEA):
 vaea-flash-ctx = "0.1"
 ```
 
-> The `vaea-flash-ctx` crate is production-ready. Will be published on **crates.io** after mainnet validation. [View source on GitHub](https://github.com/vaea-protocol/vaea-flash).
+> The `vaea-flash-ctx` crate is production-ready. All packages (`@vaea/flash` on npm, `vaea-flash-sdk` on crates.io, `vaea-flash` on PyPI) will be published after mainnet validation. [View source on GitHub](https://github.com/vaea-protocol/vaea-flash).
 
 ---
 
@@ -648,7 +648,7 @@ solana airdrop 2 --url devnet
 | Phase | Status | Description |
 |---|---|---|
 | **V2 Zero-CPI** | ✅ Live (Devnet) | Zero-CPI standard, 1,300+ tokens, 3-tier fees, 11 SDK features |
-| **Mainnet Launch** | 🔜 April 2026 | Production deployment, audit, crates.io publication |
+| **Mainnet Launch** | 🔜 April 2026 | Production deployment, audit, npm + crates.io + PyPI publication |
 | **vSOL** | 📋 R&D | Unlimited flash loans via synthetic mint/burn — zero congestion |
 
 ### ✨ vSOL — Unlimited Flash Loans (R&D)

@@ -94,6 +94,6 @@ pub struct MyFlashAction<'info> {
         </div>
       ))}
     </div>
-    <Callout type="info">The <code>vaea-flash-ctx</code> crate is production-ready and included in the VAEA monorepo. It will be published on <strong>crates.io</strong> after mainnet validation. <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>View on GitHub</a>.</Callout>
+    <Callout type="info">The <code>vaea-flash-ctx</code> crate is production-ready in the VAEA monorepo. All packages (<code>@vaea/flash</code> on npm, <code>vaea-flash-sdk</code> on crates.io, <code>vaea-flash</code> on PyPI) will be published after mainnet validation. <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>View on GitHub</a>.</Callout>
   </>);
 }
