@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | VAEA Flash",
   },
   description:
-    "Flash loan any SPL token on Solana in one atomic transaction. 30 tokens supported — SOL, USDC, wETH, JitoSOL, BONK, and more. From 0.03% fee. SDKs in TypeScript, Rust, and Python.",
+    "Flash loan any SPL token on Solana in one atomic transaction. 1,300+ tokens supported via Zero-CPI standard. From 0.02% fee. 98 bytes. 5 accounts. 11 SDK features.",
   keywords: [
     "solana flash loan",
     "flash loan",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VAEA Flash — Solana Flash Loans",
     description:
-      "Flash loan 30 tokens on Solana from 0.03% fee. SOL, USDC, wETH, JitoSOL, BONK and more. One atomic transaction.",
+      "Flash loan 1,300+ tokens on Solana from 0.02% fee. Zero-CPI standard. 98 bytes. SOL, USDC, wETH, JitoSOL, BONK and any SPL token.",
     siteName: "VAEA Flash",
     type: "website",
     url: "https://vaea.fi/flash",
@@ -110,7 +110,7 @@ export default function RootLayout({
               name: "VAEA Flash",
               url: "https://vaea.fi",
               logo: "https://vaea.fi/favicon.png",
-              description: "Universal flash loan protocol on Solana. 30 tokens, from 0.03% fee.",
+              description: "Zero-CPI flash loan standard on Solana. 1,300+ tokens, from 0.02% fee.",
               sameAs: [
                 "https://github.com/vaea-protocol",
               ],

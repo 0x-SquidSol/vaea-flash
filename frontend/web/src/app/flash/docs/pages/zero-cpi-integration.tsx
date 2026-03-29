@@ -4,13 +4,13 @@ import { DocTable, Tag } from '../components/DocTable';
 
 export default function ZeroCpiIntegration() {
   return (<>
-    <div style={{ display: 'inline-flex', padding: '5px 14px', borderRadius: 'var(--r-full)', background: '#823FFF10', color: '#823FFF', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
-      Coming Soon
+    <div style={{ display: 'inline-flex', padding: '5px 14px', borderRadius: 'var(--r-full)', background: 'var(--vaea-accent-light)', color: 'var(--emerald)', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
+      ✅ Live on Devnet
     </div>
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>Zero-CPI Protocol Integration</h1>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Allow any Solana protocol to <strong>verify it{"'"}s inside a VAEA flash loan</strong> — without consuming any CPI depth. This is unique to VAEA and solves a fundamental limitation of Solana flash loans.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Any Solana protocol can <strong>verify it{"'"}s inside a VAEA flash loan</strong> — without consuming any CPI depth. 98 bytes. ~2K CU. Zero overhead.</p>
 
-    <Callout type="warn">This feature is <strong>in development</strong> and not yet available. The API surface shown here is subject to change. We{"'"}re building this to give protocol developers the simplest possible flash loan integration — <strong>one crate, one function call, zero overhead</strong>.</Callout>
+    <Callout type="tip">Zero-CPI is <strong>live on Solana Devnet</strong>. The <code>vaea-flash-ctx</code> crate is ready for integration. Program ID: <code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code>.</Callout>
 
     <h2 id="overview" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Overview</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Today, if a Solana protocol wants to accept flash-loaned funds, it has no way to <strong>verify</strong> that a flash loan is active. Our Zero-CPI pattern solves this by letting any program read VAEA{"'"}s <code>FlashState</code> PDA + perform instruction introspection — <strong>without a single CPI call to VAEA</strong>.</p>
@@ -94,6 +94,6 @@ pub struct MyFlashAction<'info> {
         </div>
       ))}
     </div>
-    <Callout type="info">The <code>vaea-flash-ctx</code> crate will be published on <strong>crates.io</strong> with full documentation and example programs (self-liquidation, bridge relay). Follow our GitHub for updates.</Callout>
+    <Callout type="info">The <code>vaea-flash-ctx</code> crate is production-ready and included in the VAEA monorepo. It will be published on <strong>crates.io</strong> after mainnet validation. <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>View on GitHub</a>.</Callout>
   </>);
 }

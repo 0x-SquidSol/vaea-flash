@@ -7,14 +7,15 @@ export default function TurboMode() {
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>Turbo Mode</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Build flash loan instructions <strong>100% locally</strong> in <Tag color="purple">~91µs</Tag> — no API call, no HTTP, no network. 2,000× faster than a round-trip.</p>
 
-    <h2 id="comparison" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Latency Comparison</h2>
-    <DocTable headers={['SDK', 'Network Calls', 'Build Time', 'Total Latency']} rows={[
-      [<strong>VAEA Turbo</strong>, '0 HTTP + 2 RPC', <Tag color="purple">~91µs</Tag>, <Tag>~100ms</Tag>],
-      ['VAEA Standard', '1 HTTP + 2 RPC', '~5ms', '~180ms'],
-      ['Jupiter Perps', '2-3 RPC', '~15ms', '~200-400ms'],
-      ['Marginfi Flash', '3-4 RPC', '~20ms', '~300-500ms'],
-      ['Solend Flash', '4+ RPC', '~30ms', '~400-600ms'],
+    <h2 id="comparison" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>SDK Build + Send Latency</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Time from <strong>"I want a flash loan"</strong> to <strong>"TX is sent to the network"</strong>. On-chain confirmation (~400ms/slot) is the same for everyone.</p>
+    <DocTable headers={['Mode', 'RPC Calls Before Send', 'IX Build Time', 'Send-to-Network']} rows={[
+      [<strong>VAEA Turbo</strong>, '2 (blockhash + send)', <Tag color="purple">~91µs</Tag>, <Tag>~100ms</Tag>],
+      ['VAEA Standard', '3 (API + blockhash + send)', '~5ms', '~180ms'],
+      ['Direct Marginfi SDK', '5+ (banks, vaults, oracles, blockhash, send)', '~20ms', '~300-500ms'],
+      ['Direct Kamino SDK', '4+ (reserves, oracles, blockhash, send)', '~15ms', '~250-400ms'],
     ]} />
+    <Callout type="info">VAEA Turbo is faster because the VAEA SDK <strong>pre-resolves all protocol accounts</strong> (Marginfi banks, vaults, oracles) into a hardcoded local registry. Direct SDKs must fetch these accounts via RPC on every call because their state changes. The actual on-chain execution uses the same protocols — the speed gain is in TX construction, not execution.</Callout>
 
     <h2 id="code" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Code Examples</h2>
     <CodeTabs

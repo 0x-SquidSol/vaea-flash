@@ -29,6 +29,12 @@ export {
   MultiBorrowRequest,
   BorrowMultiParams,
   ExecuteOptions,
+  // v2: Zero-CPI types
+  FlashTier,
+  FlashStateInfo,
+  SourceCapacity,
+  AggregatedTokenCapacity,
+  AggregatedCapacityResponse,
 } from './types';
 
 // Extended modules
@@ -40,7 +46,7 @@ export type { ProfitabilityParams, ProfitabilityResult } from './profitability';
 export { calculateSlippageBps } from './slippage';
 export type { SlippageMode } from './slippage';
 // Turbo: local instruction builder (zero HTTP)
-export { localBuild, TOKEN_REGISTRY, FEE_BPS_SDK, FEE_BPS_UI } from './local-builder';
+export { localBuild, TOKEN_REGISTRY, FEE_BPS_SDK, FEE_BPS_UI, FEE_BPS_CPI } from './local-builder';
 export type { LocalBuildParams, LocalBuildResult } from './local-builder';
 // Jito: send flash loans via Jito Block Engine bundles
 export {

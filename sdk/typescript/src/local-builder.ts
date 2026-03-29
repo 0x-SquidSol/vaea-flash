@@ -8,7 +8,7 @@
  * - PDA seeds: [b"flash", payer, token_mint], [b"config"], [b"fee_vault"]
  * - Discriminators: sha256("global:begin_flash")[..8]
  * - Account lists: 5 fixed accounts per IX
- * - Fee: 3 bps (SDK) / 5 bps (UI) — hardcoded in programme
+ * - Fee: 2 bps (SDK) / 3 bps (UI) — v2 Zero-CPI Standard
  *
  * Zero RPC, zero HTTP, zero external dependency.
  */
@@ -28,10 +28,12 @@ import { VAEA_PROGRAM_ID } from './types';
 
 const PROGRAM_ID = new PublicKey(VAEA_PROGRAM_ID);
 
-/** SDK fee: 3 bps (0.03%) */
-export const FEE_BPS_SDK = 3;
-/** UI fee: 5 bps (0.05%) */
-export const FEE_BPS_UI = 5;
+/** SDK fee: 2 bps (0.02%) — v2 */
+export const FEE_BPS_SDK = 2;
+/** UI fee: 3 bps (0.03%) — v2 */
+export const FEE_BPS_UI = 3;
+/** Protocol CPI fee: 5 bps (0.05%) — v2 */
+export const FEE_BPS_CPI = 5;
 
 /** Token registry — all mints and decimals for local IX construction */
 export const TOKEN_REGISTRY: Record<string, { mint: PublicKey; decimals: number }> = {
@@ -181,12 +183,14 @@ export function localBuild(params: LocalBuildParams): LocalBuildResult {
   // 3. Derive PDA
   const flashState = deriveFlashState(params.payer, tokenMint);
 
-  // 4. Build begin_flash instruction data
-  const beginData = Buffer.alloc(8 + 32 + 8 + 8); // disc + mint + amount + fee
+  // 4. Build begin_flash instruction data (v2: includes source_tier)
+  const sourceTier = params.source === 'ui' ? 1 : 0; // 0=SDK, 1=UI
+  const beginData = Buffer.alloc(8 + 32 + 8 + 8 + 1); // disc + mint + amount + fee + source_tier
   DISC_BEGIN_FLASH.copy(beginData, 0);
   tokenMint.toBuffer().copy(beginData, 8);
   beginData.writeBigUInt64LE(amountNative, 40);
   beginData.writeBigUInt64LE(expectedFeeNative, 48);
+  beginData.writeUInt8(sourceTier, 56);
 
   const beginFlash = new TransactionInstruction({
     programId: PROGRAM_ID,

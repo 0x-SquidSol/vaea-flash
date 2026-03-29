@@ -14,7 +14,7 @@ export default function Simulation() {
       All fees displayed in the dashboard and returned by the API are <strong>calculated in real-time</strong> by the VAEA scanner. For synthetic routes, the scanner compares the <Tag>fair market price</Tag> (Jupiter Price API) against the <Tag>actual execution price</Tag> (Jupiter Quote) every 10 seconds.
     </p>
     <DocTable headers={['Component', 'Method', 'Update Frequency']} rows={[
-      ['VAEA Fee', <Tag>Fixed 3 bps (SDK) / 5 bps (UI)</Tag>, 'Constant'],
+      ['VAEA Fee', <Tag>Fixed 2 bps (SDK) / 3 bps (UI) / 5 bps (CPI)</Tag>, 'Constant'],
       ['Swap Cost (Direct)', 'None — borrowed directly', 'N/A'],
       ['Swap Cost (Synthetic)', <span>Price-vs-Quote: <code>1 - (quote_rate / fair_rate)</code></span>, '~60s per token'],
       ['Total Fee', <span>VAEA fee + swap cost</span>, <Tag color="sky">Live</Tag>],
@@ -24,7 +24,7 @@ export default function Simulation() {
     <h2 id="code" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Code Examples</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Simulate a direct route (SOL) and a synthetic route (WIF) to see the fee difference:</p>
     <CodeTabs
-      ts={`// Direct route — fixed 0.03% fee
+      ts={`// Direct route — fixed 0.02% fee (SDK tier)
 const solSim = await flash.simulate({
   token: 'SOL',
   amount: 5000,

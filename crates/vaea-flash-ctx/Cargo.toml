@@ -1,0 +1,10 @@
+[package]
+name = "vaea-flash-ctx"
+version = "0.1.0"
+description = "Zero-CPI Flash Loan context reader for VAEA Flash on Solana"
+edition = "2021"
+license = "Apache-2.0"
+# NOT published to crates.io until mainnet
+
+[dependencies]
+solana-program = "~1.18"

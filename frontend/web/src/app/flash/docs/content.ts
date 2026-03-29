@@ -24,9 +24,9 @@ export const SECTIONS = [
 
 export const OVERVIEW_CONTENT = {
   tagline: 'The universal flash loan layer for Solana',
-  intro: `VAEA Flash lets you borrow any SPL token — SOL, stablecoins, LSTs, mid-caps — in a single atomic transaction, with no collateral required. One SDK call, any token, from 0.03% fee, ~100ms latency.`,
+  intro: `VAEA Flash lets you borrow any SPL token — SOL, stablecoins, LSTs, mid-caps — in a single atomic transaction, with no collateral required. One SDK call, any token, from 0.02% fee, ~100ms latency.`,
   whyExists: [
-    { problem: 'Existing flash loans only cover SOL, USDC, USDT', solution: 'VAEA covers 30 tokens including LSTs, majors, stablecoins, and mid-caps' },
+    { problem: 'Existing flash loans only cover SOL, USDC, USDT', solution: 'VAEA covers 1,300+ tokens via direct + synthetic routing through Jupiter' },
     { problem: 'Each protocol has its own incompatible SDK', solution: 'One SDK, one line of code, any token' },
     { problem: 'No flash loans for mSOL, JitoSOL, BONK, TRUMP...', solution: 'Synthetic routing via Sanctum & Jupiter' },
     { problem: 'TX construction requires RPC lookups (~300ms)', solution: 'Turbo Mode: local build in ~91µs, zero HTTP calls' },
@@ -39,10 +39,10 @@ export const OVERVIEW_CONTENT = {
     { icon: '👨‍💻', title: 'Solo Developers', desc: 'Build with flash loans in minutes. No routing code, no pool management, no RPC lookups.' },
   ],
   stats: [
-    { label: 'Supported Tokens', value: '27' },
+    { label: 'Supported Tokens', value: '1,300+' },
     { label: 'Protocols Integrated', value: '4' },
     { label: 'SDKs Available', value: '3' },
-    { label: 'Min Fee (Direct)', value: '0.03%' },
+    { label: 'Min Fee (SDK)', value: '0.02%' },
   ],
 };
 
@@ -60,7 +60,7 @@ import { Connection, Keypair } from '@solana/web3.js';
 const flash = new VaeaFlash({
   connection: new Connection('https://api.mainnet-beta.solana.com'),
   wallet: Keypair.fromSecretKey(/* your key */),
-  source: 'sdk',  // 0.03% fee
+  source: 'sdk',  // 0.02% fee
 });
 
 // 2. Execute flash loan (~100ms with Turbo)
@@ -232,10 +232,10 @@ export const TURBO_MODE = {
     ]},
   ],
   comparison: [
-    { sdk: 'VAEA Turbo', calls: '0 HTTP + 2 RPC', time: '~100ms' },
-    { sdk: 'VAEA Standard', calls: '1 HTTP + 2 RPC', time: '~180ms' },
-    { sdk: 'Jupiter Perps', calls: '2-3 RPC', time: '~200-400ms' },
-    { sdk: 'Marginfi', calls: '3-4 RPC', time: '~300-500ms' },
+    { sdk: 'VAEA Turbo', calls: '2 RPC (blockhash + send)', time: '~100ms' },
+    { sdk: 'VAEA Standard', calls: '3 (API + blockhash + send)', time: '~180ms' },
+    { sdk: 'Direct Marginfi SDK', calls: '5+ RPC (banks, vaults, oracles…)', time: '~300-500ms' },
+    { sdk: 'Direct Kamino SDK', calls: '4+ RPC (reserves, oracles…)', time: '~250-400ms' },
   ],
   code: {
     typescript: `// Method 1: executeLocal() — simplest, recommended
@@ -406,7 +406,7 @@ export const PROFITABILITY = {
       'Particularly important for synthetic routes (higher fees) and high-congestion periods (expensive priority fees).',
     ]},
     { heading: 'Cost Breakdown', paragraphs: [
-      'Factors in: VAEA fee (0.03%), swap fees (synthetic only), Solana base fee (~5000 lamports), priority fee, and Jito tip.',
+      'Factors in: VAEA fee (0.02% SDK), swap fees (synthetic only), Solana base fee (~5000 lamports), priority fee, and Jito tip.',
       'All costs are denominated in the borrowed token for easy comparison with your expected revenue.',
     ]},
   ],
@@ -718,14 +718,14 @@ bps = calculate_slippage_bps("auto", "synthetic", 0.05)`,
 export const API_ENDPOINTS = [
   {
     method: 'GET', path: '/v1/capacity',
-    desc: 'Returns real-time borrowing capacity for all 30 tokens. Refreshes every 2s.',
+    desc: 'Returns real-time borrowing capacity for all registered tokens. Refreshes every 2s.',
     params: [],
     response: `{
   "tokens": [{
     "symbol": "SOL", "name": "Solana",
     "route_type": "direct", "source_protocol": "marginfi",
     "max_amount": 245000, "max_amount_usd": 36750000,
-    "fee_sdk": { "bps": 3, "pct": 0.03, "total_pct": 0.03 },
+    "fee_sdk": { "bps": 2, "pct": 0.02, "total_pct": 0.02 },
     "status": "available"
   }],
   "updated_at": 1711533600
@@ -737,7 +737,7 @@ export const API_ENDPOINTS = [
     params: [
       { name: 'token', type: 'string', required: true, desc: 'Token symbol (SOL, mSOL, TRUMP...)' },
       { name: 'amount', type: 'number', required: true, desc: 'Borrow amount in token units' },
-      { name: 'source', type: 'string', required: false, desc: '"sdk" (0.03%) or "ui" (0.05%)' },
+      { name: 'source', type: 'string', required: false, desc: '"sdk" (0.02%) or "ui" (0.03%) or "protocol" (0.05%)' },
     ],
     response: `{
   "token": "mSOL", "amount_requested": 1000,
@@ -781,7 +781,7 @@ export const API_ENDPOINTS = [
 
 export const ERRORS = [
   { code: 'INSUFFICIENT_LIQUIDITY', desc: 'Amount exceeds available pool capacity.', fix: 'Reduce amount or try another token. Check /v1/capacity.' },
-  { code: 'TOKEN_NOT_SUPPORTED', desc: 'Token not in VAEA registry (27 supported).', fix: 'Check supported tokens list. Case-sensitive.' },
+  { code: 'TOKEN_NOT_SUPPORTED', desc: 'Token not in VAEA registry.', fix: 'Any SPL token with Jupiter liquidity is supported via synthetic routing. Check token symbol spelling (case-sensitive).' },
   { code: 'FEE_TOO_HIGH', desc: 'Fee exceeds your maxFeeBps threshold.', fix: 'Increase maxFeeBps or use a direct route (lower fees).' },
   { code: 'SLIPPAGE_EXCEEDED', desc: 'Swap slippage exceeded tolerance.', fix: 'Increase slippage_bps or reduce amount. Use calculateSlippageBps().' },
   { code: 'TX_EXPIRED', desc: 'Blockhash is stale.', fix: 'Rebuild with fresh quote. Smart Retry auto-recovers this.' },
@@ -795,8 +795,8 @@ export const ERRORS = [
 export const FAQ = [
   { q: 'Do I need collateral?', a: 'No. Flash loans are uncollateralized. You borrow and repay within the same atomic transaction.' },
   { q: 'What if my TX fails mid-execution?', a: 'Nothing happens. Solana transactions are atomic — everything reverts. You only pay the base TX fee.' },
-  { q: 'How is VAEA different from Jupiter Flash Loan?', a: 'Jupiter only supports tokens on Jupiter Lend. VAEA covers 30 tokens via synthetic routing — LSTs, majors, stablecoins, and mid-caps.' },
-  { q: 'What are direct vs synthetic routes?', a: 'Direct = borrow natively (0.03% fee). Synthetic = borrow SOL, swap to target via Sanctum/Jupiter, swap back on repay (higher fee).' },
+  { q: 'How is VAEA different from Jupiter Flash Loan?', a: 'Jupiter only supports tokens on Jupiter Lend (~10). VAEA covers 1,300+ tokens via synthetic routing through Jupiter — any SPL token with liquidity.' },
+  { q: 'What are direct vs synthetic routes?', a: 'Direct = borrow natively (0.02% SDK fee). Synthetic = borrow SOL, swap to target via Jupiter, swap back on repay (higher fee). Any SPL token is supported via synthetic.' },
   { q: 'Can I flash multiple tokens at once?', a: 'Yes. borrowMulti() borrows multiple tokens atomically with a nested sandwich pattern.' },
   { q: 'What is Turbo Mode?', a: 'Turbo Mode builds instructions locally — no API calls. Reduces latency from ~180ms to ~100ms.' },
   { q: 'Is there a max borrow amount?', a: 'Limited by real-time pool liquidity. Check /v1/capacity. VAEA auto-splits across protocols.' },

@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '30 Flash Loan Tokens — Real-Time Liquidity',
-  description: 'Browse all 30 flash loan tokens on Solana. Live liquidity, fees, and prices for SOL, USDC, wETH, JitoSOL, BONK, WIF, and more. Direct and synthetic routes from 0.03%.',
+  title: 'VAEA Flash — Zero-CPI Flash Loan Standard for Solana',
+  description: 'The lightest flash loan on Solana. 98-byte state, 5 accounts, 2 bps fee. Multi-source aggregator (Marginfi + Kamino + Save) with 11 SDK features. The ERC-3156 of Solana — but better.',
   keywords: [
-    'flash loan dashboard', 'Solana flash loan tokens', 'flash loan liquidity',
+    'zero-cpi flash loan', 'Solana flash loan standard', 'flash loan aggregator',
+    'ERC-3156 Solana', 'VAEA Flash', 'lightest flash loan', 'zero CPI',
     'SOL flash loan', 'USDC flash loan', 'JitoSOL flash loan', 'mSOL flash loan',
-    'BONK flash loan', 'WIF flash loan', 'flash loan aggregator Solana',
-    'DeFi dashboard', 'flash loan fee comparison', 'Solana DeFi tokens',
+    'Marginfi flash loan', 'Kamino flash loan', 'Save flash loan',
+    'flash loan SDK', 'Solana DeFi', 'flash loan 2 bps',
   ],
   openGraph: {
-    title: '30 Flash Loan Tokens — VAEA Flash',
-    description: '30 tokens available for flash loans on Solana. Real-time liquidity and fees.',
+    title: 'VAEA Flash — Zero-CPI Flash Loan Standard',
+    description: '98 bytes. 5 accounts. 2 bps. 11 SDK features. The lightest flash loan aggregator on Solana.',
     type: 'website',
     url: 'https://vaea.fi/flash',
   },

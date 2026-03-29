@@ -20,7 +20,7 @@ export default function Architecture() {
 │  IX 4:  ... (any number of instructions)          │
 │                                                   │
 │  IX N:  end_flash(SOL)                            │
-│         → Transfer SOL + 0.03% fee back to vault  │
+│         → Transfer SOL + fee (2 bps) back to vault  │
 │         → If insufficient balance → TX REVERTS    │
 └──────────────────────────────────────────────────┘`} lang="text" />
     <Callout type="info">The <strong>atomicity guarantee</strong> means you can never end up in a state where you borrowed tokens but failed to repay. Either everything succeeds, or nothing happens. You only lose the base TX fee (~0.000005 SOL) on failure.</Callout>

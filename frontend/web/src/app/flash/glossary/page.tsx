@@ -462,7 +462,7 @@ export default function GlossaryPage() {
             Ready to use flash loans?
           </h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', marginBottom: 20, maxWidth: 500, margin: '0 auto 20px' }}>
-            Now that you know the terminology, start building with VAEA Flash. 30 tokens available, from 0.03% fee.
+            Now that you know the terminology, start building with VAEA Flash. 1,300+ tokens available, from 0.02% fee.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/flash" className="btn" style={{ padding: '12px 28px', borderRadius: 14 }}>

@@ -11,15 +11,16 @@ export default function FAQ() {
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>A flash loan lets you borrow tokens <strong>without collateral</strong>, as long as you repay within the <strong>same transaction</strong>. If repayment fails, the entire transaction reverts — you never received the tokens. The only cost on failure is the base TX fee (~0.000005 SOL).</p>
 
     <h2 id="difference" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How is VAEA different from Marginfi/Solend?</h2>
-    <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Solend', 'Jupiter']} rows={[
-      [<strong>Tokens</strong>, <Tag>27</Tag>, '6', '3', '2'],
-      [<strong>SDK Fee</strong>, <Tag>0.03%</Tag>, '0%', '0.3%', 'Variable'],
-      [<strong>SDKs</strong>, 'TS, Rust, Python', 'TS only', 'TS only', 'TS only'],
+    <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Kamino', 'Save']} rows={[
+      [<strong>Tokens</strong>, <Tag>1,300+</Tag>, '~38', '~26', '~10'],
+      [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '0%', '0%'],
+      [<strong>State Size</strong>, <Tag>98 B</Tag>, '~4,000 B', '~2,000 B', '~1,500 B'],
+      [<strong>CPI Consumed</strong>, <Tag>0</Tag>, '1-2', '1', '1'],
+      [<strong>Multi-Source</strong>, '✅', '❌', '❌', '❌'],
       [<strong>Turbo Mode</strong>, '✅', '❌', '❌', '❌'],
       [<strong>Jito Bundles</strong>, '✅ Built-in', '❌', '❌', '❌'],
       [<strong>Multi-Token Flash</strong>, '✅', '❌', '❌', '❌'],
       [<strong>Smart Retry</strong>, '✅', '❌', '❌', '❌'],
-      [<strong>Auto Fallback</strong>, '✅', '❌', '❌', '❌'],
     ]} />
 
     <h2 id="devnet" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Can I use devnet?</h2>
@@ -38,10 +39,10 @@ const flash = new VaeaFlash({
     <Callout type="warn">Jito bundles are <strong>mainnet only</strong>. You can test all other features on devnet.</Callout>
 
     <h2 id="cost" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How much does it cost?</h2>
-    <DocTable headers={['Route Type', 'VAEA Fee', 'Swap Cost', 'Total']} rows={[
-      ['Direct (SOL, USDC…)', <Tag>0.03%</Tag>, '0%', <Tag>0.03%</Tag>],
-      ['Synthetic LST (mSOL…)', <Tag>0.03%</Tag>, '~0.03%', <Tag color="sky">~0.06%</Tag>],
-      ['Synthetic Mid-cap (BONK…)', <Tag>0.03%</Tag>, '~0.08%', <Tag color="coral">~0.11%</Tag>],
+    <DocTable headers={['Route Type', 'VAEA Fee (SDK)', 'Swap Cost', 'Total']} rows={[
+      ['Direct (SOL, USDC…)', <Tag>0.02%</Tag>, '0%', <Tag>0.02%</Tag>],
+      ['Synthetic LST (mSOL…)', <Tag>0.02%</Tag>, '~0.03%', <Tag color="sky">~0.05%</Tag>],
+      ['Synthetic Mid-cap (BONK…)', <Tag>0.02%</Tag>, '~0.08%', <Tag color="coral">~0.10%</Tag>],
     ]} />
 
     <h2 id="sdk" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Which SDK should I use?</h2>

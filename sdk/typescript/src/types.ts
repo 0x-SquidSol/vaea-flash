@@ -56,7 +56,7 @@ export interface TokenCapacity {
   mint: string;
   name: string;
   decimals: number;
-  route_type: 'direct' | 'synthetic';
+  route_type: 'direct' | 'sanctum_lst' | 'synthetic';
   source_protocol: string;
   swap_protocol?: string;
   max_amount: number;
@@ -277,3 +277,57 @@ export interface ExecuteOptions {
   jito?: import('./jito').JitoConfig;
 }
 
+
+// ═══════════════════════════════════════════════════════════
+//  v2: Zero-CPI FlashState reader types
+// ═══════════════════════════════════════════════════════════
+
+/** Source tier for fee routing */
+export type FlashTier = 'sdk' | 'ui' | 'protocol';
+
+/** On-chain FlashState v2 (98 bytes) — read via readFlashState() */
+export interface FlashStateInfo {
+  /** Borrower pubkey */
+  payer: PublicKey;
+  /** Token mint borrowed */
+  tokenMint: PublicKey;
+  /** Amount borrowed in native units */
+  amount: bigint;
+  /** Fee in lamports */
+  feeLamports: bigint;
+  /** Source tier (0=SDK, 1=UI, 2=Protocol) */
+  sourceTier: number;
+  /** Human-readable tier */
+  tier: FlashTier;
+  /** Slot when created */
+  slotCreated: bigint;
+  /** PDA bump */
+  bump: number;
+  /** Whether this loan is still active (slot fresh) */
+  isActive: boolean;
+}
+
+/** Per-source capacity detail */
+export interface SourceCapacity {
+  protocol: string;
+  pool: string;
+  available: number;
+  available_usd: number;
+  utilization_pct: number;
+  status: 'available' | 'degraded' | 'offline';
+}
+
+/** Aggregated capacity for a token across all sources */
+export interface AggregatedTokenCapacity extends TokenCapacity {
+  /** Individual source breakdown */
+  sources: SourceCapacity[];
+  /** Total across all sources */
+  total_available: number;
+  total_available_usd: number;
+}
+
+/** Response from getAggregatedCapacity() */
+export interface AggregatedCapacityResponse {
+  updated_at: number;
+  tokens: AggregatedTokenCapacity[];
+}

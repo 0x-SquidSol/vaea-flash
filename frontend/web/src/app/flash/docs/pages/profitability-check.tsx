@@ -55,7 +55,7 @@ if check.recommendation == "send":
   netProfit: 0.189,            // revenue - totalCost
   breakdown: {
     revenue: 0.5,              // your expectedRevenue
-    vaeFee: 0.3,               // VAEA fee (0.03% of 1000 SOL)
+    vaeFee: 0.2,               // VAEA fee (0.02% of 1000 SOL)
     swapFees: 0,               // swap_in + swap_out (0 for direct)
     networkFee: 0.000005,      // ~5000 lamports base fee
     priorityFee: 0.001,        // your priority fee

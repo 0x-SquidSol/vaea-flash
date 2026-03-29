@@ -206,7 +206,7 @@ export default function TokenPage() {
               <div style={{ background: 'var(--bg)', borderRadius: 16, padding: 20 }}>
                 <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-3)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Fee Breakdown</div>
                 {[
-                  { label: 'VAEA Fee (0.03%)', value: `${quote.fee_breakdown.vaea_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
+                  { label: 'VAEA Fee (0.02%)', value: `${quote.fee_breakdown.vaea_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
                   ...(quote.fee_breakdown.swap_in_fee > 0 ? [
                     { label: 'Swap In (Sanctum/Jupiter)', value: `${quote.fee_breakdown.swap_in_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
                     { label: 'Swap Out', value: `${quote.fee_breakdown.swap_out_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
@@ -385,7 +385,7 @@ export default function TokenPage() {
               fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-2)',
               border: '1px solid var(--border)', textDecoration: 'none',
             }}>
-              View all 30 →
+              View all →
             </Link>
           </div>
         </div>
@@ -417,7 +417,7 @@ export default function TokenPage() {
               '@context': 'https://schema.org',
               '@type': 'FinancialProduct',
               name: `${symbol} Flash Loan`,
-              description: `Flash loan ${info?.name || symbol} (${symbol}) on Solana with VAEA Flash. ${info?.route === 'direct' ? 'Direct route, from 0.03% fee.' : 'Synthetic route, real-time fees.'}`,
+              description: `Flash loan ${info?.name || symbol} (${symbol}) on Solana with VAEA Flash. ${info?.route === 'direct' ? 'Direct route, from 0.02% fee.' : 'Synthetic route, real-time fees.'}`,
               provider: {
                 '@type': 'Organization',
                 name: 'VAEA Flash',
@@ -457,7 +457,7 @@ function getFaq(
   symbol: string, name: string, route: string,
   capacity: { fee_sdk?: { total_pct?: number }; max_amount?: number; source_protocol?: string; swap_protocol?: string } | null
 ) {
-  const feePct = capacity?.fee_sdk?.total_pct?.toFixed(2) || (route === 'direct' ? '0.03' : '~0.10');
+  const feePct = capacity?.fee_sdk?.total_pct?.toFixed(2) || (route === 'direct' ? '0.02' : '~0.10');
   const maxAmt = capacity?.max_amount ? `up to ${capacity.max_amount.toLocaleString()} ${symbol}` : `large amounts of ${symbol}`;
 
   const faqs = [
@@ -467,7 +467,7 @@ function getFaq(
     },
     {
       q: `How much does a ${symbol} flash loan cost?`,
-      a: `The current fee for a ${symbol} flash loan is ${feePct}%. ${route === 'direct' ? `This is the flat VAEA protocol fee — no swap costs since ${symbol} is borrowed directly from lending protocols.` : `This includes the VAEA protocol fee (0.03%) plus the real-time swap cost calculated from Jupiter. Fees update every ~60 seconds based on actual market liquidity.`}`,
+      a: `The current fee for a ${symbol} flash loan is ${feePct}%. ${route === 'direct' ? `This is the flat VAEA SDK fee (2 bps) — no swap costs since ${symbol} is borrowed directly from lending protocols.` : `This includes the VAEA SDK fee (0.02%) plus the real-time swap cost calculated from Jupiter. Fees update every ~60 seconds based on actual market liquidity.`}`,
     },
     {
       q: `How much ${symbol} can I borrow?`,
@@ -475,14 +475,14 @@ function getFaq(
     },
     {
       q: `What is the difference between direct and synthetic flash loans?`,
-      a: `Direct flash loans borrow tokens directly from lending protocols (Marginfi, Kamino, Save) at a fixed 0.03% fee. Synthetic flash loans borrow a base token (SOL/USDC) and swap to your target token via Sanctum or Jupiter, with fees that vary based on market liquidity.`,
+      a: `Direct flash loans borrow tokens directly from lending protocols (Marginfi, Kamino, Save) at a fixed 0.02% SDK fee (2 bps). Synthetic flash loans borrow a base token (SOL/USDC) and swap to your target token via Sanctum or Jupiter, with fees that vary based on market liquidity. UI tier is 3 bps, Protocol tier is 5 bps.`,
     },
   ];
 
   if (route === 'direct') {
     faqs.push({
       q: `Why is ${symbol} a direct route token?`,
-      a: `${name} has deep liquidity in Solana lending protocols like Marginfi and Kamino, so VAEA can borrow it directly without going through a swap. This gives you the lowest possible fee (0.03%) and fastest execution.`,
+      a: `${name} has deep liquidity in Solana lending protocols like Marginfi and Kamino, so VAEA can borrow it directly without going through a swap. This gives you the lowest possible fee (0.02% SDK) and fastest execution.`,
     });
   } else {
     faqs.push({

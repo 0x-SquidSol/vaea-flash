@@ -462,6 +462,160 @@ export class VaeaFlash {
   }
 
   // ═══════════════════════════════════════════════════════════
+  //  v2: readFlashState() — Zero-CPI on-chain state reader
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Read an active FlashState PDA from the chain.
+   *
+   * Use this to verify a flash loan is active without CPI — just pass
+   * the PDA as a read-only account and call this in your off-chain logic.
+   *
+   * Cost: 1 RPC call (~5ms). On-chain equivalent: ~2K CU via vaea-flash-ctx crate.
+   *
+   * @param payer - The borrower's public key
+   * @param tokenMint - The token mint that was borrowed
+   * @returns FlashStateInfo or null if no active loan
+   *
+   * @example
+   * ```typescript
+   * const state = await flash.readFlashState(borrower, mintSOL);
+   * if (state?.isActive) {
+   *   console.log(`Active loan: ${state.amount} of ${state.tokenMint}`);
+   * }
+   * ```
+   */
+  async readFlashState(payer: PublicKey, tokenMint: PublicKey): Promise<import('./types').FlashStateInfo | null> {
+    if (!this.connection) {
+      throw new VaeaError('API_ERROR', 'Connection is required for readFlashState().');
+    }
+
+    const PROGRAM = new PublicKey('HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E');
+
+    const [flashStatePda] = PublicKey.findProgramAddressSync(
+      [Buffer.from('flash'), payer.toBuffer(), tokenMint.toBuffer()],
+      PROGRAM,
+    );
+
+    const accountInfo = await this.connection.getAccountInfo(flashStatePda);
+    if (!accountInfo || accountInfo.data.length < 98) return null;
+
+    // Verify owner
+    if (!accountInfo.owner.equals(PROGRAM)) return null;
+
+    const data = accountInfo.data;
+    // Skip 8-byte Anchor discriminator
+    const payerKey = new PublicKey(data.subarray(8, 40));
+    const mint = new PublicKey(data.subarray(40, 72));
+    const amount = data.readBigUInt64LE(72);
+    const feeLamports = data.readBigUInt64LE(80);
+    const sourceTier = data[88];
+    const slotCreated = data.readBigUInt64LE(89);
+    const bump = data[97];
+
+    // Determine tier
+    const tierMap: Record<number, import('./types').FlashTier> = { 0: 'sdk', 1: 'ui', 2: 'protocol' };
+    const tier = tierMap[sourceTier] ?? 'sdk';
+
+    // Check slot freshness
+    const currentSlot = await this.connection.getSlot();
+    const isActive = currentSlot <= Number(slotCreated) + 2;
+
+    return {
+      payer: payerKey,
+      tokenMint: mint,
+      amount,
+      feeLamports,
+      sourceTier,
+      tier,
+      slotCreated,
+      bump,
+      isActive,
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  v2: executeSmart() — Auto multi-source routing
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Build, sign, and send a flash loan with automatic multi-source routing.
+   *
+   * The backend selects the optimal source(s) for your amount:
+   * - Small amounts → single best source
+   * - Large amounts → split across multiple sources (Marginfi + Kamino + Save)
+   *
+   * Falls back to executeLocal() if the API is unavailable.
+   *
+   * @example
+   * ```typescript
+   * const sig = await flash.executeSmart({
+   *   token: 'SOL',
+   *   amount: 50_000,  // large amount → auto-split
+   *   onFunds: async () => [myArbIx],
+   * });
+   * ```
+   */
+  async executeSmart(params: BorrowParams, options?: ExecuteOptions): Promise<string> {
+    try {
+      // Attempt API-routed execution (smart multi-source)
+      return await this.execute(params, options);
+    } catch (e) {
+      // If API is down (circuit open / network error), fallback to local
+      if (e instanceof VaeaError && (e.code === 'CIRCUIT_OPEN' || e.code === 'NETWORK_ERROR')) {
+        return this.executeLocal(params, options);
+      }
+      throw e;
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  v2: getAggregatedCapacity() — Per-source capacity breakdown
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Get capacity breakdown per source (Marginfi, Kamino, Save) for each token.
+   *
+   * Unlike getCapacity() which returns a single number, this shows exactly
+   * how much each lending protocol can provide.
+   *
+   * @example
+   * ```typescript
+   * const agg = await flash.getAggregatedCapacity();
+   * for (const token of agg.tokens) {
+   *   console.log(`${token.symbol}: ${token.total_available} total`);
+   *   for (const src of token.sources) {
+   *     console.log(`  ${src.protocol}: ${src.available}`);
+   *   }
+   * }
+   * ```
+   */
+  async getAggregatedCapacity(): Promise<import('./types').AggregatedCapacityResponse> {
+    try {
+      return await this.apiGet<import('./types').AggregatedCapacityResponse>('/v1/capacity/aggregated');
+    } catch {
+      // Fallback: wrap standard capacity with empty sources
+      const cap = await this.getCapacity();
+      return {
+        updated_at: cap.updated_at,
+        tokens: cap.tokens.map(t => ({
+          ...t,
+          sources: [{
+            protocol: t.source_protocol,
+            pool: 'main',
+            available: t.max_amount,
+            available_usd: t.max_amount_usd,
+            utilization_pct: 0,
+            status: t.status,
+          }],
+          total_available: t.max_amount,
+          total_available_usd: t.max_amount_usd,
+        })),
+      };
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
   //  ALT helper — fetch and cache our lookup table
   // ═══════════════════════════════════════════════════════════
 
