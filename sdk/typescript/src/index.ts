@@ -35,6 +35,14 @@ export {
   SourceCapacity,
   AggregatedTokenCapacity,
   AggregatedCapacityResponse,
+  // v2: Liquidity Matrix types (Phase 2)
+  MatrixResponse,
+  MatrixTokenEntry,
+  DiscoverySummary,
+  // v2: Smart Router types (Phase 3)
+  ResolvedRoute,
+  RouteCandidate,
+  RouteStrategy,
 } from './types';
 
 // Extended modules

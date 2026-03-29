@@ -64,8 +64,10 @@ export default function TokenPage() {
   const params = useParams();
   const symbol = (params.token as string) || 'SOL';
   const info = SUPPORTED_TOKENS.find(t => t.symbol.toLowerCase() === symbol.toLowerCase());
-  const colorIdx = SUPPORTED_TOKENS.findIndex(t => t.symbol.toLowerCase() === symbol.toLowerCase());
+  const colorIdx = Math.max(0, SUPPORTED_TOKENS.findIndex(t => t.symbol.toLowerCase() === symbol.toLowerCase()));
   const color = PALETTE[colorIdx % PALETTE.length];
+  // Support dynamic tokens not in SUPPORTED_TOKENS
+  const isDynamic = !info;
 
   const [amount, setAmount] = useState('1000');
   const [lang, setLang] = useState<'typescript' | 'rust' | 'python'>('typescript');
@@ -123,7 +125,7 @@ export default function TokenPage() {
             <h1 style={{ fontSize: '2rem', marginBottom: 2 }}>Flash Loan {info?.name || symbol}</h1>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <span className="tag tag-default">{symbol}</span>
-              <span className={`tag ${info?.route === 'direct' ? 'tag-emerald' : 'tag-purple'}`}>{info?.route || 'direct'} route</span>
+              <span className={`tag ${(info?.route === 'direct' || capacity?.route_type === 'direct') ? 'tag-emerald' : 'tag-purple'}`}>{(info?.route || capacity?.route_type || 'direct')} route</span>
               {capacity && <span className="tag tag-default">{capacity.source_protocol.replace('_', ' ')}</span>}
             </div>
           </div>
@@ -298,9 +300,9 @@ export default function TokenPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {[
                   { n: '1', label: `begin_flash()`, desc: `Register ${symbol} loan on-chain` },
-                  { n: '2', label: info?.route === 'direct' ? `Borrow from ${capacity?.source_protocol?.replace('_', ' ') || 'lending protocol'}` : `Borrow SOL → swap to ${symbol}`, desc: info?.route === 'direct' ? 'Direct pool withdrawal' : `Via ${capacity?.swap_protocol || 'Sanctum/Jupiter'}` },
+                  { n: '2', label: (info?.route || capacity?.route_type) === 'direct' ? `Borrow from ${capacity?.source_protocol?.replace('_', ' ') || 'lending protocol'}` : `Borrow SOL → swap to ${symbol}`, desc: (info?.route || capacity?.route_type) === 'direct' ? 'Direct pool withdrawal' : `Via ${capacity?.swap_protocol || 'Jupiter'}` },
                   { n: '3', label: 'Your logic executes', desc: 'Arb, liquidation, swap...' },
-                  { n: '4', label: `end_flash()`, desc: `Repay + ~${capacity?.fee_sdk?.total_pct?.toFixed(2) || '0.03'}% fee` },
+                  { n: '4', label: `end_flash()`, desc: `Repay + ~${capacity?.fee_sdk?.total_pct?.toFixed(2) || '0.02'}% fee` },
                 ].map(s => (
                   <div key={s.n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                     <div style={{ width: 24, height: 24, borderRadius: '50%', background: `${color}15`, color: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 900, flexShrink: 0 }}>{s.n}</div>
@@ -475,14 +477,14 @@ function getFaq(
     },
     {
       q: `What is the difference between direct and synthetic flash loans?`,
-      a: `Direct flash loans borrow tokens directly from lending protocols (Marginfi, Kamino, Save) at a fixed 0.02% SDK fee (2 bps). Synthetic flash loans borrow a base token (SOL/USDC) and swap to your target token via Sanctum or Jupiter, with fees that vary based on market liquidity. UI tier is 3 bps, Protocol tier is 5 bps.`,
+      a: `Direct flash loans borrow tokens directly from lending protocols (Marginfi, Kamino, Save, Jupiter Lend) at a fixed 0.02% SDK fee (2 bps). Synthetic flash loans borrow a bridge token (SOL/USDC/USDT) and swap to your target via Jupiter. The Smart Router automatically picks the cheapest path.`,
     },
   ];
 
   if (route === 'direct') {
     faqs.push({
       q: `Why is ${symbol} a direct route token?`,
-      a: `${name} has deep liquidity in Solana lending protocols like Marginfi and Kamino, so VAEA can borrow it directly without going through a swap. This gives you the lowest possible fee (0.02% SDK) and fastest execution.`,
+      a: `${name} has deep liquidity across Solana lending protocols (Marginfi, Kamino, Save, Jupiter Lend), so the Smart Router borrows it directly without going through a swap. This gives you the lowest possible fee (0.02% SDK) and fastest execution.`,
     });
   } else {
     faqs.push({

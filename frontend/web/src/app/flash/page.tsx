@@ -134,9 +134,9 @@ export default function FlashDashboard() {
               <Link href="#why-zero-cpi" className="btn btn-ghost">Why Zero-CPI? ↓</Link>
             </div>
             <div className="hero-stats" style={{ display: 'flex', gap: 20, fontSize: '0.82rem', color: 'var(--text-3)' }}>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>1,300+</strong> tokens</span>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>~25K</strong> CU/IX</span>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>11</strong> SDK features</span>
+              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>90+</strong> direct tokens</span>
+              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>1,300+</strong> synthetic</span>
+              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>4</strong> lending protocols</span>
               <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>0</strong> CPI consumed</span>
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function FlashDashboard() {
             <div className="tag tag-emerald" style={{ marginBottom: 14 }}>Any SPL Token</div>
             <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', marginBottom: 12 }}>Flash Loan Simulator</h2>
             <p style={{ color: 'var(--text-2)', fontSize: '0.95rem', lineHeight: 1.8, maxWidth: 540, margin: '0 auto' }}>
-              Type any token symbol. VAEA routes it — direct from lending pools, or synthetic via Jupiter. <strong style={{ color: 'var(--text)' }}>1,300+ tokens</strong> supported.
+              Type any token symbol. The Smart Router finds the cheapest path — direct from Marginfi, Kamino, Save or Jupiter Lend, or synthetic via Jupiter swap. <strong style={{ color: 'var(--text)' }}>90+ direct, 1,300+ synthetic</strong>.
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export default function FlashDashboard() {
           {!search && (
             <div style={{ textAlign: 'center', marginTop: 20 }}>
               <p style={{ color: 'var(--text-3)', fontSize: '0.82rem', marginBottom: 8 }}>
-                + <strong style={{ color: 'var(--text-2)' }}>1,300+</strong> tokens via synthetic routing through Jupiter
+                + <strong style={{ color: 'var(--text-2)' }}>1,300+</strong> tokens via synthetic routing through Jupiter. Smart Router auto-selects cheapest path.
               </p>
               <button onClick={() => setSearch(' ')} style={{ background: 'none', border: 'none', color: 'var(--emerald)', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit' }}>
                 Browse all tokens →
@@ -299,7 +299,7 @@ export default function FlashDashboard() {
 
           <div className="grid-2" style={{ gap: 14, marginBottom: 64 }}>
             {[
-              { icon: '🔗', title: 'Multi-Source Aggregator', desc: 'Aggregates Marginfi, Kamino, and Save in real-time. If no single source covers your amount, it splits across protocols automatically. Up to 50K+ SOL capacity.', color: '#FF718F' },
+              { icon: '🔗', title: 'Multi-Source Aggregator', desc: 'Aggregates Marginfi, Kamino, Save, and Jupiter Lend in real-time. The Smart Router compares ALL routes — direct and synthetic — and picks the cheapest. Splits across protocols when needed.', color: '#FF718F' },
               { icon: '🛠️', title: '11 SDK Features', desc: 'Turbo Mode, Simulate, Jito Bundles, Smart Retry, Warm Cache, Fee Guard, Auto Slippage, readFlashState, executeSmart, Multi-Token — production-grade tools built in.', color: '#8ECAE6' },
             ].map((f, i) => (
               <div key={f.title} className="card fade-in" style={{ animationDelay: `${(i + 3) * 0.08}s`, border: `1.5px solid ${f.color}20`, textAlign: 'center', padding: '32px 24px' }}>
@@ -320,22 +320,23 @@ export default function FlashDashboard() {
             <table className="vtable">
               <thead>
                 <tr>
-                  <th style={{ width: 180 }}>Metric</th>
+                  <th style={{ width: 160 }}>Metric</th>
                   <th style={{ background: 'var(--vaea-accent-light)' }}>VAEA Flash</th>
                   <th>Marginfi</th>
                   <th>Kamino</th>
                   <th>Save</th>
+                  <th>Jupiter Lend</th>
                 </tr>
               </thead>
               <tbody>
                 {[
-                  { metric: 'State Size', vaea: '98 B', marginfi: '~4,000 B', kamino: '~2,000 B', save: '~1,500 B' },
-                  { metric: 'Accounts / IX', vaea: '5', marginfi: '11', kamino: '11', save: '11' },
-                  { metric: 'CU per IX', vaea: '~25K', marginfi: '~80K', kamino: '~60K', save: '~50K' },
-                  { metric: 'CPI Consumed', vaea: '0 ✨', marginfi: '1-2', kamino: '1', save: '1' },
-                  { metric: 'Multi-Source', vaea: '✅', marginfi: '❌', kamino: '❌', save: '❌' },
-                  { metric: 'SDK Features', vaea: '11', marginfi: '1', kamino: '1', save: '1' },
-                  { metric: 'VAEA Fee', vaea: '2 bps', marginfi: '0', kamino: '0', save: '0' },
+                  { metric: 'State Size', vaea: '98 B', marginfi: '~4,000 B', kamino: '~2,000 B', save: '~1,500 B', jup: '~1,200 B' },
+                  { metric: 'Accounts / IX', vaea: '5', marginfi: '11', kamino: '11', save: '11', jup: '9' },
+                  { metric: 'CU per IX', vaea: '~25K', marginfi: '~80K', kamino: '~60K', save: '~50K', jup: '~45K' },
+                  { metric: 'CPI Consumed', vaea: '0 ✨', marginfi: '1-2', kamino: '1', save: '1', jup: '1' },
+                  { metric: 'Multi-Source', vaea: '✅', marginfi: '❌', kamino: '❌', save: '❌', jup: '❌' },
+                  { metric: 'SDK Features', vaea: '11', marginfi: '1', kamino: '1', save: '1', jup: '1' },
+                  { metric: 'Flash Fee', vaea: '2 bps', marginfi: '0', kamino: '~5 bps', save: '~5 bps', jup: '0' },
                 ].map(row => (
                   <tr key={row.metric} style={{ cursor: 'default' }}>
                     <td style={{ fontWeight: 700, fontSize: '0.82rem' }}>{row.metric}</td>
@@ -343,6 +344,7 @@ export default function FlashDashboard() {
                     <td style={{ color: 'var(--text-2)' }}>{row.marginfi}</td>
                     <td style={{ color: 'var(--text-2)' }}>{row.kamino}</td>
                     <td style={{ color: 'var(--text-2)' }}>{row.save}</td>
+                    <td style={{ color: 'var(--text-2)' }}>{row.jup}</td>
                   </tr>
                 ))}
               </tbody>
@@ -359,7 +361,7 @@ export default function FlashDashboard() {
 
           <div className="grid-3" style={{ gap: 14, marginBottom: 64 }}>
             {[
-              { n: '1', title: 'Borrow', desc: 'Request any amount of any token. VAEA aggregates the best route across Marginfi, Kamino, and Save — zero collateral, zero approval.', color: '#29C1A2' },
+              { n: '1', title: 'Borrow', desc: 'Request any amount of any token. The Smart Router evaluates all routes across Marginfi, Kamino, Save, and Jupiter Lend — zero collateral, zero approval.', color: '#29C1A2' },
               { n: '2', title: 'Execute', desc: 'Your logic runs: DEX arbitrage, self-liquidation, collateral swap, leverage looping — anything that fits in a Solana transaction.', color: '#FF9060' },
               { n: '3', title: 'Repay', desc: 'Return the borrowed amount + fee (from 0.02% SDK). If repayment fails, everything reverts atomically. Zero risk.', color: '#823FFF' },
             ].map((s, i) => (
@@ -425,7 +427,7 @@ export default function FlashDashboard() {
           <div style={{ background: 'white', borderRadius: 24, border: '1px solid var(--border)', padding: '36px 40px', marginBottom: 64 }}>
             <div className="grid-4" style={{ gap: 20, textAlign: 'center' }}>
               {[
-                { value: '1,300+', label: 'Supported Tokens' },
+                { value: '90+ / 1,300+', label: 'Direct / Synthetic Tokens' },
                 { value: '0.02%', label: 'SDK Fee' },
                 { value: '11', label: 'SDK Features' },
                 { value: 'Zero-CPI', label: 'Flash Loan Standard' },
@@ -459,7 +461,7 @@ export default function FlashDashboard() {
               { icon: '🚧', title: 'Fee Guard', desc: 'Set a max fee threshold with maxFeeBps. If the fee exceeds your limit, the SDK auto-rejects before sending.', color: '#823FFF', link: '/flash/docs/fee-guard' },
               { icon: '🎯', title: 'Auto Slippage', desc: 'Dynamic slippage per route type and price impact. Three modes: auto, aggressive, and safe — no manual tuning.', color: '#FF718F', link: '/flash/docs/auto-slippage' },
               { icon: '🔓', title: 'readFlashState', desc: 'Read the FlashState PDA on-chain to verify an active flash loan. Zero-CPI composability for any program or dApp.', color: '#29C1A2', link: '/flash/docs/zero-cpi-integration' },
-              { icon: '🧠', title: 'executeSmart', desc: 'Auto-routed multi-source execution. Splits across Marginfi + Kamino + Save for maximum capacity.', color: '#823FFF', link: '/flash/docs/routing' },
+              { icon: '🧠', title: 'executeSmart', desc: 'Smart Router evaluates ALL paths — direct borrows across 4 protocols + synthetic via SOL/USDC/USDT bridge — and picks the cheapest.', color: '#823FFF', link: '/flash/docs/routing' },
             ].map((f, i) => (
               <Link key={f.title} href={f.link} style={{ textDecoration: 'none', color: 'inherit' }}>
                 <div className="card fade-in" style={{ animationDelay: `${i * 0.06}s`, border: `1.5px solid ${f.color}20`, padding: '24px 22px', height: '100%', transition: 'border-color 0.2s, transform 0.2s', cursor: 'pointer' }}

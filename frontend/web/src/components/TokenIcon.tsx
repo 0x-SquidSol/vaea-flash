@@ -1,5 +1,7 @@
 'use client';
+import { useState } from 'react';
 
+// Static images for known tokens (highest quality)
 const ICON_MAP: Record<string, string> = {
   SOL: '/tokens/s_sol.webp',
   USDC: '/tokens/s_usdc.webp',
@@ -35,16 +37,21 @@ const ICON_MAP: Record<string, string> = {
 
 const FALLBACK_COLORS = [
   '#29C1A2', '#FF718F', '#823FFF', '#FF9060', '#8ECAE6',
+  '#9B59B6', '#E74C3C', '#3498DB', '#2ECC71', '#F39C12',
 ];
 
 interface TokenIconProps {
   symbol: string;
   size?: number;
   index?: number;
+  /** Optional external logo URL (e.g. from Jupiter Token List) */
+  logoUrl?: string;
 }
 
-export default function TokenIcon({ symbol, size = 36, index = 0 }: TokenIconProps) {
-  const src = ICON_MAP[symbol];
+export default function TokenIcon({ symbol, size = 36, index = 0, logoUrl }: TokenIconProps) {
+  const [imgError, setImgError] = useState(false);
+  const staticSrc = ICON_MAP[symbol];
+  const src = staticSrc || (logoUrl && !imgError ? logoUrl : null);
 
   return (
     <div className="token-coin" style={{ width: size, height: size }}>
@@ -56,6 +63,7 @@ export default function TokenIcon({ symbol, size = 36, index = 0 }: TokenIconPro
             width={size}
             height={size}
             style={{ borderRadius: '50%', objectFit: 'cover', display: 'block' }}
+            onError={() => setImgError(true)}
           />
         ) : (
           <div
@@ -69,7 +77,10 @@ export default function TokenIcon({ symbol, size = 36, index = 0 }: TokenIconPro
               color: '#fff',
               fontWeight: 800,
               fontSize: size * 0.36,
-              background: FALLBACK_COLORS[index % FALLBACK_COLORS.length],
+              background: FALLBACK_COLORS[
+                // Use a hash of symbol for consistent color assignment
+                Math.abs(symbol.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % FALLBACK_COLORS.length
+              ],
             }}
           >
             {symbol.slice(0, 2)}

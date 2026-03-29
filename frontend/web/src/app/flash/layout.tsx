@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'VAEA Flash — Zero-CPI Flash Loan Standard for Solana',
-  description: 'The lightest flash loan on Solana. 98-byte state, 5 accounts, 2 bps fee. Multi-source aggregator (Marginfi + Kamino + Save) with 11 SDK features. The ERC-3156 of Solana — but better.',
+  description: 'The lightest flash loan on Solana. 98-byte state, 5 accounts, 2 bps fee. Smart Router aggregator (Marginfi + Kamino + Save + Jupiter Lend) with 11 SDK features. 90+ direct, 1,300+ synthetic tokens.',
   keywords: [
     'zero-cpi flash loan', 'Solana flash loan standard', 'flash loan aggregator',
     'ERC-3156 Solana', 'VAEA Flash', 'lightest flash loan', 'zero CPI',

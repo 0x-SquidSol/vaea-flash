@@ -11,16 +11,17 @@ export default function FAQ() {
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>A flash loan lets you borrow tokens <strong>without collateral</strong>, as long as you repay within the <strong>same transaction</strong>. If repayment fails, the entire transaction reverts — you never received the tokens. The only cost on failure is the base TX fee (~0.000005 SOL).</p>
 
     <h2 id="difference" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How is VAEA different from Marginfi/Solend?</h2>
-    <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Kamino', 'Save']} rows={[
-      [<strong>Tokens</strong>, <Tag>1,300+</Tag>, '~38', '~26', '~10'],
-      [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '0%', '0%'],
-      [<strong>State Size</strong>, <Tag>98 B</Tag>, '~4,000 B', '~2,000 B', '~1,500 B'],
-      [<strong>CPI Consumed</strong>, <Tag>0</Tag>, '1-2', '1', '1'],
-      [<strong>Multi-Source</strong>, '✅', '❌', '❌', '❌'],
-      [<strong>Turbo Mode</strong>, '✅', '❌', '❌', '❌'],
-      [<strong>Jito Bundles</strong>, '✅ Built-in', '❌', '❌', '❌'],
-      [<strong>Multi-Token Flash</strong>, '✅', '❌', '❌', '❌'],
-      [<strong>Smart Retry</strong>, '✅', '❌', '❌', '❌'],
+    <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Kamino', 'Save', 'Jupiter Lend']} rows={[
+      [<strong>Tokens</strong>, <Tag>90+ / 1,300+</Tag>, '~38', '~26', '~10', '~10'],
+      [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '~5 bps', '~5 bps', '0%'],
+      [<strong>State Size</strong>, <Tag>98 B</Tag>, '~4,000 B', '~2,000 B', '~1,500 B', '~1,200 B'],
+      [<strong>CPI Consumed</strong>, <Tag>0</Tag>, '1-2', '1', '1', '1'],
+      [<strong>Multi-Source</strong>, '✅', '❌', '❌', '❌', '❌'],
+      [<strong>Smart Router</strong>, '✅', '❌', '❌', '❌', '❌'],
+      [<strong>Turbo Mode</strong>, '✅', '❌', '❌', '❌', '❌'],
+      [<strong>Jito Bundles</strong>, '✅ Built-in', '❌', '❌', '❌', '❌'],
+      [<strong>Multi-Token Flash</strong>, '✅', '❌', '❌', '❌', '❌'],
+      [<strong>Smart Retry</strong>, '✅', '❌', '❌', '❌', '❌'],
     ]} />
 
     <h2 id="devnet" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Can I use devnet?</h2>

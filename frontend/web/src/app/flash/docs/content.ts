@@ -26,7 +26,7 @@ export const OVERVIEW_CONTENT = {
   tagline: 'The universal flash loan layer for Solana',
   intro: `VAEA Flash lets you borrow any SPL token — SOL, stablecoins, LSTs, mid-caps — in a single atomic transaction, with no collateral required. One SDK call, any token, from 0.02% fee, ~100ms latency.`,
   whyExists: [
-    { problem: 'Existing flash loans only cover SOL, USDC, USDT', solution: 'VAEA covers 1,300+ tokens via direct + synthetic routing through Jupiter' },
+    { problem: 'Existing flash loans only cover specific pools per protocol', solution: 'VAEA aggregates 4 protocols (Marginfi, Kamino, Save, Jupiter Lend) — 90+ direct tokens, 1,300+ via synthetic' },
     { problem: 'Each protocol has its own incompatible SDK', solution: 'One SDK, one line of code, any token' },
     { problem: 'No flash loans for mSOL, JitoSOL, BONK, TRUMP...', solution: 'Synthetic routing via Sanctum & Jupiter' },
     { problem: 'TX construction requires RPC lookups (~300ms)', solution: 'Turbo Mode: local build in ~91µs, zero HTTP calls' },
@@ -39,7 +39,7 @@ export const OVERVIEW_CONTENT = {
     { icon: '👨‍💻', title: 'Solo Developers', desc: 'Build with flash loans in minutes. No routing code, no pool management, no RPC lookups.' },
   ],
   stats: [
-    { label: 'Supported Tokens', value: '1,300+' },
+    { label: 'Supported Tokens', value: '90+ / 1,300+' },
     { label: 'Protocols Integrated', value: '4' },
     { label: 'SDKs Available', value: '3' },
     { label: 'Min Fee (SDK)', value: '0.02%' },
@@ -795,7 +795,7 @@ export const ERRORS = [
 export const FAQ = [
   { q: 'Do I need collateral?', a: 'No. Flash loans are uncollateralized. You borrow and repay within the same atomic transaction.' },
   { q: 'What if my TX fails mid-execution?', a: 'Nothing happens. Solana transactions are atomic — everything reverts. You only pay the base TX fee.' },
-  { q: 'How is VAEA different from Jupiter Flash Loan?', a: 'Jupiter only supports tokens on Jupiter Lend (~10). VAEA covers 1,300+ tokens via synthetic routing through Jupiter — any SPL token with liquidity.' },
+  { q: 'How is VAEA different from Jupiter Flash Loan?', a: 'Jupiter Lend covers ~10 tokens with its own flash loans. VAEA aggregates Jupiter Lend + Marginfi + Kamino + Save (90+ direct tokens), and adds 1,300+ synthetic routes via Jupiter swap. The Smart Router picks the cheapest path automatically.' },
   { q: 'What are direct vs synthetic routes?', a: 'Direct = borrow natively (0.02% SDK fee). Synthetic = borrow SOL, swap to target via Jupiter, swap back on repay (higher fee). Any SPL token is supported via synthetic.' },
   { q: 'Can I flash multiple tokens at once?', a: 'Yes. borrowMulti() borrows multiple tokens atomically with a nested sandwich pattern.' },
   { q: 'What is Turbo Mode?', a: 'Turbo Mode builds instructions locally — no API calls. Reduces latency from ~180ms to ~100ms.' },

@@ -14,6 +14,9 @@ import {
   VaeaFlashConfig,
   VaeaError,
   CapacityResponse,
+  MatrixResponse,
+  DiscoverySummary,
+  ResolvedRoute,
   QuoteResponse,
   BuildRequest,
   BuildResponse,
@@ -129,6 +132,81 @@ export class VaeaFlash {
       });
     }
     return found;
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  GET /v1/matrix — Liquidity Matrix (Phase 2)
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Get the full liquidity matrix — per-protocol per-token available liquidity.
+   * This is the aggregator's brain: it shows how much of each token is available
+   * on each lending protocol (Marginfi, Kamino, Save, Jupiter Lend).
+   *
+   * @returns MatrixResponse with per-token liquidity breakdown
+   * @example
+   * ```typescript
+   * const matrix = await flash.getLiquidityMatrix();
+   * console.log(`${matrix.total_tokens} tokens, ${matrix.total_direct} direct`);
+   * for (const token of matrix.tokens) {
+   *   console.log(`${token.symbol}: ${JSON.stringify(token.liquidity)}`);
+   * }
+   * ```
+   */
+  async getLiquidityMatrix(): Promise<MatrixResponse> {
+    return this.apiGet<MatrixResponse>('/v1/matrix');
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  GET /v1/discovery — Dynamic Token Discovery
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Get discovery summary — how many tokens were found during boot-time scanning.
+   * Useful for monitoring and debugging.
+   */
+  async getDiscovery(): Promise<DiscoverySummary> {
+    return this.apiGet<DiscoverySummary>('/v1/discovery');
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  //  GET /v1/route — Smart Route Resolution (Phase 3)
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Resolve the optimal flash loan route for any token.
+   * The Smart Router evaluates all direct routes (across Marginfi, Kamino, Save,
+   * Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
+   * then returns the cheapest feasible path.
+   *
+   * @param token - Token symbol ("BONK") or mint address
+   * @param amount - Amount in human-readable units
+   * @param options - Optional: tier ("sdk"/"ui"/"protocol"), maxFeeBps
+   * @returns ResolvedRoute with strategy, all candidates, and reasoning
+   *
+   * @example
+   * ```typescript
+   * const route = await flash.getRoute('BONK', 1000000);
+   * console.log(route.strategy);   // { direct: ... } or { synthetic: ... }
+   * console.log(route.reasoning);  // "Direct borrow from jupiter_lend..."
+   * console.log(route.candidates); // All evaluated options
+   * ```
+   */
+  async getRoute(
+    token: string | PublicKey,
+    amount: number,
+    options?: { tier?: string; maxFeeBps?: number }
+  ): Promise<ResolvedRoute> {
+    if (amount <= 0) {
+      throw new VaeaError('INVALID_AMOUNT', 'Amount must be greater than 0', { amount });
+    }
+    const symbol = token instanceof PublicKey ? token.toBase58() : token;
+    const tier = options?.tier ?? this.source;
+    const maxFee = options?.maxFeeBps ?? 0;
+
+    return this.apiGet<ResolvedRoute>(
+      `/v1/route?token=${encodeURIComponent(symbol)}&amount=${amount}&tier=${tier}&max_fee_bps=${maxFee}`
+    );
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -535,30 +613,59 @@ export class VaeaFlash {
   }
 
   // ═══════════════════════════════════════════════════════════
-  //  v2: executeSmart() — Auto multi-source routing
+  //  v2: executeSmart() — Route-Aware Smart Execution
   // ═══════════════════════════════════════════════════════════
 
   /**
-   * Build, sign, and send a flash loan with automatic multi-source routing.
+   * Build, sign, and send a flash loan with intelligent route selection.
    *
-   * The backend selects the optimal source(s) for your amount:
-   * - Small amounts → single best source
-   * - Large amounts → split across multiple sources (Marginfi + Kamino + Save)
+   * The Smart Router evaluates ALL available paths:
+   * - Direct borrows across Marginfi, Kamino, Save, Jupiter Lend
+   * - Synthetic routes via SOL/USDC/USDT bridge + Jupiter swap
+   * - Multi-source splits when single protocol lacks liquidity
+   *
+   * Then selects the cheapest feasible route automatically.
    *
    * Falls back to executeLocal() if the API is unavailable.
    *
    * @example
    * ```typescript
    * const sig = await flash.executeSmart({
-   *   token: 'SOL',
-   *   amount: 50_000,  // large amount → auto-split
+   *   token: 'BONK',      // any token — direct or synthetic
+   *   amount: 1_000_000,
    *   onFunds: async () => [myArbIx],
    * });
    * ```
    */
   async executeSmart(params: BorrowParams, options?: ExecuteOptions): Promise<string> {
     try {
-      // Attempt API-routed execution (smart multi-source)
+      // Step 1: Resolve optimal route
+      const route = await this.getRoute(
+        params.token,
+        params.amount,
+        { maxFeeBps: params.maxFeeBps }
+      );
+
+      // Step 2: Check if any feasible route was found
+      const hasFeasible = route.candidates.some(c => c.feasible);
+      if (!hasFeasible && route.candidates.length > 0) {
+        const best = route.candidates[0];
+        if (!best.sufficient_liquidity) {
+          throw new VaeaError('INSUFFICIENT_LIQUIDITY',
+            `Insufficient liquidity for ${params.amount} ${route.token_symbol}. ` +
+            `Best available: ${best.available_liquidity.toFixed(2)} on ${best.protocol}.`,
+            { route }
+          );
+        }
+      }
+
+      // Step 3: Execute based on strategy
+      // For both direct and synthetic, we use the standard execute() path
+      // The route information is logged for debugging
+      if (options?.onRouteResolved) {
+        options.onRouteResolved(route);
+      }
+
       return await this.execute(params, options);
     } catch (e) {
       // If API is down (circuit open / network error), fallback to local

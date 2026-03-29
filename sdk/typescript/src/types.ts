@@ -73,6 +73,76 @@ export interface CapacityResponse {
 }
 
 // ═══════════════════════════════════════════════════════════
+//  Liquidity Matrix types (Phase 2)
+// ═══════════════════════════════════════════════════════════
+
+export interface MatrixTokenEntry {
+  mint: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  is_direct: boolean;
+  /** Per-protocol available liquidity (human-readable units) */
+  liquidity: Record<string, number>;
+  total_liquidity: number;
+  total_liquidity_usd: number;
+  cheapest_source_fee_bps: number;
+  best_protocol: string | null;
+}
+
+export interface MatrixResponse {
+  updated_at: number;
+  total_tokens: number;
+  total_direct: number;
+  protocols: string[];
+  tokens: MatrixTokenEntry[];
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Discovery types (Phase 1)
+// ═══════════════════════════════════════════════════════════
+
+export interface DiscoverySummary {
+  direct_count: number;
+  total_count: number;
+  scan_duration_ms: number;
+  protocols: string[];
+  updated_at: number;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Smart Router types (Phase 3)
+// ═══════════════════════════════════════════════════════════
+
+export type RouteStrategy =
+  | { direct: { protocol: string; pool: string; fee_bps: number } }
+  | { synthetic: { bridge_token: string; bridge_protocol: string; swap_fee_bps: number; total_fee_bps: number } };
+
+export interface RouteCandidate {
+  strategy_type: 'direct' | 'synthetic';
+  protocol: string;
+  bridge_token: string | null;
+  available_liquidity: number;
+  protocol_fee_bps: number;
+  swap_fee_bps: number;
+  vaea_fee_bps: number;
+  total_cost_bps: number;
+  total_cost_usd: number;
+  sufficient_liquidity: boolean;
+  feasible: boolean;
+}
+
+export interface ResolvedRoute {
+  token_mint: string;
+  token_symbol: string;
+  amount: number;
+  amount_usd: number;
+  strategy: RouteStrategy;
+  candidates: RouteCandidate[];
+  reasoning: string;
+}
+
+// ═══════════════════════════════════════════════════════════
 //  Quote types
 // ═══════════════════════════════════════════════════════════
 
@@ -275,6 +345,8 @@ export interface ExecuteOptions {
   sendVia?: 'rpc' | 'jito';
   /** Jito bundle configuration (only used when sendVia is 'jito') */
   jito?: import('./jito').JitoConfig;
+  /** Callback when Smart Router resolves a route (for logging/debugging) */
+  onRouteResolved?: (route: ResolvedRoute) => void;
 }
 
 
