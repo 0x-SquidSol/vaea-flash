@@ -62,7 +62,7 @@ const sig = await flash.executeLocal({
 | Feature | **VAEA Flash** | Marginfi | Kamino K-Lend | Jupiter Lend |
 |:--|:--|:--|:--|:--|
 | **Flash loan fee** | **0.03%** (SDK) | 0% | Per-reserve (variable) | 0% |
-| **Tokens supported** | **30** | ~20 (pool-dependent) | ~15 (pool-dependent) | ~15 (vault-dependent) |
+| **Tokens supported** | **30** | ~38 (pool-dependent) | ~26 (pool-dependent) | ~10 (vault-dependent) |
 | **Synthetic routing** | ✅ LSTs, mid-caps, stables | ❌ Pool tokens only | ❌ Pool tokens only | ❌ Vault tokens only |
 | **Turbo mode** | ✅ `borrowLocal()` <1ms | ❌ | ❌ | ❌ |
 | **SDK: TypeScript** | ✅ `@vaea/flash` | ✅ `@mrgnlabs/marginfi-client-v2` | ✅ `@kamino-finance/klend-sdk` | ✅ `@jup-ag/lend` |
