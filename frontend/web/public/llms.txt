@@ -1,0 +1,44 @@
+# VAEA Flash
+
+> Universal flash loan protocol on Solana. Borrow any of 30 SPL tokens in a single atomic transaction, from 0.03% fee. No collateral required.
+
+## Quick Links
+
+- [Dashboard — All 30 Tokens](https://vaea.fi/flash): Real-time liquidity, fees, prices
+- [Documentation](https://vaea.fi/flash/docs): Full protocol docs, SDK reference, API
+- [Quick Start Guide](https://vaea.fi/flash/docs/quickstart): Get started in 5 minutes
+- [Glossary](https://vaea.fi/flash/glossary): DeFi and flash loan terminology
+
+## SDKs
+
+- TypeScript: `npm install @vaea/flash` — [SDK Docs](https://vaea.fi/flash/docs/sdk-utilities)
+- Rust: `cargo add vaea-flash-sdk` — [SDK Docs](https://vaea.fi/flash/docs/sdk-utilities)
+- Python: `pip install vaea-flash` — [SDK Docs](https://vaea.fi/flash/docs/sdk-utilities)
+
+## API
+
+- Base URL: `https://api.vaea.fi`
+- [REST API Reference](https://vaea.fi/flash/docs/rest-api)
+- `GET /v1/capacity` — All token liquidity and fees
+- `GET /v1/quote?token=SOL&amount=1000` — Fee quote for a specific loan
+
+## Supported Tokens (30)
+
+### Direct Route (8 tokens, 0.03% fee)
+SOL, USDC, USDT, cbBTC, JupSOL, JitoSOL, JUP, JLP
+
+### Synthetic Route (22 tokens, variable fee)
+mSOL, bSOL, INF, laineSOL, TRUMP, PENGU, BONK, WIF, RAY, HNT, RNDR, JITO, KMNO, PYUSD, USDS, USD1, USDG, EURC, wETH, PYTH, W, ORCA
+
+## Token Pages
+
+- [SOL Flash Loan](https://vaea.fi/flash/SOL)
+- [USDC Flash Loan](https://vaea.fi/flash/USDC)
+- [wETH Flash Loan](https://vaea.fi/flash/wETH)
+- [JitoSOL Flash Loan](https://vaea.fi/flash/JitoSOL)
+- [BONK Flash Loan](https://vaea.fi/flash/BONK)
+- [WIF Flash Loan](https://vaea.fi/flash/WIF)
+
+## Optional
+
+- [llms-full.txt](https://vaea.fi/llms-full.txt): Extended context about the VAEA Flash protocol

@@ -443,6 +443,7 @@ export default function FlashDashboard() {
             {[
               { label: 'Docs', href: '/flash/docs' },
               { label: 'Tools', href: '/flash/tools' },
+              { label: 'Glossary', href: '/flash/glossary' },
               { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' },
             ].map(l => (
               <a key={l.label} href={l.href} style={{ color: 'var(--text-3)', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>

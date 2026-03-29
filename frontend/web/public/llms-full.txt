@@ -1,0 +1,133 @@
+# VAEA Flash — Full Protocol Reference
+
+> This document provides comprehensive context about the VAEA Flash protocol for AI systems. It is designed to help language models accurately answer questions about Solana flash loans using VAEA Flash.
+
+## What is VAEA Flash?
+
+VAEA Flash is a universal flash loan protocol on Solana. It allows developers to borrow any of 30 SPL tokens in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
+
+VAEA Flash is not a lending platform. It is infrastructure for developers building MEV bots, arbitrage strategies, liquidation bots, and DeFi automation.
+
+## How Flash Loans Work
+
+1. **begin_flash()** — Register the loan on-chain
+2. **Borrow** — Tokens are transferred to your wallet (direct from lending protocol, or via swap for synthetic tokens)
+3. **Your logic** — Execute any strategy: arbitrage, liquidation, collateral swap, etc.
+4. **end_flash()** — Repay the borrowed amount plus fee. If this fails, the entire transaction reverts.
+
+All four steps happen in a single Solana transaction. This is called an "atomic transaction."
+
+## Fee Structure
+
+### Direct Route (8 tokens)
+- **Fee: 0.03% (3 basis points)**
+- Tokens: SOL, USDC, USDT, cbBTC, JupSOL, JitoSOL, JUP, JLP
+- Borrowed directly from lending protocols (Marginfi, Kamino, Save)
+- No swap needed — cheapest possible fee
+
+### Synthetic Route (22 tokens)
+- **Fee: 0.03% + swap cost (varies, typically 0.01-0.40%)**
+- Tokens: mSOL, bSOL, INF, laineSOL, TRUMP, PENGU, BONK, WIF, RAY, HNT, RNDR, JITO, KMNO, PYUSD, USDS, USD1, USDG, EURC, wETH, PYTH, W, ORCA
+- VAEA borrows a base token (SOL or USDC), swaps to target token via Jupiter or Sanctum
+- Swap cost is calculated in real-time using the Price-vs-Quote method
+- After your logic runs, it swaps back and repays
+
+### Real-Time Fee Calculation
+Fees for synthetic tokens are not hardcoded. The VAEA scanner calculates real fees every 60 seconds by:
+1. Fetching the fair market price from Jupiter Price API V3
+2. Fetching the actual execution price from Jupiter Quote API
+3. Computing: `swap_fee = 1 - (quote_rate / fair_rate)`
+
+## SDKs
+
+### TypeScript
+```bash
+npm install @vaea/flash
+```
+```typescript
+import { VaeaFlash } from '@vaea/flash';
+
+const flash = new VaeaFlash({ apiUrl: 'https://api.vaea.fi', source: 'sdk' });
+const quote = await flash.getQuote('SOL', 5000);
+const sig = await flash.execute({
+  token: 'SOL',
+  amount: 5000,
+  onFunds: async (ixs) => {
+    ixs.push(myArbitrageIx);
+    return ixs;
+  }
+});
+```
+
+### Rust
+```bash
+cargo add vaea-flash-sdk
+```
+```rust
+use vaea_flash_sdk::{VaeaFlash, BorrowParams};
+
+let flash = VaeaFlash::with_rpc("https://api.vaea.fi", &rpc_url, &payer)?;
+let sig = flash.execute(BorrowParams {
+    token: "SOL".into(),
+    amount: 5000.0,
+    instructions: vec![my_arb_ix],
+    slippage_bps: Some(50),
+    max_fee_bps: None,
+}).await?;
+```
+
+### Python
+```bash
+pip install vaea-flash
+```
+```python
+from vaea_flash import VaeaFlash, VaeaConfig
+
+async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi")) as flash:
+    quote = await flash.get_quote("SOL", 5000)
+    result = await flash.borrow(token="SOL", amount=5000, user_instructions=[my_arb_ix])
+```
+
+## REST API
+
+Base URL: `https://api.vaea.fi`
+
+### GET /v1/capacity
+Returns all 30 tokens with real-time liquidity, fees, and prices.
+
+### GET /v1/quote?token=SOL&amount=1000&source=sdk
+Returns exact fee breakdown for a specific loan.
+
+Response includes:
+- `fee_breakdown.vaea_fee` — Protocol fee
+- `fee_breakdown.swap_in_fee` — Swap cost (synthetic only)
+- `fee_breakdown.total_fee_pct` — Total fee percentage
+- `fee_breakdown.total_fee_usd` — Total fee in USD
+
+### POST /v1/build-tx
+Builds a ready-to-sign transaction for a flash loan.
+
+## Common Use Cases
+
+1. **Arbitrage** — Buy cheap on one DEX, sell high on another, repay flash loan
+2. **Liquidations** — Borrow tokens to liquidate an undercollateralized position
+3. **Collateral Swaps** — Swap collateral in a lending position without closing it
+4. **Self-Liquidation** — Use flash loan to close your own leveraged position safely
+
+## Comparison with Other Protocols
+
+| Feature | VAEA Flash | Marginfi Flash | Jupiter Flash |
+|---|---|---|---|
+| Tokens Supported | 30 | ~8 | ~5 |
+| Min Fee | 0.03% | 0% | Variable |
+| Synthetic Routes | ✅ Yes | ❌ No | ❌ No |
+| Multi-SDK | TS, Rust, Python | Rust only | TS only |
+| Real-time Fees | ✅ Live | ❌ Fixed | ❌ Fixed |
+
+## Links
+
+- Website: https://vaea.fi
+- Dashboard: https://vaea.fi/flash
+- Documentation: https://vaea.fi/flash/docs
+- GitHub: https://github.com/vaea-protocol
+- API: https://api.vaea.fi

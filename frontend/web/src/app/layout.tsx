@@ -101,6 +101,38 @@ export default function RootLayout({
             }),
           }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "VAEA Flash",
+              url: "https://vaea.fi",
+              logo: "https://vaea.fi/favicon.png",
+              description: "Universal flash loan protocol on Solana. 30 tokens, from 0.03% fee.",
+              sameAs: [
+                "https://github.com/vaea-protocol",
+              ],
+            }),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "VAEA Flash",
+              url: "https://vaea.fi",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: "https://vaea.fi/flash/{search_term_string}",
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
       </body>
     </html>
   );

@@ -428,6 +428,22 @@ export default function TokenPage() {
             }),
           }}
         />
+
+        {/* ═══ JSON-LD: Breadcrumbs ═══ */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'VAEA Flash', item: 'https://vaea.fi' },
+                { '@type': 'ListItem', position: 2, name: 'Flash Loans', item: 'https://vaea.fi/flash' },
+                { '@type': 'ListItem', position: 3, name: `${symbol} Flash Loan`, item: `https://vaea.fi/flash/${symbol}` },
+              ],
+            }),
+          }}
+        />
       </div>
     </div>
   );

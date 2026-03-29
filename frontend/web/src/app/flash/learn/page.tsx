@@ -185,7 +185,7 @@ export default function LearnPage() {
         <div className="mx" style={{ maxWidth: 560, textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.4rem, 3.5vw, 1.8rem)', fontWeight: 900, marginBottom: 12 }}>Ready to Build?</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.95rem', lineHeight: 1.8, marginBottom: 24 }}>
-            VAEA Flash supports {27}+ tokens on Solana with SDKs in TypeScript, Rust, and Python.
+            VAEA Flash supports 30 tokens on Solana with SDKs in TypeScript, Rust, and Python.
             Integrate flash loans in under 5 minutes.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -204,6 +204,7 @@ export default function LearnPage() {
               { label: 'Docs', href: '/flash/docs' },
               { label: 'Dashboard', href: '/flash' },
               { label: 'Tools', href: '/flash/tools' },
+              { label: 'Glossary', href: '/flash/glossary' },
               { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' },
             ].map(l => (
               <a key={l.label} href={l.href} style={{ color: 'var(--text-3)', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>
