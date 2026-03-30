@@ -6,7 +6,7 @@ const STEPS = [
   { n: '01', label: 'Detect low health factor', desc: 'Monitor your position — when health factor drops below your threshold, trigger self-liquidation.' },
   { n: '02', label: 'Flash borrow repayment token', desc: 'VAEA borrows the exact tokens needed to repay your debt on the lending protocol.' },
   { n: '03', label: 'Repay your debt', desc: 'The borrowed amount repays your loan on Marginfi, Kamino, or Drift — unlocking your collateral.' },
-  { n: '04', label: 'Withdraw & swap', desc: 'Collateral is withdrawn, swapped to repay the flash loan. You keep the rest — 0.03% fee only.' },
+  { n: '04', label: 'Withdraw & swap', desc: 'Collateral is withdrawn, swapped to repay the flash loan. You keep the rest — 0.02% fee only.' },
 ];
 
 export default function SelfLiquidationPage() {
@@ -26,7 +26,7 @@ export default function SelfLiquidationPage() {
             </h1>
             <p style={{ color: 'var(--text-2)', fontSize: '1rem', lineHeight: 1.75, maxWidth: 420, marginBottom: 24 }}>
               When your health factor drops, lending protocols charge a <strong style={{ color: '#FF718F' }}>5-15% liquidation penalty</strong>. 
-              Self-liquidate with VAEA and pay only <strong style={{ color: 'var(--emerald)' }}>0.03%</strong>.
+              Self-liquidate with VAEA and pay only <strong style={{ color: 'var(--emerald)' }}>0.02%</strong>.
             </p>
             <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
               <div style={{ background: 'var(--bg)', borderRadius: 'var(--r)', padding: '14px 20px', textAlign: 'center' }}>
@@ -35,7 +35,7 @@ export default function SelfLiquidationPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-3)', fontSize: '1.2rem' }}>→</div>
               <div style={{ background: '#29C1A208', borderRadius: 'var(--r)', padding: '14px 20px', textAlign: 'center', border: '1px solid #29C1A215' }}>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#29C1A2' }}>0.03%</div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#29C1A2' }}>0.02%</div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-3)', fontWeight: 600 }}>VAEA Flash fee</div>
               </div>
             </div>
@@ -59,8 +59,8 @@ export default function SelfLiquidationPage() {
               </div>
               <span style={{ color: 'var(--text-3)' }}>→</span>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#29C1A2' }}>$4.50</div>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>0.03% VAEA fee</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#29C1A2' }}>$3.00</div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>0.02% VAEA fee</div>
               </div>
             </div>
           </div>
@@ -87,8 +87,8 @@ export default function SelfLiquidationPage() {
             <p style={{ color: 'var(--text)', fontSize: '0.95rem', lineHeight: 1.8, maxWidth: 640 }}>
               Your <strong>$5,000 SOL</strong> position on Marginfi hits health factor 1.05. 
               A liquidation bot would take <strong style={{ color: '#FF718F' }}>$500-$750</strong> as penalty (10-15%). 
-              With VAEA Self-Liquidation, you pay <strong style={{ color: '#29C1A2' }}>$1.50</strong> (0.03%). 
-              That's up to <strong>$748.50 saved</strong> — money that stays in your wallet.
+              With VAEA Self-Liquidation, you pay <strong style={{ color: '#29C1A2' }}>$1.00</strong> (0.02%). 
+              That's up to <strong>$749 saved</strong> — money that stays in your wallet.
             </p>
           </div>
         </section>

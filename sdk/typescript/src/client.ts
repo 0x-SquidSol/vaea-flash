@@ -58,7 +58,7 @@ import { calculateProfitability, ProfitabilityParams, ProfitabilityResult } from
  */
 export class VaeaFlash {
   private readonly apiUrl: string;
-  private readonly source: 'sdk' | 'ui';
+  private readonly source: 'sdk' | 'ui' | 'protocol';
   private readonly connection?: Connection;
   private readonly wallet?: Keypair;
   private warmCache?: WarmCache;
@@ -141,7 +141,7 @@ export class VaeaFlash {
   /**
    * Get the full liquidity matrix — per-protocol per-token available liquidity.
    * This is the aggregator's brain: it shows how much of each token is available
-   * on each lending protocol (Marginfi, Kamino, Save, Jupiter Lend).
+   * on each lending protocol (Marginfi, Kamino, Jupiter Lend).
    *
    * @returns MatrixResponse with per-token liquidity breakdown
    * @example
@@ -175,7 +175,7 @@ export class VaeaFlash {
 
   /**
    * Resolve the optimal flash loan route for any token.
-   * The Smart Router evaluates all direct routes (across Marginfi, Kamino, Save,
+   * The Smart Router evaluates all direct routes (across Marginfi, Kamino,
    * Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
    * then returns the cheapest feasible path.
    *
@@ -620,7 +620,7 @@ export class VaeaFlash {
    * Build, sign, and send a flash loan with intelligent route selection.
    *
    * The Smart Router evaluates ALL available paths:
-   * - Direct borrows across Marginfi, Kamino, Save, Jupiter Lend
+    * - Direct borrows across Marginfi, Kamino, Jupiter Lend
    * - Synthetic routes via SOL/USDC/USDT bridge + Jupiter swap
    * - Multi-source splits when single protocol lacks liquidity
    *
@@ -681,7 +681,7 @@ export class VaeaFlash {
   // ═══════════════════════════════════════════════════════════
 
   /**
-   * Get capacity breakdown per source (Marginfi, Kamino, Save) for each token.
+   * Get capacity breakdown per source (Marginfi, Kamino, Jupiter Lend) for each token.
    *
    * Unlike getCapacity() which returns a single number, this shows exactly
    * how much each lending protocol can provide.

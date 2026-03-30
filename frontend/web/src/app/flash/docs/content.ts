@@ -26,7 +26,7 @@ export const OVERVIEW_CONTENT = {
   tagline: 'The universal flash loan layer for Solana',
   intro: `VAEA Flash lets you borrow any SPL token — SOL, stablecoins, LSTs, mid-caps — in a single atomic transaction, with no collateral required. One SDK call, any token, from 0.02% fee, ~100ms latency.`,
   whyExists: [
-    { problem: 'Existing flash loans only cover specific pools per protocol', solution: 'VAEA aggregates 4 protocols (Marginfi, Kamino, Save, Jupiter Lend) — 90+ direct tokens, 1,300+ via synthetic' },
+    { problem: 'Existing flash loans only cover specific pools per protocol', solution: 'VAEA aggregates 3 protocols (Marginfi, Kamino, Jupiter Lend) — 120+ direct tokens, any SPL via synthetic' },
     { problem: 'Each protocol has its own incompatible SDK', solution: 'One SDK, one line of code, any token' },
     { problem: 'No flash loans for mSOL, JitoSOL, BONK, TRUMP...', solution: 'Synthetic routing via Sanctum & Jupiter' },
     { problem: 'TX construction requires RPC lookups (~300ms)', solution: 'Turbo Mode: local build in ~91µs, zero HTTP calls' },
@@ -39,8 +39,8 @@ export const OVERVIEW_CONTENT = {
     { icon: '👨‍💻', title: 'Solo Developers', desc: 'Build with flash loans in minutes. No routing code, no pool management, no RPC lookups.' },
   ],
   stats: [
-    { label: 'Supported Tokens', value: '90+ / 1,300+' },
-    { label: 'Protocols Integrated', value: '4' },
+    { label: 'Supported Tokens', value: '120+ / Any SPL' },
+    { label: 'Protocols Integrated', value: '3' },
     { label: 'SDKs Available', value: '3' },
     { label: 'Min Fee (SDK)', value: '0.02%' },
   ],
@@ -171,27 +171,27 @@ if result.recommendation == "send":
 };
 
 export const TOKENS_DIRECT = [
-  { symbol: 'SOL', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Save' },
-  { symbol: 'USDC', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Save' },
-  { symbol: 'USDT', source: 'Marginfi', fee: '0%', fallback: 'Save' },
-  { symbol: 'cbBTC', source: 'Kamino', fee: '0%', fallback: '—' },
-  { symbol: 'JupSOL', source: 'Marginfi', fee: '0%', fallback: '—' },
-  { symbol: 'JitoSOL', source: 'Marginfi', fee: '0%', fallback: '—' },
-  { symbol: 'JUP', source: 'Marginfi', fee: '0%', fallback: '—' },
-  { symbol: 'JLP', source: 'Kamino', fee: '0%', fallback: '—' },
+  { symbol: 'SOL', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Jupiter Lend' },
+  { symbol: 'USDC', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Jupiter Lend' },
+  { symbol: 'USDT', source: 'Marginfi', fee: '0%', fallback: 'Kamino' },
+  { symbol: 'mSOL', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Jupiter Lend' },
+  { symbol: 'bSOL', source: 'Marginfi', fee: '0%', fallback: 'Kamino' },
+  { symbol: 'JitoSOL', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Jupiter Lend' },
+  { symbol: 'JupSOL', source: 'Marginfi', fee: '0%', fallback: 'Jupiter Lend' },
+  { symbol: 'cbBTC', source: 'Kamino', fee: '0%', fallback: 'Jupiter Lend' },
+  { symbol: 'JUP', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Jupiter Lend' },
+  { symbol: 'JLP', source: 'Kamino', fee: '0%', fallback: 'Jupiter Lend' },
+  { symbol: 'BONK', source: 'Marginfi', fee: '0%', fallback: '—' },
 ];
 
 export const TOKENS_SYNTHETIC = [
   // LSTs via Sanctum
-  { symbol: 'mSOL', swap: 'Sanctum', slippage: '~0.03%', totalFee: '~0.09%' },
-  { symbol: 'bSOL', swap: 'Sanctum', slippage: '~0.03%', totalFee: '~0.09%' },
-  { symbol: 'INF', swap: 'Sanctum', slippage: '~0.02%', totalFee: '~0.08%' },
-  { symbol: 'laineSOL', swap: 'Sanctum', slippage: '~0.05%', totalFee: '~0.11%' },
+  { symbol: 'INF', swap: 'Sanctum', slippage: '~0.02%', totalFee: '~0.04%' },
+  { symbol: 'laineSOL', swap: 'Sanctum', slippage: '~0.05%', totalFee: '~0.07%' },
   // Majors via Jupiter
-  { symbol: 'TRUMP', swap: 'Jupiter', slippage: '~0.1%', totalFee: '~0.16%' },
-  { symbol: 'PENGU', swap: 'Jupiter', slippage: '~0.1%', totalFee: '~0.16%' },
+  { symbol: 'TRUMP', swap: 'Jupiter', slippage: '~0.1%', totalFee: '~0.12%' },
+  { symbol: 'PENGU', swap: 'Jupiter', slippage: '~0.1%', totalFee: '~0.12%' },
   // Mid-caps via Jupiter
-  { symbol: 'BONK', swap: 'Jupiter', slippage: '~0.1-0.5%', totalFee: '~0.16%' },
   { symbol: 'WIF', swap: 'Jupiter', slippage: '~0.1-0.5%', totalFee: '~0.16%' },
   { symbol: 'RAY', swap: 'Jupiter', slippage: 'variable', totalFee: 'variable' },
   { symbol: 'HNT', swap: 'Jupiter', slippage: 'variable', totalFee: 'variable' },
@@ -774,7 +774,7 @@ export const API_ENDPOINTS = [
     response: `{
   "status": "operational", "timestamp": 1711533600,
   "components": { "rpc": "ok", "cache": "ok" },
-  "sources": { "marginfi": "ok", "kamino": "ok", "save": "degraded" }
+  "sources": { "marginfi": "ok", "kamino": "ok", "jupiter_lend": "ok" }
 }`,
   },
 ];
@@ -795,7 +795,7 @@ export const ERRORS = [
 export const FAQ = [
   { q: 'Do I need collateral?', a: 'No. Flash loans are uncollateralized. You borrow and repay within the same atomic transaction.' },
   { q: 'What if my TX fails mid-execution?', a: 'Nothing happens. Solana transactions are atomic — everything reverts. You only pay the base TX fee.' },
-  { q: 'How is VAEA different from Jupiter Flash Loan?', a: 'Jupiter Lend covers ~10 tokens with its own flash loans. VAEA aggregates Jupiter Lend + Marginfi + Kamino + Save (90+ direct tokens), and adds 1,300+ synthetic routes via Jupiter swap. The Smart Router picks the cheapest path automatically.' },
+  { q: 'How is VAEA different from Jupiter Flash Loan?', a: 'Jupiter Lend covers ~39 tokens. VAEA aggregates Jupiter Lend + Marginfi + Kamino (120+ direct tokens), and adds synthetic routes for any SPL token via Jupiter swap. The Smart Router picks the cheapest path automatically.' },
   { q: 'What are direct vs synthetic routes?', a: 'Direct = borrow natively (0.02% SDK fee). Synthetic = borrow SOL, swap to target via Jupiter, swap back on repay (higher fee). Any SPL token is supported via synthetic.' },
   { q: 'Can I flash multiple tokens at once?', a: 'Yes. borrowMulti() borrows multiple tokens atomically with a nested sandwich pattern.' },
   { q: 'What is Turbo Mode?', a: 'Turbo Mode builds instructions locally — no API calls. Reduces latency from ~180ms to ~100ms.' },

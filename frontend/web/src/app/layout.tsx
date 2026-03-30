@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | VAEA Flash",
   },
   description:
-    "Flash loan any SPL token on Solana in one atomic transaction. 90+ direct tokens, 1,300+ via synthetic routing. Zero-CPI standard. From 0.02% fee. 4 lending protocols aggregated.",
+    "Flash loan 120+ tokens on Solana from 0.02% fee. Zero-CPI standard. Smart Router aggregates Marginfi, Kamino & Jupiter Lend in one atomic TX.",
   keywords: [
     "solana flash loan",
     "flash loan",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VAEA Flash — Solana Flash Loans",
     description:
-      "Flash loan 90+ direct tokens and 1,300+ synthetic on Solana from 0.02% fee. Smart Router aggregates Marginfi, Kamino, Save, and Jupiter Lend. Zero-CPI standard.",
+      "Flash loan 120+ tokens on Solana from 0.02%. Smart Router across Marginfi, Kamino & Jupiter Lend. Zero-CPI standard.",
     siteName: "VAEA Flash",
     type: "website",
     url: "https://vaea.fi/flash",
@@ -41,11 +41,18 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1024,
         height: 1024,
-        alt: "VAEA Flash — Solana Flash Loans",
+        alt: "VAEA Flash — Zero-CPI Flash Loans on Solana",
       },
     ],
   },
-
+  twitter: {
+    card: "summary_large_image",
+    site: "@vaea_flash",
+    creator: "@vaea_flash",
+    title: "VAEA Flash — Solana Flash Loans",
+    description: "Flash loan 120+ tokens on Solana from 0.02%. Zero-CPI. Smart Router across 3 protocols.",
+    images: ["/og-image.png"],
+  },
   robots: {
     index: true,
     follow: true,
@@ -88,7 +95,7 @@ export default function RootLayout({
               "@type": "SoftwareApplication",
               name: "VAEA Flash",
               description:
-                "Universal flash loan protocol for Solana. Borrow any SPL token in one atomic transaction.",
+                "Zero-CPI flash loan standard for Solana. Borrow 120+ tokens in one atomic transaction from 0.02% fee.",
               applicationCategory: "DeFi",
               operatingSystem: "Solana",
               url: "https://vaea.fi/flash",
@@ -110,9 +117,11 @@ export default function RootLayout({
               name: "VAEA Flash",
               url: "https://vaea.fi",
               logo: "https://vaea.fi/favicon.png",
-              description: "Zero-CPI flash loan standard on Solana. 90+ direct, 1,300+ synthetic tokens. Smart Router across 4 lending protocols.",
+              description: "Zero-CPI flash loan standard on Solana. 120+ direct tokens. Smart Router across 3 lending protocols.",
               sameAs: [
                 "https://github.com/vaea-protocol",
+                "https://x.com/vaea_flash",
+                "https://discord.gg/Ttp3epNM",
               ],
             }),
           }}

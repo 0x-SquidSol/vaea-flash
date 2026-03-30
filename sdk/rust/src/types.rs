@@ -362,3 +362,120 @@ pub struct AggregatedTokenCapacity {
     pub total_available: f64,
     pub total_available_usd: f64,
 }
+
+// ═══════════════════════════════════════════════════════════
+//  Liquidity Matrix types (Phase 2)
+// ═══════════════════════════════════════════════════════════
+
+/// Per-token liquidity breakdown across all lending protocols.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MatrixTokenEntry {
+    pub mint: String,
+    pub symbol: String,
+    pub name: String,
+    pub decimals: u8,
+    pub is_direct: bool,
+    /// Per-protocol available liquidity (human-readable units)
+    pub liquidity: std::collections::HashMap<String, f64>,
+    pub total_liquidity: f64,
+    pub total_liquidity_usd: f64,
+    pub cheapest_source_fee_bps: u16,
+    pub best_protocol: Option<String>,
+}
+
+/// Response from GET /v1/matrix.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MatrixResponse {
+    pub updated_at: u64,
+    pub total_tokens: u32,
+    pub total_direct: u32,
+    pub protocols: Vec<String>,
+    pub tokens: Vec<MatrixTokenEntry>,
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Discovery types (Phase 1)
+// ═══════════════════════════════════════════════════════════
+
+/// Response from GET /v1/discovery.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiscoverySummary {
+    pub direct_count: Option<u32>,
+    pub total_count: Option<u32>,
+    pub scan_duration_ms: Option<u64>,
+    #[serde(default)]
+    pub protocols: Vec<String>,
+    pub updated_at: Option<u64>,
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Smart Router types (Phase 3)
+// ═══════════════════════════════════════════════════════════
+
+/// A single route candidate evaluated by the Smart Router.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RouteCandidate {
+    pub strategy_type: String,
+    pub protocol: String,
+    pub bridge_token: Option<String>,
+    pub available_liquidity: f64,
+    pub protocol_fee_bps: u16,
+    pub swap_fee_bps: u16,
+    pub vaea_fee_bps: u16,
+    pub total_cost_bps: u16,
+    pub total_cost_usd: f64,
+    pub sufficient_liquidity: bool,
+    pub feasible: bool,
+}
+
+/// Response from GET /v1/route — the optimal flash loan route.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResolvedRoute {
+    pub token_mint: String,
+    pub token_symbol: String,
+    pub amount: f64,
+    pub amount_usd: f64,
+    pub strategy: serde_json::Value,  // {"direct": {...}} or {"synthetic": {...}}
+    pub candidates: Vec<RouteCandidate>,
+    pub reasoning: String,
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Sources types
+// ═══════════════════════════════════════════════════════════
+
+/// A lending protocol in the sources response.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProtocolInfo {
+    pub id: String,
+    pub name: String,
+    pub program_id: String,
+    pub token_count: u32,
+    pub tokens: Vec<String>,
+}
+
+/// Fee tier detail.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FeeTierInfo {
+    pub bps: u16,
+}
+
+/// Response from GET /v1/sources.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SourcesResponse {
+    pub discovery: String,
+    pub protocols: Vec<ProtocolInfo>,
+    pub fee_tiers: std::collections::HashMap<String, FeeTierInfo>,
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Aggregated Capacity Response
+// ═══════════════════════════════════════════════════════════
+
+/// Response from GET /v1/capacity/aggregated.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AggregatedCapacityResponse {
+    pub updated_at: u64,
+    pub tokens: Vec<serde_json::Value>,
+}
+

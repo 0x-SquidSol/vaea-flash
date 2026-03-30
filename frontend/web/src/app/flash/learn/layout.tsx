@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'What Is a Flash Loan? — Complete Guide to Flash Loans on Solana',
-  description: 'Learn what flash loans are, how they work on Solana, and why they are the most powerful DeFi primitive. Understand atomic transactions, arbitrage, liquidations, and collateral swaps — all without collateral. Complete guide with code examples.',
+  description: 'Learn what flash loans are and how they work on Solana. Understand atomic transactions, arbitrage, liquidations, and collateral swaps — no collateral needed.',
   keywords: [
     'what is a flash loan', 'flash loan explained', 'flash loan guide',
     'how do flash loans work', 'flash loan Solana', 'flash loan tutorial',

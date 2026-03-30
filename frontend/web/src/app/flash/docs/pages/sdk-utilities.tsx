@@ -12,9 +12,9 @@ export default function SdkUtilities() {
     <CodeTabs
       ts={`const msol = await flash.getTokenCapacity('mSOL');
 console.log(msol.max_amount);      // 12000
-console.log(msol.route_type);      // 'synthetic'
+console.log(msol.route_type);      // 'direct'
 console.log(msol.source_protocol); // 'Marginfi'
-console.log(msol.swap_protocol);   // 'Sanctum'
+console.log(msol.swap_protocol);   // null
 console.log(msol.status);          // 'available' | 'degraded' | 'offline'
 
 // Also works with mint address:
@@ -62,5 +62,63 @@ print(f"Status: {health.status}")`}
       [<code>sources</code>, <><code>status</code>, <code>available_sol</code></>, 'Per-protocol availability'],
     ]} />
     <Callout type="tip">Use <code>getHealth()</code> in your monitoring system to detect degraded sources. If a source goes <code>offline</code>, the SDK automatically falls back to the next available protocol.</Callout>
+
+    <h2 id="matrix" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getLiquidityMatrix()</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Get the full <strong>per-protocol per-token</strong> liquidity breakdown. Shows exactly how much of each token is available on each lending protocol.</p>
+    <CodeTabs
+      ts={`const matrix = await flash.getLiquidityMatrix();
+console.log(matrix.total_tokens);  // 123
+for (const t of matrix.tokens) {
+  console.log(t.symbol, t.liquidity); // { marginfi: 50000, kamino: 30000 }
+}`}
+      rust={`let matrix = flash.get_matrix().await?;
+println!("Tokens: {}", matrix.total_tokens);`}
+      python={`matrix = await flash.get_liquidity_matrix()
+for t in matrix.tokens:
+    print(t.symbol, t.liquidity)`}
+    />
+
+    <h2 id="route" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getRoute()</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Resolve the <strong>optimal route</strong> for any token. Returns all evaluated candidates and the chosen strategy with reasoning.</p>
+    <CodeTabs
+      ts={`const route = await flash.getRoute('TRUMP', 50000);
+console.log(route.strategy);   // 'synthetic'
+console.log(route.reasoning);  // 'Synthetic via SOL bridge from marginfi'
+console.log(route.candidates); // All evaluated options with feasibility`}
+      rust={`let route = flash.get_route("TRUMP", 50000.0, 0).await?;
+println!("Strategy: {}", route.strategy);`}
+      python={`route = await flash.get_route("TRUMP", 50000)
+print(route.strategy, route.reasoning)`}
+    />
+
+    <h2 id="discovery" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getDiscovery()</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Get the <strong>token discovery summary</strong> — how many tokens were found on each protocol during the scanner{"'"}s boot-time analysis.</p>
+    <CodeTabs
+      ts={`const disc = await flash.getDiscovery();
+console.log(disc.total_tokens); // 123`}
+      rust={`let disc = flash.get_discovery().await?;
+println!("Found: {} tokens", disc.total_tokens);`}
+      python={`disc = await flash.get_discovery()
+print(f"Found: {disc.total_tokens} tokens")`}
+    />
+
+    <h2 id="aggregated" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getAggregatedCapacity()</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Like <code>getCapacity()</code> but with <strong>per-source breakdown</strong> — shows how much each lending protocol can provide per token.</p>
+    <CodeTabs
+      ts={`const agg = await flash.getAggregatedCapacity();
+for (const t of agg.tokens) {
+  console.log(t.symbol, t.total_available);
+  for (const src of t.sources) {
+    console.log(\`  \${src.protocol}: \${src.available}\`);
+  }
+}`}
+      rust={`let agg = flash.get_aggregated_capacity().await?;
+for t in agg.tokens {
+    println!("{}: {} total", t.symbol, t.total_available);
+}`}
+      python={`agg = await flash.get_aggregated_capacity()
+for t in agg.tokens:
+    print(f"{t.symbol}: {t.total_available} total")`}
+    />
   </>);
 }

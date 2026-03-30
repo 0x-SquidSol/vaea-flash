@@ -27,6 +27,16 @@ from .types import (
     FlashStateInfo,
     SourceCapacity,
     AggregatedTokenCapacity,
+    # Phase 1-3: Full API parity
+    MatrixTokenEntry,
+    MatrixResponse,
+    DiscoverySummary,
+    RouteCandidate,
+    ResolvedRoute,
+    ProtocolInfo,
+    FeeTierInfo,
+    SourcesResponse,
+    AggregatedCapacityResponse,
 )
 
 from .client import VaeaFlash
@@ -73,4 +83,14 @@ __all__ = [
     "FlashStateInfo",
     "SourceCapacity",
     "AggregatedTokenCapacity",
+    # Phase 1-3: Full API parity
+    "MatrixTokenEntry",
+    "MatrixResponse",
+    "DiscoverySummary",
+    "RouteCandidate",
+    "ResolvedRoute",
+    "ProtocolInfo",
+    "FeeTierInfo",
+    "SourcesResponse",
+    "AggregatedCapacityResponse",
 ]

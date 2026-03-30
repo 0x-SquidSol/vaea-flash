@@ -4,13 +4,17 @@
 
 ## What is VAEA Flash?
 
-VAEA Flash is a universal flash loan protocol on Solana. It allows developers to borrow any of 30 SPL tokens in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
+VAEA Flash is a Zero-CPI flash loan standard on Solana. It aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow any of 120+ direct tokens — or any SPL token via synthetic routing — in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
 
 VAEA Flash is not a lending platform. It is infrastructure for developers building MEV bots, arbitrage strategies, liquidation bots, and DeFi automation.
 
+### Key Innovation: Zero-CPI
+
+Unlike Marginfi, Kamino, or Jupiter Lend flash loans (which consume 1-2 CPI levels and require 9-11 accounts), VAEA Flash uses a 98-byte FlashState PDA + sysvar introspection pattern that consumes **zero CPI depth** and only needs **5 accounts** per instruction. This means your protocol keeps its full 4-level CPI budget and can compose more deeply.
+
 ## How Flash Loans Work
 
-1. **begin_flash()** — Register the loan on-chain
+1. **begin_flash()** — Register the loan on-chain (creates a 98-byte FlashState PDA)
 2. **Borrow** — Tokens are transferred to your wallet (direct from lending protocol, or via swap for synthetic tokens)
 3. **Your logic** — Execute any strategy: arbitrage, liquidation, collateral swap, etc.
 4. **end_flash()** — Repay the borrowed amount plus fee. If this fails, the entire transaction reverts.
@@ -19,16 +23,23 @@ All four steps happen in a single Solana transaction. This is called an "atomic 
 
 ## Fee Structure
 
-### Direct Route (8 tokens)
-- **Fee: 0.03% (3 basis points)**
-- Tokens: SOL, USDC, USDT, cbBTC, JupSOL, JitoSOL, JUP, JLP
-- Borrowed directly from lending protocols (Marginfi, Kamino, Save)
+### 3-Tier Fee Model
+| Tier | Fee | Use Case |
+|---|---|---|
+| SDK | 0.02% (2 bps) | Bots, scripts, CLI tools |
+| UI | 0.03% (3 bps) | Frontend dApps, dashboards |
+| Protocol | 0.05% (5 bps) | On-chain CPI via vaea-flash-ctx crate |
+
+### Direct Route (120+ tokens)
+- **Fee: 0.02% (2 basis points) via SDK**
+- Tokens: SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, BONK, HNT, RAY, ORCA, PYTH, W, JITO, KMNO, wETH, PYUSD, USDS, and 100+ more
+- Dynamically discovered across Marginfi, Kamino, Jupiter Lend
 - No swap needed — cheapest possible fee
 
-### Synthetic Route (22 tokens)
-- **Fee: 0.03% + swap cost (varies, typically 0.01-0.40%)**
-- Tokens: mSOL, bSOL, INF, laineSOL, TRUMP, PENGU, BONK, WIF, RAY, HNT, RNDR, JITO, KMNO, PYUSD, USDS, USD1, USDG, EURC, wETH, PYTH, W, ORCA
-- VAEA borrows a base token (SOL or USDC), swaps to target token via Jupiter or Sanctum
+### Synthetic Route (any SPL token)
+- **Fee: 0.02% + swap cost (varies, typically 0.03-0.14%)**
+- Any token with Jupiter liquidity: TRUMP, PENGU, VIRTUAL, WIF, INF, laineSOL, etc.
+- VAEA borrows a base token (SOL, USDC or USDT), swaps to target token via Jupiter or Sanctum
 - Swap cost is calculated in real-time using the Price-vs-Quote method
 - After your logic runs, it swaps back and repays
 
@@ -47,9 +58,10 @@ npm install @vaea/flash
 ```typescript
 import { VaeaFlash } from '@vaea/flash';
 
-const flash = new VaeaFlash({ apiUrl: 'https://api.vaea.fi', source: 'sdk' });
-const quote = await flash.getQuote('SOL', 5000);
-const sig = await flash.execute({
+const flash = new VaeaFlash({ connection, wallet, source: 'sdk' });
+
+// Turbo mode (~100ms) — builds locally, zero API calls
+const sig = await flash.executeLocal({
   token: 'SOL',
   amount: 5000,
   onFunds: async (ixs) => {
@@ -71,8 +83,8 @@ let sig = flash.execute(BorrowParams {
     token: "SOL".into(),
     amount: 5000.0,
     instructions: vec![my_arb_ix],
-    slippage_bps: Some(50),
-    max_fee_bps: None,
+    max_fee_bps: Some(10),
+    ..Default::default()
 }).await?;
 ```
 
@@ -83,17 +95,20 @@ pip install vaea-flash
 ```python
 from vaea_flash import VaeaFlash, VaeaConfig
 
-async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi")) as flash:
-    quote = await flash.get_quote("SOL", 5000)
-    result = await flash.borrow(token="SOL", amount=5000, user_instructions=[my_arb_ix])
+async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi", source="sdk")) as flash:
+    sig = await flash.execute(token="SOL", amount=5000, user_instructions=[my_arb_ix])
 ```
 
 ## REST API
 
 Base URL: `https://api.vaea.fi`
+Rate Limits: 30 req/sec per-IP, 500 req/sec global
 
 ### GET /v1/capacity
-Returns all 30 tokens with real-time liquidity, fees, and prices.
+Returns all 120+ tokens with real-time liquidity, fees, and prices.
+
+### GET /v1/capacity/aggregated
+Returns per-source capacity breakdown (Marginfi / Kamino / Jupiter Lend) for each token.
 
 ### GET /v1/quote?token=SOL&amount=1000&source=sdk
 Returns exact fee breakdown for a specific loan.
@@ -104,8 +119,37 @@ Response includes:
 - `fee_breakdown.total_fee_pct` — Total fee percentage
 - `fee_breakdown.total_fee_usd` — Total fee in USD
 
-### POST /v1/build-tx
-Builds a ready-to-sign transaction for a flash loan.
+### POST /v1/build
+Builds ready-to-sign flash loan instructions (prefix + suffix sandwich).
+
+### GET /v1/route?token=SOL&amount=1000&tier=sdk
+Smart Router — resolves the optimal path with cost analysis and reasoning.
+
+### GET /v1/matrix
+Full liquidity matrix — all tokens × all protocols with real-time available amounts.
+
+### GET /v1/sources
+Lists all lending protocols with program IDs, token counts, and fee tiers.
+
+### GET /v1/discovery
+Dynamic token discovery summary — how many tokens were found on each protocol.
+
+### GET /v1/health
+System health check — scanner, Redis, and lending protocol status.
+
+## 11 SDK Features
+
+1. **Turbo Mode** — Build instructions locally in ~91µs, zero API calls
+2. **Simulation** — Dry-run without spending SOL
+3. **Multi-Token Flash** — Borrow multiple tokens atomically
+4. **Profitability Check** — Know if profitable before sending
+5. **Smart Retry** — Auto-retry with priority fee escalation
+6. **Jito Bundles** — Private MEV-protected execution
+7. **Warm Cache** — Pre-warm capacity data
+8. **Fee Guard** — Auto-reject expensive transactions
+9. **Auto Slippage** — Dynamic slippage per route
+10. **executeSmart()** — Smart Router multi-source splitting
+11. **readFlashState()** — On-chain composability via PDA
 
 ## Common Use Cases
 
@@ -116,13 +160,17 @@ Builds a ready-to-sign transaction for a flash loan.
 
 ## Comparison with Other Protocols
 
-| Feature | VAEA Flash | Marginfi Flash | Jupiter Flash |
-|---|---|---|---|
-| Tokens Supported | 30 | ~8 | ~5 |
-| Min Fee | 0.03% | 0% | Variable |
-| Synthetic Routes | ✅ Yes | ❌ No | ❌ No |
-| Multi-SDK | TS, Rust, Python | Rust only | TS only |
-| Real-time Fees | ✅ Live | ❌ Fixed | ❌ Fixed |
+| Feature | VAEA Flash | Marginfi Flash | Kamino Flash | Jupiter Lend Flash |
+|---|---|---|---|---|
+| Tokens Supported | 120+ direct, any SPL | ~38 | ~26 | ~10 |
+| SDK Fee | 0.02% | 0% | ~0.05% | 0% |
+| CPI Consumed | 0 | 1-2 | 1 | 1 |
+| Accounts/IX | 5 | 11 | 11 | 9 |
+| State Size | 98 B | ~4,000 B | ~2,000 B | ~1,200 B |
+| Synthetic Routes | ✅ Any SPL | ❌ | ❌ | ❌ |
+| Multi-SDK | TS, Rust, Python | Rust | Rust | TS |
+| Smart Router | ✅ | ❌ | ❌ | ❌ |
+| SDK Features | 11 | 1 | 1 | 1 |
 
 ## Links
 

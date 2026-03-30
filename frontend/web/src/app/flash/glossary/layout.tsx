@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Flash Loan Glossary — DeFi & Solana Terms Explained',
-  description: 'Complete glossary of flash loan, DeFi, and Solana terminology. Learn what atomic transactions, liquidations, arbitrage, slippage, and more mean in the context of Solana flash loans.',
+  description: 'Glossary of flash loan, DeFi, and Solana terminology. Atomic transactions, liquidations, arbitrage, slippage, and more explained simply.',
   keywords: [
     'flash loan glossary', 'DeFi glossary', 'Solana glossary', 'what is a flash loan',
     'atomic transaction definition', 'arbitrage definition', 'liquidation DeFi',

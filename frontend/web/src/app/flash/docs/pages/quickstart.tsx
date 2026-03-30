@@ -81,7 +81,7 @@ print(f"Flash loan executed: {ixs.signature}")`}
     <h2 id="under-hood" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Under the Hood</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>When you call <code>executeLocal()</code>, the SDK:</p>
     <ol style={{ fontSize: '0.88rem', color: 'var(--text-2)', lineHeight: 1.9, paddingLeft: 22, marginBottom: 24 }}>
-      <li><strong>Resolves the route</strong> — finds the best lending protocol (Marginfi → Kamino → Save)</li>
+      <li><strong>Resolves the route</strong> — finds the best lending protocol (Marginfi → Kamino → Jupiter Lend)</li>
       <li><strong>Derives PDAs</strong> — computes program-derived accounts for the flash vault</li>
       <li><strong>Builds the sandwich</strong> — wraps your instructions between borrow and repay</li>
       <li><strong>Signs and sends</strong> — with priority fees, retries on transient errors</li>

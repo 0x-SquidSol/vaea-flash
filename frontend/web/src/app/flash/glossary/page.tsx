@@ -13,7 +13,7 @@ const GLOSSARY: Term[] = [
     category: 'Core',
     definition: 'A loan that is borrowed and repaid within a single blockchain transaction. If the borrower fails to repay, the entire transaction reverts as if it never happened. Flash loans require zero collateral because the protocol guarantees repayment at the smart contract level.',
     related: ['Atomic Transaction', 'Collateral', 'Transaction'],
-    example: 'Borrow 10,000 USDC, use it to arbitrage between two DEXes, repay 10,003 USDC (with 0.03% fee) — all in one transaction.',
+    example: 'Borrow 10,000 USDC, use it to arbitrage between two DEXes, repay 10,002 USDC (with 0.02% fee) — all in one transaction.',
   },
   {
     term: 'Atomic Transaction',
@@ -105,13 +105,13 @@ const GLOSSARY: Term[] = [
   {
     term: 'Direct Route',
     category: 'VAEA',
-    definition: 'A VAEA Flash route type where tokens are borrowed directly from a lending protocol (Marginfi, Kamino, or Save) without any swap. Direct routes have the lowest fee (0.03%) because there is no swap cost. Tokens with direct routes: SOL, USDC, USDT, cbBTC, JitoSOL, JupSOL, JUP, JLP.',
+    definition: 'A VAEA Flash route type where tokens are borrowed directly from a lending protocol (Marginfi, Kamino, or Jupiter Lend) without any swap. Direct routes have the lowest fee (0.02% SDK) because there is no swap cost. 120+ tokens are available via direct routes.',
     related: ['Synthetic Route', 'Lending Protocol', 'Fee'],
   },
   {
     term: 'Synthetic Route',
     category: 'VAEA',
-    definition: 'A VAEA Flash route type where the target token is obtained by borrowing a base token (SOL or USDC) and swapping to the desired token via Jupiter or Sanctum. The fee includes the VAEA protocol fee (0.03%) plus the real-time swap cost. 22 tokens use synthetic routes.',
+    definition: 'A VAEA Flash route type where the target token is obtained by borrowing a base token (SOL or USDC) and swapping to the desired token via Jupiter or Sanctum. The fee includes the VAEA protocol fee (0.02%) plus the real-time swap cost. Any SPL token with Jupiter liquidity can use a synthetic route.',
     related: ['Direct Route', 'Jupiter', 'Sanctum'],
   },
   {
@@ -123,21 +123,21 @@ const GLOSSARY: Term[] = [
   {
     term: 'Fee',
     category: 'VAEA',
-    definition: 'The cost charged for using a flash loan. VAEA charges a protocol fee of 0.03% (3 basis points) via SDK, or 0.05% (5 bps) via UI. For synthetic routes, an additional swap fee is calculated in real-time using the Price-vs-Quote method. The total fee is deducted from the repayment amount.',
+    definition: 'The cost charged for using a flash loan. VAEA charges a 3-tier fee: 0.02% (2 bps) via SDK, 0.03% (3 bps) via UI, or 0.05% (5 bps) for on-chain protocol integration. For synthetic routes, an additional swap fee is calculated in real-time using the Price-vs-Quote method. The total fee is deducted from the repayment amount.',
     related: ['Basis Points (bps)', 'Direct Route', 'Synthetic Route', 'Price-vs-Quote'],
-    example: 'Flash loan 10,000 SOL via direct route: fee = 10,000 × 0.03% = 3 SOL.',
+    example: 'Flash loan 10,000 SOL via SDK direct route: fee = 10,000 × 0.02% = 2 SOL.',
   },
   {
     term: 'Basis Points (bps)',
     category: 'Finance',
-    definition: 'A unit of measurement equal to 1/100th of a percentage point (0.01%). Used throughout DeFi to express fees and interest rates. For example, 3 bps = 0.03%, 50 bps = 0.50%. VAEA Flash charges a protocol fee of 3 bps (SDK) or 5 bps (UI).',
+    definition: 'A unit of measurement equal to 1/100th of a percentage point (0.01%). Used throughout DeFi to express fees and interest rates. For example, 2 bps = 0.02%, 50 bps = 0.50%. VAEA Flash charges 2 bps (SDK), 3 bps (UI), or 5 bps (Protocol).',
     related: ['Fee', 'Slippage Tolerance'],
-    example: '3 bps on a 10,000 SOL flash loan = 3 SOL fee.',
+    example: '2 bps on a 10,000 SOL flash loan = 2 SOL fee.',
   },
   {
     term: 'SPL Token',
     category: 'Solana',
-    definition: 'The standard token format on Solana, similar to ERC-20 on Ethereum. SPL (Solana Program Library) tokens include USDC, USDT, JitoSOL, BONK, WIF, and thousands of other tokens. VAEA Flash supports 30 SPL tokens for flash loans.',
+    definition: 'The standard token format on Solana, similar to ERC-20 on Ethereum. SPL (Solana Program Library) tokens include USDC, USDT, JitoSOL, BONK, WIF, and thousands of other tokens. VAEA Flash supports 120+ direct SPL tokens for flash loans, and any SPL token via synthetic routing.',
     related: ['Solana', 'Token Mint'],
   },
   {
@@ -149,8 +149,8 @@ const GLOSSARY: Term[] = [
   {
     term: 'Lending Protocol',
     category: 'DeFi',
-    definition: 'A DeFi protocol that allows users to deposit tokens to earn yield and borrow tokens against collateral. VAEA Flash sources liquidity from three major Solana lending protocols: Marginfi, Kamino Finance, and Save. These protocols hold billions of dollars in deposits.',
-    related: ['Marginfi', 'Kamino Finance', 'Save', 'Collateral'],
+    definition: 'A DeFi protocol that allows users to deposit tokens to earn yield and borrow tokens against collateral. VAEA Flash sources liquidity from three major Solana lending protocols: Marginfi, Kamino Finance, and Jupiter Lend. These protocols hold billions of dollars in deposits.',
+    related: ['Marginfi', 'Kamino Finance', 'Collateral'],
   },
   {
     term: 'Marginfi',
@@ -165,10 +165,10 @@ const GLOSSARY: Term[] = [
     related: ['Lending Protocol', 'Marginfi', 'Direct Route'],
   },
   {
-    term: 'Save',
+    term: 'Jupiter Lend',
     category: 'Protocol',
-    definition: 'Formerly known as Solend, Save is one of the earliest and largest lending protocols on Solana. It offers permissionless lending and borrowing across dozens of token pools. VAEA Flash uses Save as one of its three liquidity sources for direct-route flash loans.',
-    related: ['Lending Protocol', 'Marginfi', 'Kamino Finance'],
+    definition: 'Jupiter\'s lending protocol on Solana, providing permissionless lending and borrowing across ~39 token pools. VAEA Flash uses Jupiter Lend as one of its three liquidity sources for direct-route flash loans.',
+    related: ['Lending Protocol', 'Marginfi', 'Kamino Finance', 'Jupiter'],
   },
   {
     term: 'Jupiter',
@@ -235,7 +235,7 @@ const GLOSSARY: Term[] = [
   {
     term: 'TVL (Total Value Locked)',
     category: 'DeFi',
-    definition: 'The total USD value of all assets deposited in a DeFi protocol. TVL is a key metric for measuring protocol adoption and available liquidity. VAEA Flash\'s available liquidity depends on the TVL of its source protocols (Marginfi, Kamino, Save).',
+    definition: 'The total USD value of all assets deposited in a DeFi protocol. TVL is a key metric for measuring protocol adoption and available liquidity. VAEA Flash\'s available liquidity depends on the TVL of its source protocols (Marginfi, Kamino, Jupiter Lend).',
     related: ['Lending Protocol', 'Liquidity Pool'],
   },
   {
@@ -462,7 +462,7 @@ export default function GlossaryPage() {
             Ready to use flash loans?
           </h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', marginBottom: 20, maxWidth: 500, margin: '0 auto 20px' }}>
-            Now that you know the terminology, start building with VAEA Flash. 90+ direct tokens, 1,300+ synthetic available, from 0.02% fee.
+            Now that you know the terminology, start building with VAEA Flash. 120+ direct tokens, any SPL synthetic available, from 0.02% fee.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/flash" className="btn" style={{ padding: '12px 28px', borderRadius: 14 }}>

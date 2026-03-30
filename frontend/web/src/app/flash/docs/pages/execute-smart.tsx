@@ -21,7 +21,7 @@ await flash.executeSmart({ token: 'SOL', amount: 100_000 }); // ✅ splits 50K M
 1. Query /v1/capacity → get available amounts per source
    → Marginfi: 50,000 SOL
    → Kamino:   80,000 SOL
-   → Save:     30,000 SOL
+   → Jupiter Lend: 35,000 SOL
   ↓
 2. Route optimizer:
    → Need: 100,000 SOL

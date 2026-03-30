@@ -30,6 +30,11 @@ from .types import (
     HealthResponse,
     ApiInstructionData,
     TokenCapacity,
+    MatrixResponse,
+    DiscoverySummary,
+    ResolvedRoute,
+    SourcesResponse,
+    AggregatedCapacityResponse,
     SUPPORTED_TOKENS,
 )
 
@@ -159,6 +164,118 @@ class VaeaFlash:
         """Check the health of all VAEA Flash components."""
         data = await self._get("/v1/health")
         return HealthResponse(**data)
+
+    # ═══════════════════════════════════════════════════════════
+    #  GET /v1/matrix — Liquidity Matrix
+    # ═══════════════════════════════════════════════════════════
+
+    async def get_matrix(self) -> MatrixResponse:
+        """
+        Get the full liquidity matrix — per-protocol per-token available liquidity.
+
+        Returns:
+            MatrixResponse with per-token liquidity breakdown across all protocols.
+
+        Example:
+            ```python
+            matrix = await flash.get_matrix()
+            for token in matrix.tokens:
+                print(f"{token.symbol}: {token.liquidity}")
+            ```
+        """
+        data = await self._get("/v1/matrix")
+        return MatrixResponse(**data)
+
+    # ═══════════════════════════════════════════════════════════
+    #  GET /v1/discovery — Dynamic Token Discovery
+    # ═══════════════════════════════════════════════════════════
+
+    async def get_discovery(self) -> DiscoverySummary:
+        """
+        Get discovery summary — how many tokens were found during boot-time scanning.
+        Useful for monitoring and debugging.
+        """
+        data = await self._get("/v1/discovery")
+        return DiscoverySummary(**data)
+
+    # ═══════════════════════════════════════════════════════════
+    #  GET /v1/route — Smart Route Resolution
+    # ═══════════════════════════════════════════════════════════
+
+    async def get_route(
+        self,
+        token: str,
+        amount: float,
+        tier: Optional[str] = None,
+        max_fee_bps: int = 0,
+    ) -> ResolvedRoute:
+        """
+        Resolve the optimal flash loan route for any token.
+
+        The Smart Router evaluates all direct routes (across Marginfi, Kamino, Save,
+        Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
+        then returns the cheapest feasible path.
+
+        Args:
+            token: Token symbol ("BONK") or mint address
+            amount: Amount in human-readable units
+            tier: Fee tier ("sdk"/"ui"/"protocol"), defaults to config source
+            max_fee_bps: Maximum acceptable total fee (0 = no limit)
+
+        Returns:
+            ResolvedRoute with strategy, all candidates, and reasoning
+
+        Example:
+            ```python
+            route = await flash.get_route("BONK", 1_000_000)
+            print(route.strategy)   # {"direct": ...} or {"synthetic": ...}
+            print(route.reasoning)  # "Direct borrow from jupiter_lend..."
+            ```
+        """
+        if amount <= 0:
+            raise VaeaError(
+                VaeaErrorCode.INVALID_AMOUNT,
+                "Amount must be greater than 0",
+                {"amount": amount},
+            )
+        data = await self._get(
+            "/v1/route",
+            params={
+                "token": token,
+                "amount": amount,
+                "tier": tier or self.source,
+                "max_fee_bps": max_fee_bps,
+            },
+        )
+        return ResolvedRoute(**data)
+
+    # ═══════════════════════════════════════════════════════════
+    #  GET /v1/sources — Lending Protocol Info
+    # ═══════════════════════════════════════════════════════════
+
+    async def get_sources(self) -> SourcesResponse:
+        """
+        Get information about all supported lending protocols.
+
+        Returns:
+            SourcesResponse with protocol details, fee tiers, and token lists.
+        """
+        data = await self._get("/v1/sources")
+        return SourcesResponse(**data)
+
+    # ═══════════════════════════════════════════════════════════
+    #  GET /v1/capacity/aggregated — Per-source capacity breakdown
+    # ═══════════════════════════════════════════════════════════
+
+    async def get_aggregated_capacity(self) -> AggregatedCapacityResponse:
+        """
+        Get capacity breakdown per source (Marginfi, Kamino, Save) for each token.
+
+        Unlike get_capacity() which returns a single number, this shows exactly
+        how much each lending protocol can provide.
+        """
+        data = await self._get("/v1/capacity/aggregated")
+        return AggregatedCapacityResponse(**data)
 
     # ═══════════════════════════════════════════════════════════
     #  High-level: borrow()

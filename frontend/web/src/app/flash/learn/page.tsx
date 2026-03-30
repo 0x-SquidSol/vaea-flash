@@ -31,7 +31,7 @@ export default function LearnPage() {
             {[
               { n: '1', title: 'Borrow', desc: 'Request any supported token. VAEA routes to the deepest liquidity source — no collateral, no approval.', color: '#29C1A2', icon: '↓' },
               { n: '2', title: 'Execute Your Logic', desc: 'Arbitrage, liquidation, collateral swap, leverage — your code runs with the borrowed funds in your wallet.', color: '#FF9060', icon: '⚙' },
-              { n: '3', title: 'Repay + Fee', desc: 'Return the exact amount + 0.03% fee. If anything fails, the entire transaction reverts. You lose nothing.', color: '#823FFF', icon: '✓' },
+              { n: '3', title: 'Repay + Fee', desc: 'Return the exact amount + fee (from 0.02%). If anything fails, the entire transaction reverts. You lose nothing.', color: '#823FFF', icon: '✓' },
             ].map((s, i) => (
               <div key={s.n} className="fade-in" style={{ animationDelay: `${i * 0.1}s`, textAlign: 'center', position: 'relative' }}>
                 {/* Connector line */}
@@ -185,7 +185,7 @@ export default function LearnPage() {
         <div className="mx" style={{ maxWidth: 560, textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.4rem, 3.5vw, 1.8rem)', fontWeight: 900, marginBottom: 12 }}>Ready to Build?</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.95rem', lineHeight: 1.8, marginBottom: 24 }}>
-            VAEA Flash supports 90+ direct tokens and 1,300+ via synthetic routing across Marginfi, Kamino, Save, and Jupiter Lend. From 0.02% SDK fee.
+            VAEA Flash supports 120+ direct tokens and any SPL via synthetic routing across Marginfi, Kamino, and Jupiter Lend. From 0.02% SDK fee.
             Integrate flash loans in under 5 minutes.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>

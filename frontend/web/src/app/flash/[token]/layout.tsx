@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = info?.route || 'direct';
 
   const title = `Flash Loan ${upper} — Borrow ${name} Instantly on Solana`;
-  const description = `Flash loan ${upper} (${name}) on Solana in one atomic transaction. ${route === 'direct' ? 'Direct route, from 0.03% fee.' : 'Synthetic route via swap, from ~0.09% fee.'} No collateral required. Borrow and repay ${upper} in the same transaction with VAEA Flash.`;
+  const description = `Flash loan ${upper} on Solana in one atomic TX. ${route === 'direct' ? 'Direct route, 0.02% fee.' : 'Synthetic route via swap.'} No collateral. Borrow and repay ${upper} instantly with VAEA Flash.`;
 
   return {
     title,
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ],
     openGraph: {
       title: `Flash Loan ${upper} — VAEA Flash`,
-      description: `Borrow ${name} (${upper}) on Solana with zero collateral. ${route === 'direct' ? 'From 0.03% fee.' : 'Synthetic route from ~0.09%.'}`,
+      description: `Borrow ${name} (${upper}) on Solana with zero collateral. ${route === 'direct' ? 'From 0.02% fee.' : 'Synthetic route from ~0.05%.'}`,
       type: 'website',
       url: `https://vaea.fi/flash/${upper}`,
     },

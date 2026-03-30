@@ -41,7 +41,7 @@ export default function Architecture() {
 VAEA Router:
   1. Check Marginfi   → has mSOL?  → NO
   2. Check Kamino     → has mSOL?  → NO
-  3. Check Save       → has mSOL?  → NO
+  3. Check Jupiter Lend → has mSOL?  → NO
   4. No direct route  → Synthetic:
      → Borrow SOL from Marginfi (deepest pool)
      → Swap SOL → mSOL via Sanctum (~0.03% slippage)
@@ -49,7 +49,7 @@ VAEA Router:
     <DocTable headers={['Protocol', 'Role', 'Tokens Served']} rows={[
       [<strong>Marginfi</strong>, 'Primary lender', 'SOL, USDC, USDT, JupSOL, JitoSOL, JUP'],
       [<strong>Kamino</strong>, 'Fallback', 'SOL, USDC, cbBTC, JLP'],
-      [<strong>Save (Solend)</strong>, 'Third fallback', 'SOL, USDC, USDT'],
+      [<strong>Jupiter Lend</strong>, 'Third source', 'SOL, USDC, USDT + 35 others'],
     ]} />
 
     <h2 id="alt" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Address Lookup Tables</h2>

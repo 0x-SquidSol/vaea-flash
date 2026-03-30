@@ -1,10 +1,10 @@
 # VAEA Flash
 
-> Universal flash loan protocol on Solana. Borrow any of 30 SPL tokens in a single atomic transaction, from 0.03% fee. No collateral required.
+> Zero-CPI flash loan standard on Solana. Borrow any of 120+ direct tokens or any SPL token via synthetic routing in a single atomic transaction. From 0.02% fee. No collateral required.
 
 ## Quick Links
 
-- [Dashboard — All 30 Tokens](https://vaea.fi/flash): Real-time liquidity, fees, prices
+- [Dashboard — 120+ Tokens](https://vaea.fi/flash): Real-time liquidity, fees, prices across Marginfi, Kamino & Jupiter Lend
 - [Documentation](https://vaea.fi/flash/docs): Full protocol docs, SDK reference, API
 - [Quick Start Guide](https://vaea.fi/flash/docs/quickstart): Get started in 5 minutes
 - [Glossary](https://vaea.fi/flash/glossary): DeFi and flash loan terminology
@@ -18,17 +18,25 @@
 ## API
 
 - Base URL: `https://api.vaea.fi`
+- Rate Limits: 30 req/sec per-IP, 500 req/sec global
 - [REST API Reference](https://vaea.fi/flash/docs/rest-api)
 - `GET /v1/capacity` — All token liquidity and fees
+- `GET /v1/capacity/aggregated` — Per-source capacity breakdown
 - `GET /v1/quote?token=SOL&amount=1000` — Fee quote for a specific loan
+- `POST /v1/build` — Build flash loan instructions
+- `GET /v1/route?token=SOL&amount=1000` — Smart Router optimal path
+- `GET /v1/matrix` — Liquidity matrix (all tokens × all protocols)
+- `GET /v1/sources` — Lending protocol list + fee tiers
+- `GET /v1/discovery` — Token discovery summary
+- `GET /v1/health` — System health check
 
-## Supported Tokens (30)
+## Supported Tokens (120+ direct, any SPL synthetic)
 
-### Direct Route (8 tokens, 0.03% fee)
-SOL, USDC, USDT, cbBTC, JupSOL, JitoSOL, JUP, JLP
+### Direct Route (120+ tokens, 0.02% fee)
+SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, BONK, HNT, RAY, ORCA, PYTH, W, JITO, KMNO, wETH, PYUSD, USDS, and 100+ more across Marginfi, Kamino, Jupiter Lend.
 
-### Synthetic Route (22 tokens, variable fee)
-mSOL, bSOL, INF, laineSOL, TRUMP, PENGU, BONK, WIF, RAY, HNT, RNDR, JITO, KMNO, PYUSD, USDS, USD1, USDG, EURC, wETH, PYTH, W, ORCA
+### Synthetic Route (any SPL token, variable fee)
+Any token with Jupiter liquidity. Example: TRUMP, PENGU, WIF, INF, laineSOL, VIRTUAL, FARTCOIN, AI16Z...
 
 ## Token Pages
 
@@ -37,7 +45,8 @@ mSOL, bSOL, INF, laineSOL, TRUMP, PENGU, BONK, WIF, RAY, HNT, RNDR, JITO, KMNO, 
 - [wETH Flash Loan](https://vaea.fi/flash/wETH)
 - [JitoSOL Flash Loan](https://vaea.fi/flash/JitoSOL)
 - [BONK Flash Loan](https://vaea.fi/flash/BONK)
-- [WIF Flash Loan](https://vaea.fi/flash/WIF)
+- [mSOL Flash Loan](https://vaea.fi/flash/mSOL)
+- [TRUMP Flash Loan](https://vaea.fi/flash/TRUMP)
 
 ## Optional
 

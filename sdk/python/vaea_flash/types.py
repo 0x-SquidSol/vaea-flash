@@ -217,3 +217,109 @@ class AggregatedTokenCapacity(TokenCapacity):
     sources: List[SourceCapacity]
     total_available: float
     total_available_usd: float
+
+
+# ═══════════════════════════════════════════════════════════
+#  Liquidity Matrix types (Phase 2)
+# ═══════════════════════════════════════════════════════════
+
+class MatrixTokenEntry(BaseModel):
+    """Per-token liquidity breakdown across all lending protocols."""
+    mint: str
+    symbol: str
+    name: str
+    decimals: int
+    is_direct: bool
+    liquidity: Dict[str, float]  # protocol → available amount
+    total_liquidity: float
+    total_liquidity_usd: float
+    cheapest_source_fee_bps: int
+    best_protocol: Optional[str] = None
+
+
+class MatrixResponse(BaseModel):
+    """Response from GET /v1/matrix."""
+    updated_at: int
+    total_tokens: int
+    total_direct: int
+    protocols: List[str]
+    tokens: List[MatrixTokenEntry]
+
+
+# ═══════════════════════════════════════════════════════════
+#  Discovery types (Phase 1)
+# ═══════════════════════════════════════════════════════════
+
+class DiscoverySummary(BaseModel):
+    """Response from GET /v1/discovery."""
+    direct_count: Optional[int] = None
+    total_count: Optional[int] = None
+    scan_duration_ms: Optional[int] = None
+    protocols: List[str] = []
+    updated_at: Optional[int] = None
+
+
+# ═══════════════════════════════════════════════════════════
+#  Smart Router types (Phase 3)
+# ═══════════════════════════════════════════════════════════
+
+class RouteCandidate(BaseModel):
+    """A single route candidate evaluated by the Smart Router."""
+    strategy_type: str  # "direct" or "synthetic"
+    protocol: str
+    bridge_token: Optional[str] = None
+    available_liquidity: float
+    protocol_fee_bps: int
+    swap_fee_bps: int
+    vaea_fee_bps: int
+    total_cost_bps: int
+    total_cost_usd: float
+    sufficient_liquidity: bool
+    feasible: bool
+
+
+class ResolvedRoute(BaseModel):
+    """Response from GET /v1/route — the optimal flash loan route."""
+    token_mint: str
+    token_symbol: str
+    amount: float
+    amount_usd: float
+    strategy: Dict[str, Any]  # {"direct": {...}} or {"synthetic": {...}}
+    candidates: List[RouteCandidate]
+    reasoning: str
+
+
+# ═══════════════════════════════════════════════════════════
+#  Sources types
+# ═══════════════════════════════════════════════════════════
+
+class ProtocolInfo(BaseModel):
+    """A lending protocol in the sources response."""
+    id: str
+    name: str
+    program_id: str
+    token_count: int
+    tokens: List[str]
+
+
+class FeeTierInfo(BaseModel):
+    """Fee tier detail."""
+    bps: int
+
+
+class SourcesResponse(BaseModel):
+    """Response from GET /v1/sources."""
+    discovery: str
+    protocols: List[ProtocolInfo]
+    fee_tiers: Dict[str, FeeTierInfo]
+
+
+# ═══════════════════════════════════════════════════════════
+#  Aggregated Capacity Response
+# ═══════════════════════════════════════════════════════════
+
+class AggregatedCapacityResponse(BaseModel):
+    """Response from GET /v1/capacity/aggregated."""
+    updated_at: int
+    tokens: List[Any]  # Can be AggregatedTokenCapacity or raw dicts
+

@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { SUPPORTED_TOKENS } from '@/lib/constants';
+import { SLUGS } from './flash/docs/nav';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = 'https://vaea.fi';
@@ -15,11 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/flash/tools/leverage`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
   ];
 
-  // Documentation sub-pages
-  const docPages: MetadataRoute.Sitemap = [
-    'quickstart', 'routing', 'fees', 'simulation',
-    'rest-api', 'sdk-utilities', 'auto-slippage', 'supported-tokens',
-  ].map(slug => ({
+  // All documentation sub-pages — auto-synced from nav.ts
+  const docPages: MetadataRoute.Sitemap = SLUGS.map(slug => ({
     url: `${base}/flash/docs/${slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,

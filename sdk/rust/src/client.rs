@@ -82,7 +82,7 @@ impl VaeaFlash {
             source: Source::Sdk,
             http: Client::new(),
             rpc: None,
-            payer: Some(Arc::new(Keypair::from_bytes(&payer.to_bytes()).unwrap())),
+            payer: Some(Arc::new(Keypair::try_from(payer.to_bytes().as_ref()).unwrap())),
         })
     }
 
@@ -93,7 +93,7 @@ impl VaeaFlash {
             source: Source::Sdk,
             http: Client::new(),
             rpc: Some(Arc::new(RpcClient::new(rpc_url.to_string()))),
-            payer: Some(Arc::new(Keypair::from_bytes(&payer.to_bytes()).unwrap())),
+            payer: Some(Arc::new(Keypair::try_from(payer.to_bytes().as_ref()).unwrap())),
         })
     }
 
@@ -118,7 +118,7 @@ impl VaeaFlash {
     //  API methods
     // ═══════════════════════════════════════════════════════
 
-    /// Get real-time capacity for all 22 supported tokens.
+    /// Get real-time capacity for all dynamically discovered tokens (120+).
     pub async fn get_capacity(&self) -> Result<CapacityResponse, VaeaError> {
         let url = format!("{}/v1/capacity", self.api_url);
         let res = self.http.get(&url).send().await?;
@@ -151,6 +151,61 @@ impl VaeaFlash {
     /// Check system health.
     pub async fn get_health(&self) -> Result<HealthResponse, VaeaError> {
         let url = format!("{}/v1/health", self.api_url);
+        let res = self.http.get(&url).send().await?;
+        self.check_response(&res).await?;
+        Ok(res.json().await?)
+    }
+
+    /// Get the full liquidity matrix — per-protocol per-token available liquidity.
+    pub async fn get_matrix(&self) -> Result<MatrixResponse, VaeaError> {
+        let url = format!("{}/v1/matrix", self.api_url);
+        let res = self.http.get(&url).send().await?;
+        self.check_response(&res).await?;
+        Ok(res.json().await?)
+    }
+
+    /// Get discovery summary — how many tokens were found during boot-time scanning.
+    pub async fn get_discovery(&self) -> Result<DiscoverySummary, VaeaError> {
+        let url = format!("{}/v1/discovery", self.api_url);
+        let res = self.http.get(&url).send().await?;
+        self.check_response(&res).await?;
+        Ok(res.json().await?)
+    }
+
+    /// Resolve the optimal flash loan route for any token.
+    ///
+    /// The Smart Router evaluates all direct routes (across Marginfi, Kamino,
+    /// Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
+    /// then returns the cheapest feasible path.
+    pub async fn get_route(
+        &self,
+        token: &str,
+        amount: f64,
+        max_fee_bps: u16,
+    ) -> Result<ResolvedRoute, VaeaError> {
+        if amount <= 0.0 {
+            return Err(VaeaError::protocol(VaeaErrorCode::InvalidAmount, "Amount must be > 0"));
+        }
+        let url = format!(
+            "{}/v1/route?token={}&amount={}&tier={}&max_fee_bps={}",
+            self.api_url, token, amount, self.source, max_fee_bps,
+        );
+        let res = self.http.get(&url).send().await?;
+        self.check_response(&res).await?;
+        Ok(res.json().await?)
+    }
+
+    /// Get information about all supported lending protocols.
+    pub async fn get_sources(&self) -> Result<SourcesResponse, VaeaError> {
+        let url = format!("{}/v1/sources", self.api_url);
+        let res = self.http.get(&url).send().await?;
+        self.check_response(&res).await?;
+        Ok(res.json().await?)
+    }
+
+    /// Get capacity breakdown per source (Marginfi, Kamino, Jupiter Lend) for each token.
+    pub async fn get_aggregated_capacity(&self) -> Result<AggregatedCapacityResponse, VaeaError> {
+        let url = format!("{}/v1/capacity/aggregated", self.api_url);
         let res = self.http.get(&url).send().await?;
         self.check_response(&res).await?;
         Ok(res.json().await?)

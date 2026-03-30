@@ -188,7 +188,7 @@ export interface BuildRequest {
   token: string;
   amount: number;
   user_pubkey: string;
-  source?: 'sdk' | 'ui';
+  source?: 'sdk' | 'ui' | 'protocol';
   slippage_bps?: number;
   max_fee_bps?: number;
 }

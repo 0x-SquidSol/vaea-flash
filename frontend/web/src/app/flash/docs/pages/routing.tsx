@@ -8,25 +8,25 @@ export default function Routing() {
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>How VAEA Flash routes your borrow request through lending protocols and swap providers to deliver any token.</p>
 
     <h2 id="how" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How Routing Works</h2>
-    <Code code={`flash.executeLocal({ token: 'mSOL', amount: 5000 })
+    <Code code={`flash.executeLocal({ token: 'TRUMP', amount: 50000 })
        ↓
-1. Is mSOL a direct route token?
-   → Check Marginfi: NO  →  Check Kamino: NO  →  Check Save: NO
+1. Is TRUMP a direct route token?
+   → Check Marginfi: NO  →  Check Kamino: NO  →  Check Jupiter Lend: NO
        ↓
 2. Use synthetic route:
    → Borrow SOL from Marginfi (cheapest, deepest liquidity)
-   → Swap SOL → mSOL via Sanctum (~0.03% cost)
-   → Execute your logic with mSOL
-   → Swap mSOL → SOL via Sanctum
+   → Swap SOL → TRUMP via Jupiter (~0.09% cost)
+   → Execute your logic with TRUMP
+   → Swap TRUMP → SOL via Jupiter
    → Repay SOL + VAEA fee to Marginfi`} lang="text" />
 
     <h2 id="priority" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Protocol Priority</h2>
     <DocTable headers={['Priority', 'Protocol', 'Strengths']} rows={[
       [<Tag>1st</Tag>, <strong>Marginfi</strong>, 'Deepest liquidity for SOL, USDC, USDT — lowest borrow cost'],
       [<Tag color="sky">2nd</Tag>, <strong>Kamino</strong>, 'Best for cbBTC, JLP — alternative liquidity for SOL/USDC'],
-      [<Tag color="default">3rd</Tag>, <strong>Save (Solend)</strong>, 'Fallback for major tokens when others are at capacity'],
+      [<Tag color="purple">3rd</Tag>, <strong>Jupiter Lend</strong>, 'Wide token coverage (~39 tokens) — good fallback for niche tokens'],
     ]} />
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Fallback is <strong>automatic and transparent</strong> — you don{"'"}t specify which protocol to use. If Marginfi is at capacity, VAEA silently falls back to Kamino, then Save.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Fallback is <strong>automatic and transparent</strong> — you don{"'"}t specify which protocol to use. If Marginfi is at capacity, VAEA silently falls back to Kamino, then Jupiter Lend.</p>
 
     <h2 id="swap" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Swap Providers</h2>
     <DocTable headers={['Provider', 'Used For', 'Typical Slippage']} rows={[

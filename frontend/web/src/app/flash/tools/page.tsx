@@ -22,7 +22,7 @@ const TOOLS = [
     id: 'self-liquidation',
     title: 'Self-Liquidation',
     tagline: 'Protect yourself from costly protocol liquidations.',
-    desc: 'When your health factor drops, self-liquidate with VAEA Flash and pay 0.03% instead of the 5-15% penalty charged by lending protocols.',
+    desc: 'When your health factor drops, self-liquidate with VAEA Flash and pay 0.02% instead of the 5-15% penalty charged by lending protocols.',
     color: '#FF718F',
     icon: '🛡',
     Orb: ShieldOrb,

@@ -1,10 +1,15 @@
 export const API_URL = process.env.NEXT_PUBLIC_VAEA_API_URL || 'https://api.vaea.fi';
 
+// ═══════════════════════════════════════════════════════════
+//  Capacity types
+// ═══════════════════════════════════════════════════════════
+
 export interface TokenCapacity {
   symbol: string;
   mint: string;
   name: string;
   decimals: number;
+  logo_uri?: string;
   route_type: 'direct' | 'synthetic';
   source_protocol: string;
   swap_protocol?: string;
@@ -20,6 +25,10 @@ export interface CapacityResponse {
   updated_at: number;
   tokens: TokenCapacity[];
 }
+
+// ═══════════════════════════════════════════════════════════
+//  Quote types
+// ═══════════════════════════════════════════════════════════
 
 export interface QuoteResponse {
   token: string;
@@ -39,7 +48,77 @@ export interface QuoteResponse {
   price_impact: number;
   valid_until: number;
   valid_for_slots: number;
+  multi_source?: boolean;
+  source_allocations?: { protocol: string; pool: string; amount: number; pct: number }[];
 }
+
+// ═══════════════════════════════════════════════════════════
+//  Smart Router types
+// ═══════════════════════════════════════════════════════════
+
+export interface RouteCandidate {
+  strategy_type: 'direct' | 'synthetic';
+  protocol: string;
+  bridge_token: string | null;
+  available_liquidity: number;
+  protocol_fee_bps: number;
+  swap_fee_bps: number;
+  vaea_fee_bps: number;
+  total_cost_bps: number;
+  total_cost_usd: number;
+  sufficient_liquidity: boolean;
+  feasible: boolean;
+}
+
+export interface ResolvedRoute {
+  token_mint: string;
+  token_symbol: string;
+  amount: number;
+  amount_usd: number;
+  strategy: Record<string, any>;
+  candidates: RouteCandidate[];
+  reasoning: string;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Matrix types
+// ═══════════════════════════════════════════════════════════
+
+export interface MatrixTokenEntry {
+  mint: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  is_direct: boolean;
+  logo_uri?: string;
+  liquidity: Record<string, number>;
+  total_liquidity: number;
+  total_liquidity_usd: number;
+  cheapest_source_fee_bps: number;
+  best_protocol: string | null;
+}
+
+export interface MatrixResponse {
+  updated_at: number;
+  total_tokens: number;
+  total_direct: number;
+  protocols: string[];
+  tokens: MatrixTokenEntry[];
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Sources types
+// ═══════════════════════════════════════════════════════════
+
+export interface SourcesResponse {
+  discovery: string;
+  protocols: { id: string; name: string; program_id: string; token_count: number; tokens: string[] }[];
+  fee_tiers: Record<string, { bps: number }>;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  API functions
+// ═══════════════════════════════════════════════════════════
 
 export async function fetchCapacity(): Promise<CapacityResponse> {
   const res = await fetch(`${API_URL}/v1/capacity`, { next: { revalidate: 2 } });
@@ -47,9 +126,27 @@ export async function fetchCapacity(): Promise<CapacityResponse> {
   return res.json();
 }
 
-export async function fetchQuote(token: string, amount: number, source = 'ui'): Promise<QuoteResponse> {
+export async function fetchQuote(token: string, amount: number, source = 'sdk'): Promise<QuoteResponse> {
   const res = await fetch(`${API_URL}/v1/quote?token=${token}&amount=${amount}&source=${source}`);
   if (!res.ok) throw new Error('Failed to fetch quote');
+  return res.json();
+}
+
+export async function fetchRoute(token: string, amount: number, tier = 'sdk'): Promise<ResolvedRoute> {
+  const res = await fetch(`${API_URL}/v1/route?token=${encodeURIComponent(token)}&amount=${amount}&tier=${tier}`);
+  if (!res.ok) throw new Error('Failed to fetch route');
+  return res.json();
+}
+
+export async function fetchMatrix(): Promise<MatrixResponse> {
+  const res = await fetch(`${API_URL}/v1/matrix`);
+  if (!res.ok) throw new Error('Failed to fetch matrix');
+  return res.json();
+}
+
+export async function fetchSources(): Promise<SourcesResponse> {
+  const res = await fetch(`${API_URL}/v1/sources`);
+  if (!res.ok) throw new Error('Failed to fetch sources');
   return res.json();
 }
 

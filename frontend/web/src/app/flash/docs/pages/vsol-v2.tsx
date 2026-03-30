@@ -10,10 +10,10 @@ export default function VsolV2() {
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>vSOL — Unlimited Flash Loans</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>A fundamentally new approach to flash loans that eliminates congestion, removes dependence on third-party protocols, and enables <strong>unlimited borrowing capacity</strong> through a synthetic mint/burn mechanism.</p>
 
-    <Callout type="warn">vSOL V2 is <strong>in R&D</strong> and will launch after V2 mainnet is validated. This page describes the architecture and vision. The V2 Zero-CPI standard (90+ direct, 1,300+ synthetic via 4-protocol aggregation) is live on devnet today.</Callout>
+    <Callout type="warn">vSOL V2 is <strong>in R&D</strong> and will launch after V2 mainnet is validated. This page describes the architecture and vision. The V2 Zero-CPI standard (120+ direct, any SPL synthetic via 3-protocol aggregation) is live on devnet today.</Callout>
 
     <h2 id="vision" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Vision</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA Flash V1 aggregates liquidity from 4 lending protocols (Marginfi, Kamino, Save, Jupiter Lend) to offer flash loans. <strong>V2 creates its own liquidity</strong> via vSOL — a liquid staking token (LST) that enables unlimited flash loans without any pool to drain.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA Flash V1 aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) to offer flash loans. <strong>V2 creates its own liquidity</strong> via vSOL — a liquid staking token (LST) that enables unlimited flash loans without any pool to drain.</p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>This innovation will make VAEA the foundational flash loan infrastructure on Solana — not just an aggregator, but <strong>the source of liquidity itself</strong>.</p>
 
     <h2 id="problem" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>The Problem Today</h2>
@@ -95,7 +95,7 @@ With pool-based flash loans (current):
     <h2 id="roadmap" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Roadmap</h2>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
       {[
-        { phase: 'Phase 1', title: 'V2 Zero-CPI (Now)', desc: 'Smart Router across 4 protocols — 90+ direct, 1,300+ synthetic, 3 SDKs, Zero-CPI standard, live on devnet', done: true },
+        { phase: 'Phase 1', title: 'V2 Zero-CPI (Now)', desc: 'Smart Router across 3 protocols — 120+ direct, any SPL synthetic, 3 SDKs, Zero-CPI standard, live on devnet', done: true },
         { phase: 'Phase 2', title: 'vSOL LST Creation', desc: 'Create vSOL via Sanctum, pool on Orca/Meteora, Jupiter listing', done: false },
         { phase: 'Phase 3', title: 'Unlimited Flash Loans', desc: 'mint_for_flash / burn_flash program, SDK integration, migration V1 → V2', done: false },
       ].map(r => (

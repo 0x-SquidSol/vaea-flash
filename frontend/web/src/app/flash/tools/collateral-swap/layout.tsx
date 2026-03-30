@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Collateral Swap — Atomic Collateral Change | VAEA Flash',
-  description: 'Swap your DeFi collateral in one atomic Solana transaction. Change from SOL to JitoSOL, USDC to USDT, or any supported token without closing your position. Zero exposure gap, zero liquidation risk during swap. Powered by VAEA Flash loans.',
+  description: 'Swap DeFi collateral in one atomic Solana TX. SOL to JitoSOL, USDC to USDT — without closing your position. Zero liquidation risk. VAEA Flash.',
   keywords: 'collateral swap, flash loan, Solana DeFi, atomic swap, VAEA, change collateral, Marginfi, Kamino',
   openGraph: {
     title: 'Collateral Swap — VAEA Flash',

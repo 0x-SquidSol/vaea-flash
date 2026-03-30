@@ -48,10 +48,10 @@ except FeeTooHighError as e:
 
     <h2 id="recommended" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Recommended Settings</h2>
     <DocTable headers={['Token Category', 'Suggested maxFeeBps', 'Reasoning']} rows={[
-      ['Direct route (SOL, USDC)', <Tag>5 bps</Tag>, 'Only VAEA fee, no swap cost'],
-      ['LSTs via Sanctum (mSOL, bSOL)', <Tag color="sky">10 bps</Tag>, 'Low swap cost via Sanctum'],
-      ['Majors via Jupiter (TRUMP)', <Tag color="orange">15 bps</Tag>, 'Moderate swap cost'],
-      ['Mid-caps via Jupiter (BONK)', <Tag color="coral">20 bps</Tag>, 'Higher swap slippage possible'],
+      ['Direct route (SOL, USDC, mSOL, BONK)', <Tag>5 bps</Tag>, 'Only VAEA fee, no swap cost'],
+      ['LSTs via Sanctum (INF, laineSOL)', <Tag color="sky">10 bps</Tag>, 'Low swap cost via Sanctum'],
+      ['Majors via Jupiter (TRUMP, PENGU)', <Tag color="orange">15 bps</Tag>, 'Moderate swap cost'],
+      ['Mid-caps via Jupiter (FARTCOIN, AI16Z)', <Tag color="coral">20 bps</Tag>, 'Higher swap slippage possible'],
     ]} />
     <Callout type="warn">When using <code>executeLocal()</code> (Turbo Mode), fee guard is skipped because there{"'"}s no API call. Use <code>isProfitable()</code> instead for turbo-mode cost validation.</Callout>
   </>);

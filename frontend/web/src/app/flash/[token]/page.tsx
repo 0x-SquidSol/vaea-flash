@@ -1,26 +1,25 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import TokenIcon from '@/components/TokenIcon';
 import Navbar from '@/components/layout/Navbar';
-import { API_URL, TokenCapacity } from '@/lib/api';
+import { API_URL, TokenCapacity, ResolvedRoute, MatrixTokenEntry } from '@/lib/api';
 import { SUPPORTED_TOKENS, formatAmount, formatUsd } from '@/lib/constants';
 
 const PALETTE = ['#29C1A2', '#FF718F', '#823FFF', '#FF9060', '#8ECAE6'];
+const PROTO_COLORS: Record<string, string> = {
+  marginfi: '#29C1A2', kamino: '#823FFF',
+  jupiter_lend: '#8ECAE6', default: '#9B59B6',
+};
 
 const CODE = {
   typescript: (t: string, a: string) => `import { VaeaFlash } from '@vaea/flash';
 
-const flash = new VaeaFlash({
-  apiUrl: 'https://api.vaea.fi',
-  source: 'sdk'
-});
+const flash = new VaeaFlash({ source: 'sdk' });
 
-const quote = await flash.getQuote('${t}', ${a || '1000'});
-console.log(\`Fee: \${quote.fee_breakdown.total_fee_pct}%\`);
-
-const sig = await flash.execute({
+// Smart Router auto-selects cheapest path
+const sig = await flash.executeSmart({
   token: '${t}',
   amount: ${a || '1000'},
   onFunds: async (ixs) => {
@@ -45,12 +44,10 @@ let sig = flash.execute(BorrowParams {
 }).await?;`,
   python: (t: string, a: string) => `from vaea_flash import VaeaFlash, VaeaConfig
 
-async with VaeaFlash(VaeaConfig(
-    api_url="https://api.vaea.fi",
-    source="sdk"
-)) as flash:
-    quote = await flash.get_quote("${t}", ${a || '1000'})
-    print(f"Fee: {quote.fee_breakdown.total_fee_pct}%")
+async with VaeaFlash(VaeaConfig(source="sdk")) as flash:
+    # Smart Router resolves optimal route
+    route = await flash.get_route("${t}", ${a || '1000'})
+    print(f"Strategy: {route.strategy}")
 
     result = await flash.borrow(
         token="${t}",
@@ -66,23 +63,31 @@ export default function TokenPage() {
   const info = SUPPORTED_TOKENS.find(t => t.symbol.toLowerCase() === symbol.toLowerCase());
   const colorIdx = Math.max(0, SUPPORTED_TOKENS.findIndex(t => t.symbol.toLowerCase() === symbol.toLowerCase()));
   const color = PALETTE[colorIdx % PALETTE.length];
-  // Support dynamic tokens not in SUPPORTED_TOKENS
-  const isDynamic = !info;
 
   const [amount, setAmount] = useState('1000');
   const [lang, setLang] = useState<'typescript' | 'rust' | 'python'>('typescript');
-  const [quote, setQuote] = useState<any>(null);
   const [capacity, setCapacity] = useState<TokenCapacity | null>(null);
+  const [allTokens, setAllTokens] = useState<TokenCapacity[]>([]);
+  const [route, setRoute] = useState<ResolvedRoute | null>(null);
+  const [matrixEntry, setMatrixEntry] = useState<MatrixTokenEntry | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Fetch live capacity data for this token
+  const price = useMemo(() => {
+    if (capacity && capacity.max_amount > 0 && capacity.max_amount_usd > 0) {
+      return capacity.max_amount_usd / capacity.max_amount;
+    }
+    return null;
+  }, [capacity]);
+
+  // Fetch capacity
   useEffect(() => {
     (async () => {
       try {
         const r = await fetch(`${API_URL}/v1/capacity`);
         if (r.ok) {
           const data = await r.json();
+          if (data.tokens?.length) setAllTokens(data.tokens);
           const tk = data.tokens?.find((t: TokenCapacity) => t.symbol.toLowerCase() === symbol.toLowerCase());
           if (tk) setCapacity(tk);
         }
@@ -90,19 +95,33 @@ export default function TokenPage() {
     })();
   }, [symbol]);
 
-  // Fetch quote when amount changes
+  // Fetch matrix
   useEffect(() => {
-    const go = async () => {
-      const amt = parseFloat(amount);
-      if (!amt || amt <= 0) { setQuote(null); return; }
-      setLoading(true);
+    (async () => {
       try {
-        const r = await fetch(`${API_URL}/v1/quote?token=${symbol}&amount=${amt}&source=sdk`);
-        if (r.ok) setQuote(await r.json());
+        const r = await fetch(`${API_URL}/v1/matrix`);
+        if (r.ok) {
+          const data = await r.json();
+          const entry = data.tokens?.find((t: MatrixTokenEntry) => t.symbol.toLowerCase() === symbol.toLowerCase());
+          if (entry) setMatrixEntry(entry);
+        }
       } catch {}
+    })();
+  }, [symbol]);
+
+  // Fetch route when amount changes
+  useEffect(() => {
+    const amt = parseFloat(amount);
+    if (!amt || amt <= 0) { setRoute(null); return; }
+    setLoading(true);
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`${API_URL}/v1/route?token=${encodeURIComponent(symbol)}&amount=${amt}&tier=sdk`);
+        if (r.ok) setRoute(await r.json());
+        else setRoute(null);
+      } catch { setRoute(null); }
       setLoading(false);
-    };
-    const t = setTimeout(go, 400);
+    }, 400);
     return () => clearTimeout(t);
   }, [amount, symbol]);
 
@@ -112,341 +131,369 @@ export default function TokenPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const isDirect = info?.route === 'direct' || capacity?.route_type === 'direct';
+  const protocols = matrixEntry ? Object.entries(matrixEntry.liquidity).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]) : [];
+  const maxProtoLiq = protocols.length > 0 ? Math.max(...protocols.map(([, v]) => v)) : 1;
+
   return (
     <div style={{ minHeight: '100vh' }}>
       <Navbar />
       <div className="mx" style={{ paddingTop: 28, paddingBottom: 80 }}>
-        <Link href="/flash" style={{ color: 'var(--text-3)', fontSize: '0.82rem', textDecoration: 'none', fontWeight: 600 }}>← All Tokens</Link>
+        <Link href="/flash#tokens" style={{ color: 'var(--text-3)', fontSize: '0.82rem', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          ← All Tokens
+        </Link>
 
         {/* ═══ Header ═══ */}
-        <div className="fade-in" style={{ display: 'flex', alignItems: 'center', gap: 16, margin: '16px 0 28px' }}>
-          <TokenIcon symbol={symbol} size={52} index={colorIdx} />
-          <div>
-            <h1 style={{ fontSize: '2rem', marginBottom: 2 }}>Flash Loan {info?.name || symbol}</h1>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span className="tag tag-default">{symbol}</span>
-              <span className={`tag ${(info?.route === 'direct' || capacity?.route_type === 'direct') ? 'tag-emerald' : 'tag-purple'}`}>{(info?.route || capacity?.route_type || 'direct')} route</span>
-              {capacity && <span className="tag tag-default">{capacity.source_protocol.replace('_', ' ')}</span>}
-            </div>
-          </div>
-        </div>
-
-        {/* ═══ Live Stats Bar ═══ */}
-        <div className="fade-in grid-4" style={{ gap: 12, marginBottom: 28 }}>
-          <div style={{ background: 'white', borderRadius: 20, padding: '18px 20px', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>Max Available</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900 }}>
-              {capacity ? formatAmount(capacity.max_amount) : '—'} <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-2)' }}>{symbol}</span>
-            </div>
-            {capacity?.max_amount_usd ? <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: 2 }}>{formatUsd(capacity.max_amount_usd)}</div> : null}
-          </div>
-          <div style={{ background: 'white', borderRadius: 20, padding: '18px 20px', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>Fee (SDK)</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--emerald)' }}>
-              {capacity ? `${info?.route === 'synthetic' ? '~' : ''}${capacity.fee_sdk.total_pct.toFixed(2)}%` : '—'}
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: 2 }}>
-              {info?.route === 'direct' ? 'No swap cost' : 'Includes swap'}
-            </div>
-          </div>
-          <div style={{ background: 'white', borderRadius: 20, padding: '18px 20px', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>Route</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, color: info?.route === 'direct' ? '#29C1A2' : '#823FFF' }}>
-              {info?.route === 'direct' ? 'Direct' : 'Synthetic'}
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: 2 }}>
-              {capacity?.swap_protocol ? `via ${capacity.swap_protocol}` : capacity?.source_protocol?.replace('_', ' ') || ''}
-            </div>
-          </div>
-          <div style={{ background: 'white', borderRadius: 20, padding: '18px 20px', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>Status</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: capacity?.status === 'available' ? '#29C1A2' : capacity?.status === 'degraded' ? '#FF9060' : '#FF718F' }} />
-              <span style={{ fontSize: '1rem', fontWeight: 800, textTransform: 'capitalize' }}>
-                {capacity?.status || 'Loading...'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ═══ Two-Column Grid ═══ */}
-        <div className="grid-2" style={{ gap: 24 }}>
-
-          {/* ── Flash Loan Calculator ── */}
-          <div className="card fade-in fade-in-1" style={{ border: 'none' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-              <span style={{ fontSize: '1.2rem' }}>⚡</span>
-              <h3 style={{ fontSize: '1.05rem' }}>Flash Loan Calculator</h3>
-            </div>
-            <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.6, marginBottom: 20 }}>
-              Simulate a flash loan on <strong style={{ color: 'var(--text)' }}>{symbol}</strong> — see the exact fee breakdown before you code.
-            </p>
-
-            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-3)', marginBottom: 6, display: 'block', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Borrow Amount ({symbol})
-            </label>
-            <input className="input" type="number" value={amount} onChange={e => setAmount(e.target.value)}
-              placeholder={`e.g. 1000 ${symbol}`}
-              style={{ fontSize: '1.4rem', fontWeight: 900, marginBottom: 20, padding: '18px' }} />
-
-            {/* Quick amounts */}
-            <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-              {['100', '1000', '10000', '50000'].map(a => (
-                <button key={a} onClick={() => setAmount(a)} style={{
-                  flex: 1, padding: '8px 0', borderRadius: 10, border: '1px solid var(--border)',
-                  background: amount === a ? `${color}10` : 'transparent',
-                  color: amount === a ? color : 'var(--text-2)',
-                  fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'Outfit, sans-serif',
-                }}>
-                  {formatAmount(Number(a), 0)}
-                </button>
-              ))}
-            </div>
-
-            {/* Results */}
-            {quote ? (
-              <div style={{ background: 'var(--bg)', borderRadius: 16, padding: 20 }}>
-                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-3)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Fee Breakdown</div>
-                {[
-                  { label: 'VAEA Fee (0.02%)', value: `${quote.fee_breakdown.vaea_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
-                  ...(quote.fee_breakdown.swap_in_fee > 0 ? [
-                    { label: 'Swap In (Sanctum/Jupiter)', value: `${quote.fee_breakdown.swap_in_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
-                    { label: 'Swap Out', value: `${quote.fee_breakdown.swap_out_fee.toFixed(4)} ${symbol}`, color: 'var(--text)' },
-                  ] : []),
-                ].map(row => (
-                  <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', fontSize: '0.85rem' }}>
-                    <span style={{ color: 'var(--text-2)' }}>{row.label}</span>
-                    <span style={{ fontWeight: 700, color: row.color }}>{row.value}</span>
-                  </div>
-                ))}
-                <div style={{ borderTop: '1px solid var(--border)', marginTop: 12, paddingTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div style={{ fontWeight: 800, fontSize: '0.85rem' }}>Total Cost</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>{quote.fee_breakdown.total_fee_pct?.toFixed(2)}% of loan</div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 900, color: 'var(--emerald)', fontSize: '1.25rem' }}>
-                      {quote.fee_breakdown.total_fee_sol.toFixed(4)} {symbol}
-                    </div>
-                    {quote.fee_breakdown.total_fee_usd > 0 && (
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>≈ ${quote.fee_breakdown.total_fee_usd.toFixed(2)}</div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div style={{ textAlign: 'center', padding: 28, color: 'var(--text-3)', fontSize: '0.85rem', background: 'var(--bg)', borderRadius: 16 }}>
-                {loading ? (
-                  <span>Calculating fee...</span>
-                ) : (
-                  <span>Enter an amount above to see the exact fee breakdown</span>
+        <div className="fade-in" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '16px 0 24px', flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <TokenIcon symbol={symbol} size={56} index={colorIdx} mint={capacity?.mint} logoUrl={capacity?.logo_uri} />
+            <div>
+              <h1 style={{ fontSize: '2rem', marginBottom: 4, letterSpacing: '-0.02em' }}>
+                {info?.name || symbol}
+              </h1>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span className="tag tag-default">{symbol}</span>
+                <span className={`tag ${isDirect ? 'tag-emerald' : 'tag-purple'}`}>
+                  {isDirect ? 'Direct' : 'Synthetic'}
+                </span>
+                {capacity && (
+                  <span className="tag tag-default">{capacity.source_protocol.replace('_', ' ')}</span>
                 )}
               </div>
-            )}
-
-            {/* You receive */}
-            {quote && (
-              <div style={{ marginTop: 14, padding: '14px 18px', background: '#29C1A208', borderRadius: 14, border: '1px solid #29C1A215' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#29C1A2' }}>You receive in your wallet</span>
-                  <span style={{ fontSize: '1.1rem', fontWeight: 900 }}>
-                    {formatAmount(parseFloat(amount))} {symbol}
-                  </span>
-                </div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-3)', marginTop: 4 }}>
-                  Full amount delivered → use it → repay {formatAmount(parseFloat(amount) + quote.fee_breakdown.total_fee_sol)} {symbol}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
+          {price && (
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900 }}>
+                ${price >= 1 ? price.toFixed(2) : price >= 0.001 ? price.toFixed(4) : price.toExponential(2)}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-3)', fontWeight: 600 }}>Live Price</div>
+            </div>
+          )}
+        </div>
 
-          {/* ── SDK Code ── */}
-          <div className="card fade-in fade-in-2" style={{ border: 'none' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: '1.2rem' }}>📦</span>
-                <h3 style={{ fontSize: '1.05rem' }}>Quick Start Code</h3>
+        {/* ═══ Stats ═══ */}
+        <div className="fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 24 }}>
+          {[
+            { label: 'Max Available', value: capacity ? `${formatAmount(capacity.max_amount)}` : '—', sub: capacity?.max_amount_usd ? formatUsd(capacity.max_amount_usd) : '' },
+            { label: 'Fee (SDK)', value: capacity ? `${isDirect ? '' : '~'}${capacity.fee_sdk.total_pct.toFixed(2)}%` : '—', sub: isDirect ? 'No swap cost' : 'Includes swap', color: 'var(--emerald)' },
+            { label: 'Route', value: isDirect ? 'Direct' : 'Synthetic', sub: capacity?.swap_protocol ? `via ${capacity.swap_protocol}` : capacity?.source_protocol?.replace('_', ' ') || '', color: isDirect ? '#29C1A2' : '#823FFF' },
+            { label: 'Status', value: capacity?.status || 'Loading', sub: '', dot: capacity?.status === 'available' ? '#29C1A2' : '#FF718F' },
+          ].map(s => (
+            <div key={s.label} style={{ background: 'white', borderRadius: 18, padding: '16px 18px', border: '1px solid var(--border)' }}>
+              <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>{s.label}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {(s as any).dot && <div style={{ width: 8, height: 8, borderRadius: '50%', background: (s as any).dot }} />}
+                <div style={{ fontSize: '1.2rem', fontWeight: 900, color: (s as any).color || 'var(--text)' }}>{s.value}</div>
               </div>
-              <div className="tabs">
-                <button className={`tab ${lang === 'typescript' ? 'active' : ''}`} onClick={() => setLang('typescript')}>TS</button>
-                <button className={`tab ${lang === 'rust' ? 'active' : ''}`} onClick={() => setLang('rust')}>Rust</button>
-                <button className={`tab ${lang === 'python' ? 'active' : ''}`} onClick={() => setLang('python')}>Py</button>
-              </div>
+              {s.sub && <div style={{ fontSize: '0.7rem', color: 'var(--text-3)', marginTop: 2 }}>{s.sub}</div>}
             </div>
-            <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.6, marginBottom: 16 }}>
-              Flash loan <strong style={{ color: 'var(--text)' }}>{formatAmount(Number(amount) || 1000)} {symbol}</strong> with the VAEA SDK — copy and paste into your project.
-            </p>
-            <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.06)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px', background: '#1c1c1c', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                <span style={{ fontSize: '0.62rem', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{lang}</span>
-                <button onClick={copyCode} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.65rem', fontWeight: 700, color: copied ? '#29C1A2' : 'rgba(255,255,255,0.4)' }}>
-                  {copied ? '✓ Copied' : 'Copy'}
-                </button>
-              </div>
-              <pre style={{ margin: 0, padding: '16px 20px', background: '#1a1a1a', overflowX: 'auto' }}>
-                <code style={{ fontFamily: "'SF Mono', 'Fira Code', monospace", fontSize: '0.78rem', lineHeight: 1.7, color: '#e0e0e0' }}>{CODE[lang](symbol, amount)}</code>
-              </pre>
-            </div>
-            <div style={{ marginTop: 14, padding: '12px 16px', background: 'var(--bg)', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-3)', fontWeight: 600 }}>Install →</span>
-              <code style={{ fontFamily: "'SF Mono', monospace", fontWeight: 700, fontSize: '0.78rem', color: 'var(--text)' }}>
-                {lang === 'typescript' ? 'npm i @vaea/flash' : lang === 'rust' ? 'cargo add vaea-flash-sdk' : 'pip install vaea-flash'}
-              </code>
-            </div>
+          ))}
+        </div>
 
-            {/* How it works mini */}
-            <div style={{ marginTop: 20, padding: '20px 22px', background: 'white', borderRadius: 16, border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>How this flash loan works</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {[
-                  { n: '1', label: `begin_flash()`, desc: `Register ${symbol} loan on-chain` },
-                  { n: '2', label: (info?.route || capacity?.route_type) === 'direct' ? `Borrow from ${capacity?.source_protocol?.replace('_', ' ') || 'lending protocol'}` : `Borrow SOL → swap to ${symbol}`, desc: (info?.route || capacity?.route_type) === 'direct' ? 'Direct pool withdrawal' : `Via ${capacity?.swap_protocol || 'Jupiter'}` },
-                  { n: '3', label: 'Your logic executes', desc: 'Arb, liquidation, swap...' },
-                  { n: '4', label: `end_flash()`, desc: `Repay + ~${capacity?.fee_sdk?.total_pct?.toFixed(2) || '0.02'}% fee` },
-                ].map(s => (
-                  <div key={s.n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                    <div style={{ width: 24, height: 24, borderRadius: '50%', background: `${color}15`, color: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 900, flexShrink: 0 }}>{s.n}</div>
+        {/* ═══ Main Grid ═══ */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+
+          {/* ── Left: Simulator + Route ── */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+            {/* Calculator */}
+            <div className="card fade-in fade-in-1" style={{ border: 'none' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <span style={{ fontSize: '1.1rem' }}>⚡</span>
+                <h3 style={{ fontSize: '1rem' }}>Flash Loan Simulator</h3>
+              </div>
+
+              <label style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>
+                Borrow Amount ({symbol})
+              </label>
+              <input className="input" type="number" value={amount} onChange={e => setAmount(e.target.value)}
+                placeholder={`e.g. 1000 ${symbol}`}
+                style={{ fontSize: '1.3rem', fontWeight: 900, marginBottom: 14, padding: '14px 16px' }} />
+
+              <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
+                {['100', '1000', '10000', '50000', '100000'].map(a => (
+                  <button key={a} onClick={() => setAmount(a)} style={{
+                    flex: 1, padding: '6px 0', borderRadius: 8,
+                    border: amount === a ? `1.5px solid ${color}` : '1px solid var(--border)',
+                    background: amount === a ? `${color}10` : 'transparent',
+                    color: amount === a ? color : 'var(--text-2)',
+                    fontWeight: 700, fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'Outfit',
+                  }}>
+                    {formatAmount(Number(a), 0)}
+                  </button>
+                ))}
+              </div>
+
+              {/* USD equivalent */}
+              {route && (
+                <div style={{ background: '#29C1A208', borderRadius: 14, padding: '14px 16px', border: '1px solid #29C1A215', marginBottom: 14 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.82rem', fontFamily: "'SF Mono', monospace" }}>{s.label}</div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>{s.desc}</div>
+                      <div style={{ fontWeight: 800, fontSize: '0.82rem', color: '#29C1A2' }}>You receive</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-3)', marginTop: 2 }}>Full amount in your wallet</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontWeight: 900, fontSize: '1.15rem' }}>{formatAmount(Number(amount))} {symbol}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>≈ {formatUsd(route.amount_usd)}</div>
                     </div>
                   </div>
-                ))}
+                </div>
+              )}
+            </div>
+
+            {/* Smart Router Visualization */}
+            <div className="card fade-in fade-in-2" style={{ border: 'none' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                <span style={{ fontSize: '1.1rem' }}>🧠</span>
+                <h3 style={{ fontSize: '1rem' }}>Smart Router Analysis</h3>
+              </div>
+
+              {loading ? (
+                <div style={{ textAlign: 'center', padding: 24, color: 'var(--text-3)' }}>
+                  <div style={{ width: 20, height: 20, border: '3px solid var(--border)', borderTopColor: color, borderRadius: '50%', margin: '0 auto 6px', animation: 'spin 0.6s linear infinite' }} />
+                  <span style={{ fontSize: '0.82rem' }}>Evaluating routes...</span>
+                </div>
+              ) : route ? (
+                <>
+                  {/* Strategy */}
+                  <div style={{ background: 'var(--bg)', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Optimal Strategy</span>
+                      <span className={`tag ${Object.keys(route.strategy)[0] === 'direct' ? 'tag-emerald' : 'tag-purple'}`}>
+                        {Object.keys(route.strategy)[0]}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
+                      {route.reasoning}
+                    </p>
+                  </div>
+
+                  {/* All candidates */}
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+                    {route.candidates.length} Candidates Evaluated
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 320, overflowY: 'auto' }}>
+                    {route.candidates.map((c, i) => {
+                      const isWinner = i === 0 && c.feasible;
+                      const barWidth = Math.max(4, Math.min(100, (c.available_liquidity / (route.candidates[0]?.available_liquidity || 1)) * 100));
+                      return (
+                        <div key={i} style={{
+                          padding: '8px 12px', borderRadius: 10,
+                          background: isWinner ? 'var(--vaea-accent-light)' : i % 2 === 0 ? 'var(--bg)' : 'white',
+                          border: isWinner ? '1.5px solid var(--emerald)' : '1px solid transparent',
+                          fontSize: '0.78rem',
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              {isWinner && <span style={{ color: 'var(--emerald)', fontWeight: 900 }}>★</span>}
+                              <span style={{ fontWeight: 700 }}>{c.protocol.replace('_', ' ')}</span>
+                              {c.bridge_token && (
+                                <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', background: 'var(--bg)', padding: '1px 6px', borderRadius: 4 }}>
+                                  via {c.bridge_token}
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                              <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: isWinner ? 'var(--emerald)' : 'var(--text)' }}>
+                                {c.total_cost_bps} bps
+                              </span>
+                              <span style={{ color: c.feasible ? 'var(--emerald)' : '#FF718F', fontSize: '0.85rem' }}>
+                                {c.feasible ? '✓' : '✗'}
+                              </span>
+                            </div>
+                          </div>
+                          {/* Liquidity bar */}
+                          <div style={{ height: 3, borderRadius: 2, background: 'var(--border)', overflow: 'hidden' }}>
+                            <div style={{
+                              height: '100%', borderRadius: 2, width: `${barWidth}%`,
+                              background: isWinner ? 'var(--emerald)' : c.feasible ? '#823FFF' : '#ccc',
+                              transition: 'width 0.3s',
+                            }} />
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2, fontSize: '0.65rem', color: 'var(--text-3)' }}>
+                            <span>Liq: {formatAmount(c.available_liquidity)}</span>
+                            <span>{c.strategy_type} · vaea {c.vaea_fee_bps}bps + proto {c.protocol_fee_bps}bps + swap {c.swap_fee_bps}bps</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-3)', fontSize: '0.82rem' }}>
+                  Enter an amount to see Smart Router analysis
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ── Right: Liquidity + Code ── */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+            {/* Liquidity Matrix */}
+            <div className="card fade-in fade-in-1" style={{ border: 'none' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                <span style={{ fontSize: '1.1rem' }}>📊</span>
+                <h3 style={{ fontSize: '1rem' }}>Liquidity by Protocol</h3>
+              </div>
+
+              {protocols.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {protocols.map(([proto, liq]) => {
+                    const pColor = PROTO_COLORS[proto] || PROTO_COLORS.default;
+                    const pct = (liq / maxProtoLiq) * 100;
+                    const usdVal = price ? liq * price : null;
+                    return (
+                      <div key={proto}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
+                          <span style={{ fontWeight: 700, fontSize: '0.82rem', textTransform: 'capitalize' }}>
+                            {proto.replace('_', ' ')}
+                          </span>
+                          <div style={{ textAlign: 'right' }}>
+                            <span style={{ fontWeight: 800, fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>
+                              {formatAmount(liq)}
+                            </span>
+                            {usdVal && (
+                              <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', marginLeft: 6 }}>
+                                {formatUsd(usdVal)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div style={{ height: 8, borderRadius: 4, background: `${pColor}15`, overflow: 'hidden' }}>
+                          <div style={{
+                            height: '100%', borderRadius: 4, width: `${pct}%`,
+                            background: `linear-gradient(90deg, ${pColor}, ${pColor}90)`,
+                            transition: 'width 0.5s var(--ease)',
+                          }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {matrixEntry && (
+                    <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.82rem' }}>Total</span>
+                      <div>
+                        <span style={{ fontWeight: 900, fontSize: '0.92rem' }}>{formatAmount(matrixEntry.total_liquidity)}</span>
+                        {matrixEntry.total_liquidity_usd > 0 && (
+                          <span style={{ fontSize: '0.72rem', color: 'var(--text-3)', marginLeft: 6 }}>{formatUsd(matrixEntry.total_liquidity_usd)}</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-3)', fontSize: '0.82rem' }}>
+                  Loading liquidity data...
+                </div>
+              )}
+            </div>
+
+            {/* SDK Code */}
+            <div className="card fade-in fade-in-2" style={{ border: 'none' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: '1.1rem' }}>📦</span>
+                  <h3 style={{ fontSize: '1rem' }}>Quick Start</h3>
+                </div>
+                <div className="tabs">
+                  <button className={`tab ${lang === 'typescript' ? 'active' : ''}`} onClick={() => setLang('typescript')}>TS</button>
+                  <button className={`tab ${lang === 'rust' ? 'active' : ''}`} onClick={() => setLang('rust')}>Rust</button>
+                  <button className={`tab ${lang === 'python' ? 'active' : ''}`} onClick={() => setLang('python')}>Py</button>
+                </div>
+              </div>
+
+              <div style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.06)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 14px', background: '#1c1c1c', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                  <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{lang}</span>
+                  <button onClick={copyCode} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.62rem', fontWeight: 700, color: copied ? '#29C1A2' : 'rgba(255,255,255,0.4)' }}>
+                    {copied ? '✓ Copied' : 'Copy'}
+                  </button>
+                </div>
+                <pre style={{ margin: 0, padding: '14px 18px', background: '#1a1a1a', overflowX: 'auto' }}>
+                  <code style={{ fontFamily: "'SF Mono', 'Fira Code', monospace", fontSize: '0.75rem', lineHeight: 1.7, color: '#e0e0e0' }}>{CODE[lang](symbol, amount)}</code>
+                </pre>
+              </div>
+              <div style={{ marginTop: 10, padding: '8px 14px', background: 'var(--bg)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', fontWeight: 600 }}>Install →</span>
+                <code style={{ fontFamily: "'SF Mono', monospace", fontWeight: 700, fontSize: '0.75rem', color: 'var(--text)' }}>
+                  {lang === 'typescript' ? 'npm i @vaea/flash' : lang === 'rust' ? 'cargo add vaea-flash-sdk' : 'pip install vaea-flash'}
+                </code>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ═══ SEO: FAQ Section ═══ */}
-        <div className="fade-in" style={{ marginTop: 48 }}>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 900, marginBottom: 20, letterSpacing: '-0.02em' }}>
-            Frequently Asked Questions — {symbol} Flash Loan
+        {/* ═══ FAQ ═══ */}
+        <div className="fade-in" style={{ marginTop: 40 }}>
+          <h2 style={{ fontSize: '1.3rem', fontWeight: 900, marginBottom: 16, letterSpacing: '-0.02em' }}>
+            FAQ — {symbol} Flash Loan
           </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {getFaq(symbol, info?.name || symbol, info?.route || 'direct', capacity).map((faq, i) => (
-              <details key={i} style={{
-                background: 'white', borderRadius: 16, border: '1px solid var(--border)',
-                padding: '0', overflow: 'hidden',
-              }}>
-                <summary style={{
-                  padding: '16px 20px', cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem',
-                  listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {getFaq(symbol, info?.name || symbol, isDirect ? 'direct' : 'synthetic', capacity).map((faq, i) => (
+              <details key={i} style={{ background: 'white', borderRadius: 14, border: '1px solid var(--border)', overflow: 'hidden' }}>
+                <summary style={{ padding: '14px 18px', cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   {faq.q}
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-3)', flexShrink: 0, marginLeft: 12 }}>▼</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)', flexShrink: 0, marginLeft: 12 }}>▼</span>
                 </summary>
-                <div style={{
-                  padding: '0 20px 16px', fontSize: '0.85rem', color: 'var(--text-2)', lineHeight: 1.7,
-                  borderTop: '1px solid var(--border)',
-                }}>
-                  <p style={{ marginTop: 12 }}>{faq.a}</p>
+                <div style={{ padding: '0 18px 14px', fontSize: '0.82rem', color: 'var(--text-2)', lineHeight: 1.7, borderTop: '1px solid var(--border)' }}>
+                  <p style={{ marginTop: 10 }}>{faq.a}</p>
                 </div>
               </details>
             ))}
           </div>
         </div>
 
-        {/* ═══ SEO: Related Tags ═══ */}
-        <div style={{ marginTop: 32 }}>
-          <h3 style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
-            Related Topics
-          </h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {getTags(symbol, info?.name || symbol, info?.route || 'direct').map(tag => (
-              <span key={tag} style={{
-                padding: '6px 14px', borderRadius: 20, background: 'var(--bg)',
-                fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-2)',
-                border: '1px solid var(--border)',
-              }}>
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* ═══ SEO: Internal Links ═══ */}
-        <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--border)' }}>
-          <h3 style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+        {/* ═══ Other Tokens ═══ */}
+        <div style={{ marginTop: 28, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
+          <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 10 }}>
             Other Flash Loan Tokens
-          </h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {SUPPORTED_TOKENS.filter(t => t.symbol.toLowerCase() !== symbol.toLowerCase()).slice(0, 12).map((t, i) => (
-              <Link key={t.symbol} href={`/flash/${t.symbol}`} style={{
-                padding: '5px 14px 5px 6px', borderRadius: 20, background: 'white',
-                fontSize: '0.78rem', fontWeight: 700, color: 'var(--text)',
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {(allTokens.length > 0 ? allTokens : SUPPORTED_TOKENS).filter(t => t.symbol.toLowerCase() !== symbol.toLowerCase()).slice(0, 14).map((t, i) => (
+              <Link key={`${t.symbol}-${i}`} href={`/flash/${t.symbol}`} style={{
+                padding: '4px 12px 4px 5px', borderRadius: 18, background: 'white',
+                fontSize: '0.75rem', fontWeight: 700, color: 'var(--text)',
                 border: '1px solid var(--border)', textDecoration: 'none',
-                transition: 'all 0.15s ease',
-                display: 'inline-flex', alignItems: 'center', gap: 6,
+                transition: 'all 0.15s', display: 'inline-flex', alignItems: 'center', gap: 5,
               }}>
-                <TokenIcon symbol={t.symbol} size={22} index={i} />
+                <TokenIcon symbol={t.symbol} size={20} index={i} logoUrl={(t as TokenCapacity).logo_uri} mint={(t as TokenCapacity).mint} />
                 {t.symbol}
               </Link>
             ))}
-            <Link href="/flash" style={{
-              padding: '6px 14px', borderRadius: 20, background: 'var(--bg)',
-              fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-2)',
+            <Link href="/flash#tokens" style={{
+              padding: '5px 12px', borderRadius: 18, background: 'var(--bg)',
+              fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-2)',
               border: '1px solid var(--border)', textDecoration: 'none',
             }}>
-              View all →
+              All tokens →
             </Link>
           </div>
         </div>
 
-        {/* ═══ JSON-LD: FAQ Structured Data ═══ */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: getFaq(symbol, info?.name || symbol, info?.route || 'direct', capacity).map(faq => ({
-                '@type': 'Question',
-                name: faq.q,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: faq.a,
-                },
-              })),
-            }),
-          }}
-        />
-
-        {/* ═══ JSON-LD: Product Structured Data ═══ */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'FinancialProduct',
-              name: `${symbol} Flash Loan`,
-              description: `Flash loan ${info?.name || symbol} (${symbol}) on Solana with VAEA Flash. ${info?.route === 'direct' ? 'Direct route, from 0.02% fee.' : 'Synthetic route, real-time fees.'}`,
-              provider: {
-                '@type': 'Organization',
-                name: 'VAEA Flash',
-                url: 'https://vaea.fi',
-              },
-              url: `https://vaea.fi/flash/${symbol}`,
-              category: 'Flash Loan',
-            }),
-          }}
-        />
-
-        {/* ═══ JSON-LD: Breadcrumbs ═══ */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'VAEA Flash', item: 'https://vaea.fi' },
-                { '@type': 'ListItem', position: 2, name: 'Flash Loans', item: 'https://vaea.fi/flash' },
-                { '@type': 'ListItem', position: 3, name: `${symbol} Flash Loan`, item: `https://vaea.fi/flash/${symbol}` },
-              ],
-            }),
-          }}
-        />
+        {/* JSON-LD */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org', '@type': 'FAQPage',
+            mainEntity: getFaq(symbol, info?.name || symbol, isDirect ? 'direct' : 'synthetic', capacity).map(faq => ({
+              '@type': 'Question', name: faq.q,
+              acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            })),
+          }),
+        }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org', '@type': 'FinancialProduct',
+            name: `${symbol} Flash Loan`,
+            description: `Flash loan ${info?.name || symbol} (${symbol}) on Solana with VAEA Flash.`,
+            provider: { '@type': 'Organization', name: 'VAEA Flash', url: 'https://vaea.fi' },
+            url: `https://vaea.fi/flash/${symbol}`,
+          }),
+        }} />
       </div>
+
+      <style jsx>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }
@@ -462,75 +509,26 @@ function getFaq(
   const feePct = capacity?.fee_sdk?.total_pct?.toFixed(2) || (route === 'direct' ? '0.02' : '~0.10');
   const maxAmt = capacity?.max_amount ? `up to ${capacity.max_amount.toLocaleString()} ${symbol}` : `large amounts of ${symbol}`;
 
-  const faqs = [
+  return [
     {
       q: `What is a ${symbol} flash loan?`,
       a: `A ${symbol} flash loan lets you borrow ${name} (${symbol}) with zero collateral in a single Solana transaction. You receive the full amount, execute your strategy (arbitrage, liquidation, collateral swap), and repay — all atomically. If repayment fails, the entire transaction reverts.`,
     },
     {
       q: `How much does a ${symbol} flash loan cost?`,
-      a: `The current fee for a ${symbol} flash loan is ${feePct}%. ${route === 'direct' ? `This is the flat VAEA SDK fee (2 bps) — no swap costs since ${symbol} is borrowed directly from lending protocols.` : `This includes the VAEA SDK fee (0.02%) plus the real-time swap cost calculated from Jupiter. Fees update every ~60 seconds based on actual market liquidity.`}`,
+      a: `The current fee is ${feePct}%. ${route === 'direct' ? `This is the flat VAEA SDK fee (2 bps) — no swap costs since ${symbol} is borrowed directly.` : `This includes the VAEA SDK fee (0.02%) plus swap costs calculated from Jupiter.`}`,
     },
     {
       q: `How much ${symbol} can I borrow?`,
-      a: `You can currently borrow ${maxAmt}. Available liquidity is pulled from ${capacity?.source_protocol?.replace('_', ' ') || 'Solana lending protocols'} and updated every 10 seconds. Check the dashboard for real-time availability.`,
+      a: `You can borrow ${maxAmt}. Liquidity is pulled from ${capacity?.source_protocol?.replace('_', ' ') || 'Solana lending protocols'} and updated every 10 seconds.`,
     },
-    {
-      q: `What is the difference between direct and synthetic flash loans?`,
-      a: `Direct flash loans borrow tokens directly from lending protocols (Marginfi, Kamino, Save, Jupiter Lend) at a fixed 0.02% SDK fee (2 bps). Synthetic flash loans borrow a bridge token (SOL/USDC/USDT) and swap to your target via Jupiter. The Smart Router automatically picks the cheapest path.`,
-    },
-  ];
-
-  if (route === 'direct') {
-    faqs.push({
-      q: `Why is ${symbol} a direct route token?`,
-      a: `${name} has deep liquidity across Solana lending protocols (Marginfi, Kamino, Save, Jupiter Lend), so the Smart Router borrows it directly without going through a swap. This gives you the lowest possible fee (0.02% SDK) and fastest execution.`,
-    });
-  } else {
-    faqs.push({
-      q: `How does the synthetic route work for ${symbol}?`,
-      a: `VAEA borrows SOL or USDC from a lending protocol, then swaps to ${symbol} via ${capacity?.swap_protocol || 'Jupiter/Sanctum'}. After your logic runs, it swaps back and repays — all in one transaction. The swap cost is calculated in real-time using the Price-vs-Quote method.`,
-    });
-  }
-
-  faqs.push(
     {
       q: `Which SDKs support ${symbol} flash loans?`,
-      a: `VAEA Flash supports ${symbol} in all three SDKs: TypeScript (npm i @vaea/flash), Rust (cargo add vaea-flash-sdk), and Python (pip install vaea-flash). All SDKs include simulation, fee estimation, and execute functions.`,
+      a: `TypeScript (npm i @vaea/flash), Rust (cargo add vaea-flash-sdk), and Python (pip install vaea-flash). All include simulation, fee estimation, and Smart Router.`,
     },
     {
-      q: `Is it safe to use ${symbol} flash loans?`,
-      a: `Yes. Flash loans are atomic — the entire transaction succeeds or reverts. You never lose funds because if the repayment fails, Solana rolls back everything. VAEA's on-chain program verifies repayment before the transaction finalizes.`,
+      q: `Is it safe?`,
+      a: `Yes. Flash loans are atomic — the entire transaction succeeds or reverts. You never lose funds.`,
     },
-  );
-
-  return faqs;
-}
-
-function getTags(symbol: string, name: string, route: string): string[] {
-  const base = [
-    `${symbol} flash loan`,
-    `borrow ${symbol} Solana`,
-    `${name} DeFi`,
-    'Solana flash loan',
-    'atomic transaction',
-    'no collateral',
-    'VAEA Flash',
-    'flash loan SDK',
   ];
-
-  if (route === 'direct') {
-    base.push('direct route', 'Marginfi', 'Kamino', '0.03% fee');
-  } else {
-    base.push('synthetic route', 'Jupiter swap', 'real-time fees', `swap ${symbol}`);
-  }
-
-  base.push(
-    'arbitrage bot',
-    'liquidation bot',
-    'DeFi automation',
-    `${symbol} price`,
-  );
-
-  return base;
 }

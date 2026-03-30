@@ -35,16 +35,16 @@
 
 ## Why VAEA Flash
 
-Existing Solana flash loans (Marginfi, Kamino, Save, Jupiter Lend) each give you access to **one** protocol's liquidity, consume CPI depth, and require 9-11 accounts. They can't be composed deeply because of the CPI limit.
+Existing Solana flash loans (Marginfi, Kamino, Jupiter Lend) each give you access to **one** protocol's liquidity, consume CPI depth, and require 9-11 accounts. They can't be composed deeply because of the CPI limit.
 
 **VAEA Flash solves this with one primitive:**
 
 - **Zero CPI consumed** — your protocol keeps its full 4-level CPI budget
 - **98-byte FlashState PDA** — 40× lighter than Marginfi's 4,000 B
 - **5 accounts per IX** — vs 9-11 for every competitor
-- **90+ direct tokens** — from Marginfi + Kamino + Save + Jupiter Lend
-- **1,300+ synthetic tokens** — any SPL token via Jupiter swap routing
-- **Smart Router** — auto-selects the cheapest path across all 4 protocols
+- **120+ direct tokens** — dynamically discovered from Marginfi + Kamino + Jupiter Lend
+- **Any SPL token** — synthetic flash loans via Jupiter swap routing
+- **Smart Router** — auto-selects the cheapest path across all 3 protocols
 - **3-tier fee model** — SDK (2 bps), UI (3 bps), Protocol (5 bps)
 - **11 production SDK features** — not a wrapper, a full toolkit
 
@@ -55,19 +55,19 @@ Fee: 0.02% | CPI: 0 | State: 98 B | Accounts: 5 | CU: ~25K
 
 ### Protocol Comparison
 
-| Metric | **VAEA Flash** | Marginfi | Kamino | Save | Jupiter Lend |
-|:--|:--|:--|:--|:--|:--|
-| **State size** | **98 B** | ~4,000 B | ~2,000 B | ~1,500 B | ~1,200 B |
-| **Accounts / IX** | **5** | 11 | 11 | 11 | 9 |
-| **CU per IX** | **~25K** | ~80K | ~60K | ~50K | ~45K |
-| **CPI consumed** | **0 ✨** | 1-2 | 1 | 1 | 1 |
-| **Tokens** | **90+ / 1,300+** | ~38 | ~26 | ~10 | ~10 |
-| **Multi-source** | **✅** | ❌ | ❌ | ❌ | ❌ |
-| **Smart Router** | **✅** | ❌ | ❌ | ❌ | ❌ |
-| **SDK features** | **11** | 1 | 1 | 1 | 1 |
-| **Flash Fee** | **2 bps** (SDK) | 0 | ~5 bps | ~5 bps | 0 |
+| Metric | **VAEA Flash** | Marginfi | Kamino | Jupiter Lend |
+|:--|:--|:--|:--|:--|
+| **State size** | **98 B** | ~4,000 B | ~2,000 B | ~1,200 B |
+| **Accounts / IX** | **5** | 11 | 11 | 9 |
+| **CU per IX** | **~25K** | ~80K | ~60K | ~45K |
+| **CPI consumed** | **0 ✨** | 1-2 | 1 | 1 |
+| **Tokens** | **120+ / Any SPL** | ~38 | ~26 | ~10 |
+| **Multi-source** | **✅** | ❌ | ❌ | ❌ |
+| **Smart Router** | **✅** | ❌ | ❌ | ❌ |
+| **SDK features** | **11** | 1 | 1 | 1 |
+| **Flash Fee** | **2 bps** (SDK) | 0 | ~5 bps | 0 |
 
-> Competitors charge 0-5 bps but consume 1-2 CPI levels and require 9-11 accounts. VAEA charges 2 bps but gives you **zero CPI overhead**, **5 accounts**, **Smart Router** across 4 protocols, and **multi-source aggregation** for 90+ direct + 1,300+ synthetic tokens.
+> Competitors charge 0-5 bps but consume 1-2 CPI levels and require 9-11 accounts. VAEA charges 2 bps but gives you **zero CPI overhead**, **5 accounts**, **Smart Router** across 3 protocols, and **multi-source aggregation** for 120+ direct + any SPL synthetic tokens.
 
 ---
 
@@ -220,34 +220,37 @@ async with VaeaFlash(VaeaConfig(
 
 ---
 
-## Supported Tokens (90+ Direct / 1,300+ Synthetic)
+## Supported Tokens (120+ Direct / Any SPL Synthetic)
 
 ### Direct Route — 0.02% SDK fee
 
-The Smart Router dynamically discovers tokens across **4 lending protocols** and picks the cheapest source:
+The Smart Router dynamically discovers tokens across **3 lending protocols** and picks the cheapest source:
 
 | Token | Available On | SDK Fee |
 |---|---|---|
-| SOL | Marginfi + Kamino + Save + Jupiter Lend | 0.02% |
-| USDC | Marginfi + Kamino + Save + Jupiter Lend | 0.02% |
-| USDT | Marginfi + Save + Jupiter Lend | 0.02% |
-| cbBTC | Kamino + Jupiter Lend | 0.02% |
-| JupSOL | Marginfi + Jupiter Lend | 0.02% |
+| SOL | Marginfi + Kamino + Jupiter Lend | 0.02% |
+| USDC | Marginfi + Kamino + Jupiter Lend | 0.02% |
+| USDT | Marginfi + Kamino + Jupiter Lend | 0.02% |
+| mSOL | Marginfi + Kamino + Jupiter Lend | 0.02% |
 | JitoSOL | Marginfi + Kamino + Jupiter Lend | 0.02% |
-| JUP | Marginfi + Jupiter Lend | 0.02% |
+| JupSOL | Marginfi + Jupiter Lend | 0.02% |
+| cbBTC | Kamino + Jupiter Lend | 0.02% |
+| JUP | Marginfi + Kamino + Jupiter Lend | 0.02% |
 | JLP | Kamino + Jupiter Lend | 0.02% |
+| BONK | Marginfi | 0.02% |
+| bSOL | Marginfi + Kamino | 0.02% |
 
-> **90+ tokens** are available via direct route across the 4 protocols. Use `/v1/matrix` to see the full list with real-time liquidity per protocol.
+> **120+ tokens** are available via direct route across the 3 protocols. Use `/v1/matrix` to see the full list with real-time liquidity per protocol.
 
 ### Synthetic Route — any SPL token via Jupiter
 
 Any token with Jupiter liquidity is supported via synthetic routing. The Smart Router borrows the cheapest bridge token (SOL, USDC, or USDT) from the cheapest protocol:
 
-**LSTs via Sanctum** (~0.05% total): mSOL · bSOL · INF · laineSOL
+**LSTs via Sanctum** (~0.05% total): INF · laineSOL
 
 **Majors via Jupiter** (~0.10% total): TRUMP · PENGU · VIRTUAL
 
-**Mid-caps via Jupiter** (~0.10-0.14% total): BONK · WIF · RAY · HNT · RNDR · JITO · KMNO
+**Mid-caps via Jupiter** (~0.10-0.14% total): WIF · RAY · HNT · RNDR · JITO · KMNO
 
 **Stablecoins via Jupiter** (~0.04% total): PYUSD · USDS · USD1 · USDG · EURC
 
@@ -403,7 +406,7 @@ const flash = new VaeaFlash({ connection, wallet, preWarm: true });
 Auto-reject transactions exceeding your fee threshold:
 
 ```typescript
-await flash.execute({ token: 'mSOL', amount: 500, maxFeeBps: 15 });
+await flash.execute({ token: 'SOL', amount: 500, maxFeeBps: 15 });
 // Throws VaeaError('FEE_TOO_HIGH') if fee > 0.15%
 ```
 
@@ -425,14 +428,14 @@ calculateSlippageBps('safe', 'synthetic', 0.5);         // → 150 bps
 
 ### 🧠 10. executeSmart() — Smart Router
 
-The Smart Router evaluates **all routes** — direct across 4 protocols + synthetic via Jupiter — and picks the cheapest path. Auto-splits across protocols when capacity is insufficient:
+The Smart Router evaluates **all routes** — direct across 3 protocols + synthetic via Jupiter — and picks the cheapest path. Auto-splits across protocols when capacity is insufficient:
 
 ```typescript
 // Smart Router finds cheapest path automatically
 await flash.executeSmart({
   token: 'SOL',
-  amount: 100_000,         // splits across Marginfi + Kamino + Save + Jupiter Lend
-  maxSources: 4,
+  amount: 100_000,         // splits across Marginfi + Kamino + Jupiter Lend
+  maxSources: 3,
   onRouteResolved: (route) => console.log(route), // debug callback
   onFunds: async () => [myLargeArbIx],
 });
@@ -475,9 +478,9 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
 
 | Route | Total Cost (SDK) | Breakdown |
 |---|---|---|
-| **Direct** (SOL, USDC…) | **0.02%** | VAEA (2 bps) + source (0%) |
-| **Synthetic LST** (mSOL…) | **~0.05%** | VAEA (2 bps) + Sanctum swap (~0.03%) |
-| **Synthetic mid-cap** (BONK…) | **~0.10%** | VAEA (2 bps) + Jupiter swap (~0.08%) |
+| **Direct** (SOL, USDC, mSOL, BONK…) | **0.02%** | VAEA (2 bps) + source (0%) |
+| **Synthetic LST** (INF, laineSOL) | **~0.05%** | VAEA (2 bps) + Sanctum swap (~0.03%) |
+| **Synthetic mid-cap** (TRUMP, PENGU…) | **~0.10%** | VAEA (2 bps) + Jupiter swap (~0.08%) |
 
 ---
 
@@ -498,7 +501,8 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
 │       VAEA Flash Backend — Smart Router             │
 │  Dynamic Discovery · Liquidity Matrix · Route Eval  │
 │  /v1/route · /v1/matrix · /v1/discovery · /v1/build │
-│  /v1/capacity · /v1/quote · /v1/health              │
+│  /v1/capacity · /v1/quote · /v1/health · /v1/sources│
+│  /v1/capacity/aggregated                            │
 └──────────────┬──────────────────────────────────────┘
                ▼
 ┌─────────────────────────────────────────────────────┐
@@ -506,24 +510,24 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
 │  begin_flash → your logic → end_flash               │
 │  FlashState PDA: 98 B · Sysvar introspection        │
 │  Config PDA: 3-tier fees (2/3/5 bps)                │
-└──────┬──────────┬───────────┬──────────┬────────────┘
-       │          │           │          │
-       ▼          ▼           ▼          ▼
-  ┌──────────┐ ┌────────┐ ┌──────┐ ┌──────────────┐
-  │ Marginfi │ │ Kamino │ │ Save │ │ Jupiter Lend │
-  │  ~38 tkn │ │ ~26 tkn│ │~10tkn│ │   ~10 tkn    │
-  └──────────┘ └────────┘ └──────┘ └──────────────┘
-       │          │           │          │
-       └──────────┴───── Smart Router ───┘
+└────────┬────────────┬───────────┬────────────────────┘
+         │            │           │
+         ▼            ▼           ▼
+   ┌──────────┐ ┌─────────┐ ┌──────────────┐
+   │ Marginfi │ │ Kamino  │ │ Jupiter Lend │
+   │ ~143 bks │ │ ~51 rsv │ │   ~39 rsv    │
+   └──────────┘ └─────────┘ └──────────────┘
+         │            │           │
+         └────────────┴── Smart Router ──┘
               Picks cheapest path per token
                       │
               ┌───────┴───────┐
               │   Sanctum     │  (LSTs — synthetic)
-              │   Jupiter     │  (1,300+ synthetic)
+              │   Jupiter     │  (any SPL — synthetic)
               └───────────────┘
 ```
 
-VAEA Flash **owns no liquidity**. The Smart Router dynamically discovers tokens across 4 lending protocols, evaluates all routes (direct + synthetic), and picks the cheapest path. Multi-source splitting is automatic.
+VAEA Flash **owns no liquidity**. The Smart Router dynamically discovers tokens across 3 lending protocols, evaluates all routes (direct + synthetic), and picks the cheapest path. Multi-source splitting is automatic.
 
 ---
 
@@ -532,14 +536,17 @@ VAEA Flash **owns no liquidity**. The Smart Router dynamically discovers tokens 
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/v1/capacity` | Real-time borrowing capacity for all tokens (refreshes ~2s) |
+| `GET` | `/v1/capacity/aggregated` | Per-source capacity breakdown (Marginfi / Kamino / Jupiter Lend) |
 | `GET` | `/v1/quote?token=SOL&amount=1000&source=sdk` | Fee quote with full breakdown |
 | `POST` | `/v1/build` | Build flash loan instructions (prefix + suffix) |
 | `GET` | `/v1/route?token=SOL&amount=1000` | Smart Router — best route with cost analysis |
 | `GET` | `/v1/matrix` | Liquidity matrix — all tokens × all protocols |
-| `GET` | `/v1/discovery` | Dynamic token discovery across 4 protocols |
+| `GET` | `/v1/sources` | Lending protocol list with token counts and fee tiers |
+| `GET` | `/v1/discovery` | Dynamic token discovery summary across 3 protocols |
 | `GET` | `/v1/health` | System health and protocol status |
 
-Base URL: `https://api.vaea.fi`
+Base URL: `https://api.vaea.fi`  
+Rate limits: **30 req/sec** per IP, **500 req/sec** global
 
 Full docs: [vaea.fi/flash/docs](https://vaea.fi/flash/docs)
 
@@ -681,7 +688,7 @@ solana airdrop 2 --url devnet
 
 | Phase | Status | Description |
 |---|---|---|
-| **V2 Smart Router** | ✅ Live (Devnet) | Smart Router across 4 protocols, 90+ direct, 1,300+ synthetic, 11 SDK features |
+| **V2 Smart Router** | ✅ Live (Devnet) | Smart Router across 3 protocols, 120+ direct, any SPL synthetic, 11 SDK features |
 | **Mainnet Launch** | 🔜 April 2026 | Production deployment, audit, npm + crates.io + PyPI publication |
 | **vSOL** | 📋 R&D | Unlimited flash loans via synthetic mint/burn — zero congestion |
 
@@ -703,10 +710,10 @@ vaea-flash/
 │   └── python/               # vaea-flash — PyPI
 ├── crates/
 │   └── vaea-flash-ctx/       # Zero-CPI verification crate
-├── vaea-core/                  # Smart Router engine (Rust)
-│   └── src/router.rs           # Route evaluator + multi-source resolver
 ├── backend/
-│   └── scanner/              # Liquidity scanner + API server
+│   ├── vaea-core/            # Smart Router engine (Rust)
+│   ├── api/                  # REST API server (Axum)
+│   └── scanner/              # Liquidity scanner (dynamic discovery)
 ├── frontend/
 │   └── web/                  # Next.js dashboard — vaea.fi/flash
 ├── examples/
@@ -722,13 +729,7 @@ vaea-flash/
 
 ## Contributing
 
-We welcome contributions to SDKs, frontend, and examples:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feat/my-feature`)
-3. Commit your changes (`git commit -m 'feat: add my feature'`)
-4. Push to the branch (`git push origin feat/my-feature`)
-5. Open a Pull Request
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ---
 

@@ -49,8 +49,8 @@ let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />
     <DocTable headers={['Protocol', 'Fee', 'State Size', 'CPI Consumed', 'Multi-Source']} rows={[
       [<strong>VAEA Flash</strong>, <Tag>2 bps</Tag>, '98 B', <Tag>0</Tag>, <Tag>✅</Tag>],
       ['Marginfi', <Tag color="sky">0 bps</Tag>, '~4,000 B', '1-2', '❌'],
-      ['Kamino', <Tag color="sky">0 bps</Tag>, '~2,000 B', '1', '❌'],
-      ['Save', <Tag color="sky">0 bps</Tag>, '~1,500 B', '1', '❌'],
+      ['Kamino', <Tag color="orange">~5 bps</Tag>, '~2,000 B', '1', '❌'],
+      ['Jupiter Lend', <Tag color="sky">0 bps</Tag>, '~200 B', '1', '❌'],
     ]} />
     <Callout type="tip">Competitors charge 0 fee but consume 1-2 CPI levels and require 11 accounts. VAEA charges 2 bps but gives you <strong>zero CPI overhead</strong>, <strong>5 accounts</strong>, and <strong>multi-source aggregation</strong>.</Callout>
   </>);
