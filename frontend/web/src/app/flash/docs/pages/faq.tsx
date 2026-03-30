@@ -14,7 +14,7 @@ export default function FAQ() {
     <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Kamino', 'Jupiter Lend']} rows={[
       [<strong>Tokens</strong>, <Tag>120+ / Any SPL</Tag>, '~143', '~51', '~39'],
       [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '~5 bps', '0%'],
-      [<strong>State Size</strong>, <Tag>98 B</Tag>, '~4,000 B', '~2,000 B', '~1,200 B'],
+      [<strong>State Size</strong>, <Tag>99 B</Tag>, '~4,000 B', '~2,000 B', '~1,200 B'],
       [<strong>CPI Consumed</strong>, <Tag>0</Tag>, '1-2', '1', '1'],
       [<strong>Multi-Source</strong>, '✅', '❌', '❌', '❌'],
       [<strong>Smart Router</strong>, '✅', '❌', '❌', '❌'],

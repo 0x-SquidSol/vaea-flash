@@ -40,7 +40,7 @@ Existing Solana flash loans (Marginfi, Kamino, Jupiter Lend) each give you acces
 **VAEA Flash solves this with one primitive:**
 
 - **Zero CPI consumed** — your protocol keeps its full 4-level CPI budget
-- **98-byte FlashState PDA** — 40× lighter than Marginfi's 4,000 B
+- **99-byte FlashState PDA** — 40× lighter than Marginfi's 4,000 B
 - **5 accounts per IX** — vs 9-11 for every competitor
 - **120+ direct tokens** — dynamically discovered from Marginfi + Kamino + Jupiter Lend
 - **Any SPL token** — synthetic flash loans via Jupiter swap routing
@@ -50,14 +50,14 @@ Existing Solana flash loans (Marginfi, Kamino, Jupiter Lend) each give you acces
 
 ```
 Borrow 1,000 SOL → your logic → repay 1,000.2 SOL  
-Fee: 0.02% | CPI: 0 | State: 98 B | Accounts: 5 | CU: ~25K
+Fee: 0.02% | CPI: 0 | State: 99 B | Accounts: 5 | CU: ~25K
 ```
 
 ### Protocol Comparison
 
 | Metric | **VAEA Flash** | Marginfi | Kamino | Jupiter Lend |
 |:--|:--|:--|:--|:--|
-| **State size** | **98 B** | ~4,000 B | ~2,000 B | ~1,200 B |
+| **State size** | **99 B** | ~4,000 B | ~2,000 B | ~1,200 B |
 | **Accounts / IX** | **5** | 11 | 11 | 9 |
 | **CU per IX** | **~25K** | ~80K | ~60K | ~45K |
 | **CPI consumed** | **0 ✨** | 1-2 | 1 | 1 |
@@ -79,7 +79,7 @@ The key differentiator. Any Solana protocol can **verify it's inside a VAEA flas
 // In your program — zero CPI to VAEA, ~2K CU
 pub fn my_handler(ctx: Context<MyAccounts>) -> Result<()> {
     let flash = vaea_flash_ctx::verify(
-        &ctx.accounts.flash_state,   // 98-byte PDA
+        &ctx.accounts.flash_state,   // 99-byte PDA
         &ctx.accounts.sysvar_ix,     // instruction introspection
     )?;
     
@@ -508,7 +508,7 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
 ┌─────────────────────────────────────────────────────┐
 │    VAEA Flash On-Chain Program (Zero-CPI)           │
 │  begin_flash → your logic → end_flash               │
-│  FlashState PDA: 98 B · Sysvar introspection        │
+│  FlashState PDA: 99 B · Sysvar introspection        │
 │  Config PDA: 3-tier fees (2/3/5 bps)                │
 └────────┬────────────┬───────────┬────────────────────┘
          │            │           │

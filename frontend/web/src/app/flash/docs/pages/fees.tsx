@@ -47,7 +47,7 @@ let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />
 
     <h2 id="comparison" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Protocol Comparison</h2>
     <DocTable headers={['Protocol', 'Fee', 'State Size', 'CPI Consumed', 'Multi-Source']} rows={[
-      [<strong>VAEA Flash</strong>, <Tag>2 bps</Tag>, '98 B', <Tag>0</Tag>, <Tag>✅</Tag>],
+      [<strong>VAEA Flash</strong>, <Tag>2 bps</Tag>, '99 B', <Tag>0</Tag>, <Tag>✅</Tag>],
       ['Marginfi', <Tag color="sky">0 bps</Tag>, '~4,000 B', '1-2', '❌'],
       ['Kamino', <Tag color="orange">~5 bps</Tag>, '~2,000 B', '1', '❌'],
       ['Jupiter Lend', <Tag color="sky">0 bps</Tag>, '~200 B', '1', '❌'],

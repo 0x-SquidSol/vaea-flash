@@ -25,7 +25,7 @@ export default function Introduction() {
     <DocTable
       headers={['Metric', 'VAEA Flash', 'Others']}
       rows={[
-        ['State size', <Tag>98 B</Tag>, '1,500 — 4,000 B'],
+        ['State size', <Tag>99 B</Tag>, '1,500 — 4,000 B'],
         ['Accounts / IX', <Tag>5</Tag>, '11'],
         ['CU per IX', <Tag>~25K</Tag>, '50K — 80K'],
         ['CPI consumed', <Tag color="coral">0 ✨</Tag>, '1-2 levels'],
