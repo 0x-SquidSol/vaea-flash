@@ -576,7 +576,7 @@ export class VaeaFlash {
     );
 
     const accountInfo = await this.connection.getAccountInfo(flashStatePda);
-    if (!accountInfo || accountInfo.data.length < 98) return null;
+    if (!accountInfo || accountInfo.data.length < 99) return null;
 
     // Verify owner
     if (!accountInfo.owner.equals(PROGRAM)) return null;
@@ -590,6 +590,7 @@ export class VaeaFlash {
     const sourceTier = data[88];
     const slotCreated = data.readBigUInt64LE(89);
     const bump = data[97];
+    const version = data[98]; // v1 = current
 
     // Determine tier
     const tierMap: Record<number, import('./types').FlashTier> = { 0: 'sdk', 1: 'ui', 2: 'protocol' };
@@ -608,6 +609,7 @@ export class VaeaFlash {
       tier,
       slotCreated,
       bump,
+      version,
       isActive,
     };
   }

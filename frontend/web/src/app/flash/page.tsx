@@ -178,7 +178,7 @@ export default function FlashDashboard() {
               The Lightest<br />Flash Loan
             </h1>
             <p style={{ fontSize: '1.05rem', color: 'var(--text-2)', maxWidth: 420, marginBottom: 28, lineHeight: 1.7 }}>
-              <strong style={{ color: 'var(--text)' }}>98 bytes</strong> of state.{' '}
+              <strong style={{ color: 'var(--text)' }}>99 bytes</strong> of state.{' '}
               <strong style={{ color: 'var(--text)' }}>5 accounts</strong> per IX.{' '}
               From <strong style={{ color: 'var(--emerald)' }}>0.02%</strong> fee.{' '}
               The ERC-3156 of Solana — but better.
@@ -620,7 +620,7 @@ export default function FlashDashboard() {
 
           <div className="grid-3" style={{ gap: 14, marginBottom: 24 }}>
             {[
-              { icon: '⚡', title: 'Lightest On-Chain', desc: '98 bytes state · 5 accounts · ~25K CU. The mathematical minimum.', color: '#FF9060' },
+              { icon: '⚡', title: 'Lightest On-Chain', desc: '99 bytes state · 5 accounts · ~25K CU. The mathematical minimum.', color: '#FF9060' },
               { icon: '🔓', title: 'Zero CPI', desc: 'Keeps all 4 CPI depth levels. Programs verify via PDA read (~2K CU).', color: '#29C1A2' },
               { icon: '🏎️', title: '0.1ms Build', desc: 'Local instruction building. No HTTP. 2,000× faster than API calls.', color: '#823FFF' },
             ].map((f, i) => (
@@ -685,7 +685,7 @@ export default function FlashDashboard() {
         <div className="mx" style={{ textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Build with the Zero-CPI Standard</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 18px' }}>
-            98 bytes. 5 accounts. 2 bps. 3 SDKs. Start building.
+            99 bytes. 5 accounts. 2 bps. 3 SDKs. Start building.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/flash/docs" className="btn btn-dark">Read the Docs</Link>

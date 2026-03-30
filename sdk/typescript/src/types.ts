@@ -357,7 +357,7 @@ export interface ExecuteOptions {
 /** Source tier for fee routing */
 export type FlashTier = 'sdk' | 'ui' | 'protocol';
 
-/** On-chain FlashState v2 (98 bytes) — read via readFlashState() */
+/** On-chain FlashState v2 (99 bytes) — read via readFlashState() */
 export interface FlashStateInfo {
   /** Borrower pubkey */
   payer: PublicKey;
@@ -375,6 +375,8 @@ export interface FlashStateInfo {
   slotCreated: bigint;
   /** PDA bump */
   bump: number;
+  /** FlashState version (1 = current) */
+  version: number;
   /** Whether this loan is still active (slot fresh) */
   isActive: boolean;
 }

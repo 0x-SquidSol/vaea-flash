@@ -664,7 +664,7 @@ solana airdrop 2 --url devnet
 | **Standard send-to-network** | **~180ms** (1 HTTP + 2 RPC) |
 | **TX overhead** | **36 bytes** (4 accounts via ALT compression) |
 | **Compute Units** | ~25K CU (1.8% of TX budget) |
-| **FlashState PDA** | 98 bytes |
+| **FlashState PDA** | 99 bytes |
 | **Program size** | 235 KB |
 
 ---

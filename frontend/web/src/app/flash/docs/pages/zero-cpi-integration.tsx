@@ -8,7 +8,7 @@ export default function ZeroCpiIntegration() {
       ✅ Live on Devnet
     </div>
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>Zero-CPI Protocol Integration</h1>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Any Solana protocol can <strong>verify it{"'"}s inside a VAEA flash loan</strong> — without consuming any CPI depth. 98 bytes. ~2K CU. Zero overhead.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Any Solana protocol can <strong>verify it{"'"}s inside a VAEA flash loan</strong> — without consuming any CPI depth. 99 bytes. ~2K CU. Zero overhead.</p>
 
     <Callout type="tip">Zero-CPI is <strong>live on Solana Devnet</strong>. The <code>vaea-flash-ctx</code> crate is ready for integration. Program ID: <code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code>.</Callout>
 

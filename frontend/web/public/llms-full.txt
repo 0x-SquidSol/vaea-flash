@@ -10,11 +10,11 @@ VAEA Flash is not a lending platform. It is infrastructure for developers buildi
 
 ### Key Innovation: Zero-CPI
 
-Unlike Marginfi, Kamino, or Jupiter Lend flash loans (which consume 1-2 CPI levels and require 9-11 accounts), VAEA Flash uses a 98-byte FlashState PDA + sysvar introspection pattern that consumes **zero CPI depth** and only needs **5 accounts** per instruction. This means your protocol keeps its full 4-level CPI budget and can compose more deeply.
+Unlike Marginfi, Kamino, or Jupiter Lend flash loans (which consume 1-2 CPI levels and require 9-11 accounts), VAEA Flash uses a 99-byte FlashState PDA + sysvar introspection pattern that consumes **zero CPI depth** and only needs **5 accounts** per instruction. This means your protocol keeps its full 4-level CPI budget and can compose more deeply.
 
 ## How Flash Loans Work
 
-1. **begin_flash()** — Register the loan on-chain (creates a 98-byte FlashState PDA)
+1. **begin_flash()** — Register the loan on-chain (creates a 99-byte FlashState PDA)
 2. **Borrow** — Tokens are transferred to your wallet (direct from lending protocol, or via swap for synthetic tokens)
 3. **Your logic** — Execute any strategy: arbitrage, liquidation, collateral swap, etc.
 4. **end_flash()** — Repay the borrowed amount plus fee. If this fails, the entire transaction reverts.
@@ -166,7 +166,7 @@ System health check — scanner, Redis, and lending protocol status.
 | SDK Fee | 0.02% | 0% | ~0.05% | 0% |
 | CPI Consumed | 0 | 1-2 | 1 | 1 |
 | Accounts/IX | 5 | 11 | 11 | 9 |
-| State Size | 98 B | ~4,000 B | ~2,000 B | ~1,200 B |
+| State Size | 99 B | ~4,000 B | ~2,000 B | ~1,200 B |
 | Synthetic Routes | ✅ Any SPL | ❌ | ❌ | ❌ |
 | Multi-SDK | TS, Rust, Python | Rust | Rust | TS |
 | Smart Router | ✅ | ❌ | ❌ | ❌ |

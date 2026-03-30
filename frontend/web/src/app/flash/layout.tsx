@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'VAEA Flash — Zero-CPI Flash Loan Standard',
-    description: '98 bytes. 5 accounts. 2 bps. 11 SDK features. The lightest flash loan aggregator on Solana.',
+    description: '99 bytes. 5 accounts. 2 bps. 11 SDK features. The lightest flash loan aggregator on Solana.',
     type: 'website',
     url: 'https://vaea.fi/flash',
   },
