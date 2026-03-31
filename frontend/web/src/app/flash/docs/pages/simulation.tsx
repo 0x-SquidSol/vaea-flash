@@ -14,7 +14,7 @@ export default function Simulation() {
       All fees displayed in the dashboard and returned by the API are <strong>calculated in real-time</strong> by the VAEA scanner. For synthetic routes, the scanner compares the <Tag>fair market price</Tag> (Jupiter Price API) against the <Tag>actual execution price</Tag> (Jupiter Quote) every 10 seconds.
     </p>
     <DocTable headers={['Component', 'Method', 'Update Frequency']} rows={[
-      ['VAEA Fee', <Tag>Fixed 2 bps (SDK) / 3 bps (UI) / 5 bps (CPI)</Tag>, 'Constant'],
+      ['VAEA Fee', <Tag>Fixed 2 bps (0.02%) — all tiers</Tag>, 'Constant'],
       ['Swap Cost (Direct)', 'None — borrowed directly', 'N/A'],
       ['Swap Cost (Synthetic)', <span>Price-vs-Quote: <code>1 - (quote_rate / fair_rate)</code></span>, '~60s per token'],
       ['Total Fee', <span>VAEA fee + swap cost</span>, <Tag color="sky">Live</Tag>],

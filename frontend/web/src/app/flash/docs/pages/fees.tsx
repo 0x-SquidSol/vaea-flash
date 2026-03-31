@@ -5,23 +5,23 @@ import { DocTable, Tag } from '../components/DocTable';
 export default function Fees() {
   return (<>
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>Fees & Pricing</h1>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>3 transparent tiers — from <Tag>0.02%</Tag> SDK to <Tag color="orange">0.05%</Tag> Protocol. No hidden costs.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Flat <Tag>0.02%</Tag> fee on all integrations — SDK, UI, and on-chain CPI. No hidden costs, no tiers.</p>
 
     <h2 id="tiers" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Fee Tiers</h2>
     <DocTable headers={['Tier', 'source_tier', 'Fee', 'Use Case']} rows={[
       [<strong>SDK</strong>, <code>0</code>, <Tag>2 bps (0.02%)</Tag>, 'Bots, scripts, CLI tools'],
-      [<strong>UI</strong>, <code>1</code>, <Tag color="purple">3 bps (0.03%)</Tag>, 'Frontend dApps, dashboards'],
-      [<strong>Protocol</strong>, <code>2</code>, <Tag color="orange">5 bps (0.05%)</Tag>, 'On-chain CPI via Zero-CPI crate'],
+      [<strong>UI</strong>, <code>1</code>, <Tag>2 bps (0.02%)</Tag>, 'Frontend dApps, dashboards'],
+      [<strong>Protocol</strong>, <code>2</code>, <Tag>2 bps (0.02%)</Tag>, 'On-chain CPI via Zero-CPI crate'],
     ]} />
 
     <Callout type="info">The <code>source_tier</code> byte is passed in the <code>begin_flash</code> instruction. The on-chain program selects the correct fee from Config automatically.</Callout>
 
     <h2 id="on-chain" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>On-Chain Fee Logic</h2>
-    <Code code={`// On-chain: fee routing per tier
+    <Code code={`// On-chain: flat fee for all tiers
 let fee_bps = match source_tier {
     0 => config.fee_bps,       // SDK: 2 bps
-    1 => config.ui_fee_bps,    // UI:  3 bps
-    2 => config.cpi_fee_bps,   // CPI: 5 bps
+    1 => config.ui_fee_bps,    // UI:  2 bps
+    2 => config.cpi_fee_bps,   // CPI: 2 bps
     _ => return Err(FlashError::InvalidTier),
 };
 let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />

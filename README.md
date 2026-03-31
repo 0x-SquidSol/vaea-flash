@@ -65,7 +65,7 @@ Fee: 0.02% | CPI: 0 | State: 99 B | Accounts: 5 | CU: ~25K
 | **Multi-source** | **✅** | ❌ | ❌ | ❌ |
 | **Smart Router** | **✅** | ❌ | ❌ | ❌ |
 | **SDK features** | **11** | 1 | 1 | 1 |
-| **Flash Fee** | **2 bps** (SDK) | 0 | ~5 bps | 0 |
+| **Flash Fee** | **2 bps** (flat) | 0 | ~5 bps | 0 |
 
 > Competitors charge 0-5 bps but consume 1-2 CPI levels and require 9-11 accounts. VAEA charges 2 bps but gives you **zero CPI overhead**, **5 accounts**, **Smart Router** across 3 protocols, and **multi-source aggregation** for 120+ direct + any SPL synthetic tokens.
 

@@ -248,10 +248,10 @@ pub const SUPPORTED_TOKENS: &[&str] = &[
     "wETH", "PYTH", "W", "ORCA",
 ];
 
-/// Fee constants — v2 Zero-CPI Standard
+/// Fee constant — flat 0.02% for all tiers
 pub const FEE_BPS_SDK: u16 = 2;
-pub const FEE_BPS_UI: u16 = 3;
-pub const FEE_BPS_CPI: u16 = 5;
+pub const FEE_BPS_UI: u16 = 2;
+pub const FEE_BPS_CPI: u16 = 2;
 
 // ═══════════════════════════════════════════════════════════
 //  Extended types

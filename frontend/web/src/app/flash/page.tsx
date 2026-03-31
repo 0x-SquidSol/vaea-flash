@@ -657,25 +657,21 @@ export default function FlashDashboard() {
         </div>
       </section>
 
-      {/* ═══ Fee Tiers ═══ */}
+      {/* ═══ Fee ═══ */}
       <section style={{ paddingBottom: 48 }}>
         <div className="mx">
           <div style={{ textAlign: 'center', marginBottom: 20 }}>
             <h2 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.6rem)', marginBottom: 8 }}>Transparent Pricing</h2>
           </div>
-          <div className="grid-3" style={{ gap: 14 }}>
-            {[
-              { tier: 'SDK', pct: '0.02%', desc: 'Bots, scripts, CLI', color: '#29C1A2', icon: '⚡' },
-              { tier: 'UI', pct: '0.03%', desc: 'Frontend dApps', color: '#823FFF', icon: '🖥️' },
-              { tier: 'Protocol', pct: '0.05%', desc: 'On-chain CPI', color: '#FF9060', icon: '🔗' },
-            ].map(t => (
-              <div key={t.tier} className="card" style={{ border: `1.5px solid ${t.color}20`, textAlign: 'center', padding: '20px 18px' }}>
-                <div style={{ fontSize: '1.3rem', marginBottom: 6 }}>{t.icon}</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: t.color, marginBottom: 2 }}>{t.pct}</div>
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, marginBottom: 4 }}>{t.tier} Tier</div>
-                <p style={{ color: 'var(--text-2)', fontSize: '0.72rem' }}>{t.desc}</p>
-              </div>
-            ))}
+          <div style={{ maxWidth: 480, margin: '0 auto' }}>
+            <div className="card" style={{ border: '1.5px solid var(--emerald)20', textAlign: 'center', padding: '28px 24px' }}>
+              <div style={{ fontSize: '1.3rem', marginBottom: 8 }}>⚡</div>
+              <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--emerald)', marginBottom: 4 }}>0.02%</div>
+              <div style={{ fontSize: '0.9rem', fontWeight: 800, marginBottom: 6 }}>Flat Fee — All Integrations</div>
+              <p style={{ color: 'var(--text-2)', fontSize: '0.78rem', lineHeight: 1.7 }}>
+                Same 2 bps fee whether you integrate via SDK, UI, or on-chain CPI. No hidden tiers.
+              </p>
+            </div>
           </div>
         </div>
       </section>

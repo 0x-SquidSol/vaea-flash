@@ -33,9 +33,9 @@ pub struct FlashState {
 pub enum FlashTier {
     /// SDK integration — 2 bps (0.02%)
     SDK = 0,
-    /// UI / frontend — 3 bps (0.03%)
+    /// UI / frontend — 2 bps (0.02%)
     UI = 1,
-    /// Protocol CPI — 5 bps (0.05%)
+    /// Protocol CPI — 2 bps (0.02%)
     Protocol = 2,
 }
 

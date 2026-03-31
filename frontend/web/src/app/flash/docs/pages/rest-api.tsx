@@ -183,8 +183,8 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
   "discovery": "dynamic",
   "fee_tiers": {
     "sdk": { "bps": 2 },
-    "ui": { "bps": 3 },
-    "protocol": { "bps": 5 }
+    "ui": { "bps": 2 },
+    "protocol": { "bps": 2 }
   }
 }`} lang="bash" />
 
