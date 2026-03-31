@@ -152,7 +152,7 @@ const wallet = Keypair.fromSecretKey(/* your key */);
 const flash = new VaeaFlash({
   connection,
   wallet,
-  source: 'sdk',   // 0.02% fee (vs 'ui' = 0.03%, 'protocol' = 0.05%)
+  source: 'sdk',   // 0.02% fee (same for all tiers)
 });
 
 // Turbo mode (~100ms) — builds locally, zero API calls
@@ -462,15 +462,15 @@ const state = await readFlashState(connection, pda);
 | Tier | `source_tier` | Fee | Use Case |
 |---|---|---|---|
 | **SDK** | `0` | **2 bps (0.02%)** | Bots, scripts, CLI tools |
-| **UI** | `1` | **3 bps (0.03%)** | Frontend dApps, dashboards |
-| **Protocol** | `2` | **5 bps (0.05%)** | On-chain CPI via `vaea-flash-ctx` crate |
+| **UI** | `1` | **2 bps (0.02%)** | Frontend dApps, dashboards |
+| **Protocol** | `2` | **2 bps (0.02%)** | On-chain CPI via `vaea-flash-ctx` crate |
 
 ```rust
 // On-chain fee routing
 let fee_bps = match source_tier {
     0 => config.fee_bps,       // SDK: 2 bps
-    1 => config.ui_fee_bps,    // UI:  3 bps
-    2 => config.cpi_fee_bps,   // CPI: 5 bps
+    1 => config.ui_fee_bps,    // UI:  2 bps
+    2 => config.cpi_fee_bps,   // CPI: 2 bps
     _ => return Err(FlashError::InvalidTier),
 };
 let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
@@ -509,7 +509,7 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
 │    VAEA Flash On-Chain Program (Zero-CPI)           │
 │  begin_flash → your logic → end_flash               │
 │  FlashState PDA: 99 B · Sysvar introspection        │
-│  Config PDA: 3-tier fees (2/3/5 bps)                │
+│  Config PDA: flat 2 bps fee (all tiers)              │
 └────────┬────────────┬───────────┬────────────────────┘
          │            │           │
          ▼            ▼           ▼

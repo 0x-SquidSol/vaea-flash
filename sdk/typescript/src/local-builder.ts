@@ -28,12 +28,12 @@ import { VAEA_PROGRAM_ID } from './types';
 
 const PROGRAM_ID = new PublicKey(VAEA_PROGRAM_ID);
 
-/** SDK fee: 2 bps (0.02%) — v2 */
+/** SDK fee: 2 bps (0.02%) */
 export const FEE_BPS_SDK = 2;
-/** UI fee: 3 bps (0.03%) — v2 */
-export const FEE_BPS_UI = 3;
-/** Protocol CPI fee: 5 bps (0.05%) — v2 */
-export const FEE_BPS_CPI = 5;
+/** UI fee: 2 bps (0.02%) — unified */
+export const FEE_BPS_UI = 2;
+/** Protocol CPI fee: 2 bps (0.02%) — unified */
+export const FEE_BPS_CPI = 2;
 
 /** Token registry — all mints and decimals for local IX construction */
 export const TOKEN_REGISTRY: Record<string, { mint: PublicKey; decimals: number }> = {
@@ -121,7 +121,7 @@ export interface LocalBuildParams {
   token: string | PublicKey;
   /** Amount in human units (e.g. 1000 for 1000 SOL) */
   amount: number;
-  /** Fee source: 'sdk' (2 bps) or 'ui' (3 bps) — v2 Zero-CPI */
+  /** Fee source: 'sdk' | 'ui' | 'protocol' — all 2 bps (0.02%) */
   source?: 'sdk' | 'ui' | 'protocol';
 }
 

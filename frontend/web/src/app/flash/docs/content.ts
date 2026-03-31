@@ -737,7 +737,7 @@ export const API_ENDPOINTS = [
     params: [
       { name: 'token', type: 'string', required: true, desc: 'Token symbol (SOL, mSOL, TRUMP...)' },
       { name: 'amount', type: 'number', required: true, desc: 'Borrow amount in token units' },
-      { name: 'source', type: 'string', required: false, desc: '"sdk" (0.02%) or "ui" (0.03%) or "protocol" (0.05%)' },
+      { name: 'source', type: 'string', required: false, desc: '"sdk", "ui", or "protocol" — all 0.02% (2 bps)' },
     ],
     response: `{
   "token": "mSOL", "amount_requested": 1000,

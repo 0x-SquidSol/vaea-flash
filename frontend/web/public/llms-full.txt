@@ -27,8 +27,8 @@ All four steps happen in a single Solana transaction. This is called an "atomic 
 | Tier | Fee | Use Case |
 |---|---|---|
 | SDK | 0.02% (2 bps) | Bots, scripts, CLI tools |
-| UI | 0.03% (3 bps) | Frontend dApps, dashboards |
-| Protocol | 0.05% (5 bps) | On-chain CPI via vaea-flash-ctx crate |
+| UI | 0.02% (2 bps) | Frontend dApps, dashboards |
+| Protocol | 0.02% (2 bps) | On-chain CPI via vaea-flash-ctx crate |
 
 ### Direct Route (120+ tokens)
 - **Fee: 0.02% (2 basis points) via SDK**

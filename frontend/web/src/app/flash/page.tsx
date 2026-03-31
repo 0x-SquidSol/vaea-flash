@@ -19,7 +19,7 @@ const FALLBACK_TOKENS: TokenCapacity[] = SUPPORTED_TOKENS.map(t => ({
   source_protocol: 'marginfi', swap_protocol: undefined,
   max_amount: 0, max_amount_usd: 0,
   fee_sdk: { bps: 2, pct: 0.02, total_pct: t.route === 'direct' ? 0.02 : 0.12 },
-  fee_ui: { bps: 3, pct: 0.03, total_pct: t.route === 'direct' ? 0.03 : 0.13 },
+  fee_ui: { bps: 2, pct: 0.02, total_pct: t.route === 'direct' ? 0.02 : 0.12 },
   status: 'available' as const, updated_at: Date.now() / 1000,
 }));
 

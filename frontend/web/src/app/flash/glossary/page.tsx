@@ -123,14 +123,14 @@ const GLOSSARY: Term[] = [
   {
     term: 'Fee',
     category: 'VAEA',
-    definition: 'The cost charged for using a flash loan. VAEA charges a 3-tier fee: 0.02% (2 bps) via SDK, 0.03% (3 bps) via UI, or 0.05% (5 bps) for on-chain protocol integration. For synthetic routes, an additional swap fee is calculated in real-time using the Price-vs-Quote method. The total fee is deducted from the repayment amount.',
+    definition: 'The cost charged for using a flash loan. VAEA charges a flat fee of 0.02% (2 bps) for all integrations — SDK, UI, and on-chain protocol. For synthetic routes, an additional swap fee is calculated in real-time using the Price-vs-Quote method. The total fee is deducted from the repayment amount.',
     related: ['Basis Points (bps)', 'Direct Route', 'Synthetic Route', 'Price-vs-Quote'],
     example: 'Flash loan 10,000 SOL via SDK direct route: fee = 10,000 × 0.02% = 2 SOL.',
   },
   {
     term: 'Basis Points (bps)',
     category: 'Finance',
-    definition: 'A unit of measurement equal to 1/100th of a percentage point (0.01%). Used throughout DeFi to express fees and interest rates. For example, 2 bps = 0.02%, 50 bps = 0.50%. VAEA Flash charges 2 bps (SDK), 3 bps (UI), or 5 bps (Protocol).',
+    definition: 'A unit of measurement equal to 1/100th of a percentage point (0.01%). Used throughout DeFi to express fees and interest rates. For example, 2 bps = 0.02%, 50 bps = 0.50%. VAEA Flash charges a flat 2 bps (0.02%) on all flash loans.',
     related: ['Fee', 'Slippage Tolerance'],
     example: '2 bps on a 10,000 SOL flash loan = 2 SOL fee.',
   },
