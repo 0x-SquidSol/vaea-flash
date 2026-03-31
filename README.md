@@ -744,8 +744,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-VAEA Flash is licensed under the [Business Source License 1.1](LICENSE).
+VAEA Flash is currently licensed under the **Business Source License 1.1 (BSL-1.1)**.
 
-The Licensed Work is the VAEA Flash Protocol. The Change Date is March 27, 2030. On the Change Date, the Licensed Work will convert to the Apache License, Version 2.0.
+- This license allows free use, modification, and integration (SDK and `vaea-flash-ctx` crate) for most purposes.
+- It includes an **Additional Use Grant** that explicitly permits building on top of VAEA Flash (bots, protocols, dApps), but restricts operating a direct competing flash loan aggregator service during the BSL period.
+- **Change Date**: March 27, 2030 — On this date, the license will automatically convert to the **MIT License** (or Apache 2.0).
 
-**Usage Grants:** You may use, copy, and modify the Licensed Work for any purpose except for operating a production service that competes with VAEA Flash. Integration and SDK usage are always permitted.
+We chose BSL to protect our investment during the early years while we build, secure, and stabilize the protocol. After the Change Date, the on-chain program, verification crate, and SDKs will become fully open source under a permissive license.
+
+The Smart Router and liquidity discovery engine remain proprietary (closed-source) to maintain our competitive edge, similar to how many leading DeFi protocols protect their core algorithms.
