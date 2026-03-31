@@ -173,7 +173,7 @@ export default function FlashDashboard() {
       <section style={{ position: 'relative', overflow: 'hidden' }}>
         <div className="mx grid-hero" style={{ minHeight: 520, gap: 20 }}>
           <div className="fade-in">
-            <div className="tag tag-emerald" style={{ marginBottom: 16 }}>Zero-CPI Flash Loan Standard</div>
+            <div className="tag tag-emerald" style={{ marginBottom: 16 }}>Zero-CPI Flash Loan Aggregator</div>
             <h1 style={{ fontSize: 'clamp(2.8rem, 5.5vw, 4rem)', marginBottom: 16 }}>
               The Lightest<br />Flash Loan
             </h1>
@@ -181,7 +181,7 @@ export default function FlashDashboard() {
               <strong style={{ color: 'var(--text)' }}>99 bytes</strong> of state.{' '}
               <strong style={{ color: 'var(--text)' }}>5 accounts</strong> per IX.{' '}
               From <strong style={{ color: 'var(--emerald)' }}>0.02%</strong> fee.{' '}
-              The ERC-3156 of Solana — but better.
+              Aggregates Marginfi, Kamino & Jupiter Lend in one atomic TX.
             </p>
             <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
               <Link href="/flash/docs" className="btn btn-dark">Get Started</Link>
@@ -615,7 +615,7 @@ export default function FlashDashboard() {
         <div className="mx">
           <div style={{ textAlign: 'center', marginBottom: 28 }}>
             <div className="tag tag-emerald" style={{ marginBottom: 12 }}>Why VAEA Flash</div>
-            <h2 style={{ fontSize: 'clamp(1.4rem, 3.5vw, 1.8rem)', marginBottom: 8 }}>Zero-CPI Flash Loan Standard</h2>
+            <h2 style={{ fontSize: 'clamp(1.4rem, 3.5vw, 1.8rem)', marginBottom: 8 }}>Built for Performance</h2>
           </div>
 
           <div className="grid-3" style={{ gap: 14, marginBottom: 24 }}>
@@ -683,7 +683,7 @@ export default function FlashDashboard() {
       {/* ═══ CTA ═══ */}
       <section style={{ paddingBottom: 48 }}>
         <div className="mx" style={{ textAlign: 'center' }}>
-          <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Build with the Zero-CPI Standard</h2>
+          <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Start Building with Zero-CPI</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 18px' }}>
             99 bytes. 5 accounts. 2 bps. 3 SDKs. Start building.
           </p>

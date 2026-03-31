@@ -1,6 +1,6 @@
 # VAEA Flash
 
-> Zero-CPI flash loan standard on Solana. Borrow any of 120+ direct tokens or any SPL token via synthetic routing in a single atomic transaction. From 0.02% fee. No collateral required.
+> Zero-CPI flash loan aggregator on Solana. Borrow any of 120+ direct tokens or any SPL token via synthetic routing in a single atomic transaction. From 0.02% fee. No collateral required.
 
 ## Quick Links
 

@@ -8,7 +8,7 @@
  * - PDA seeds: [b"flash", payer, token_mint], [b"config"], [b"fee_vault"]
  * - Discriminators: sha256("global:begin_flash")[..8]
  * - Account lists: 5 fixed accounts per IX
- * - Fee: 2 bps (SDK) / 3 bps (UI) — v2 Zero-CPI Standard
+ * - Fee: 2 bps — v2 Zero-CPI
  *
  * Zero RPC, zero HTTP, zero external dependency.
  */

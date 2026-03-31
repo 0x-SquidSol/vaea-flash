@@ -4,9 +4,9 @@ import { DocTable, Tag } from '../components/DocTable';
 
 export default function Introduction() {
   return (<>
-    <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em', lineHeight: 1.15 }}>VAEA Flash — Zero-CPI Standard</h1>
+    <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em', lineHeight: 1.15 }}>VAEA Flash — Zero-CPI Flash Loans</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>
-      VAEA Flash is the <strong>Zero-CPI flash loan standard for Solana</strong> — the ERC-3156 of Solana, but better. Borrow any SPL token in a <strong>single atomic transaction</strong>, with the lightest footprint possible: <Tag>99 bytes</Tag> of state, <Tag color="purple">5 accounts</Tag> per IX, <Tag color="coral">~25K CU</Tag>.
+      VAEA Flash is the <strong>lightest flash loan aggregator on Solana</strong>. Borrow any SPL token in a <strong>single atomic transaction</strong>, with the lightest footprint possible: <Tag>99 bytes</Tag> of state, <Tag color="purple">5 accounts</Tag> per IX, <Tag color="coral">~25K CU</Tag>.
     </p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>
       One SDK call. Any token. From <Tag>0.02%</Tag> fee (SDK tier). ~<Tag color="purple">100ms</Tag> latency. Zero CPI consumed.

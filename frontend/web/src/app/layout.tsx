@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | VAEA Flash",
   },
   description:
-    "Flash loan 120+ tokens on Solana from 0.02% fee. Zero-CPI standard. Smart Router aggregates Marginfi, Kamino & Jupiter Lend in one atomic TX.",
+    "Flash loan 120+ tokens on Solana from 0.02% fee. Zero-CPI aggregator. Smart Router across Marginfi, Kamino & Jupiter Lend in one atomic TX.",
   keywords: [
     "solana flash loan",
     "flash loan",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VAEA Flash — Solana Flash Loans",
     description:
-      "Flash loan 120+ tokens on Solana from 0.02%. Smart Router across Marginfi, Kamino & Jupiter Lend. Zero-CPI standard.",
+      "Flash loan 120+ tokens on Solana from 0.02%. Smart Router across Marginfi, Kamino & Jupiter Lend. Zero-CPI aggregator.",
     siteName: "VAEA Flash",
     type: "website",
     url: "https://vaea.fi/flash",
@@ -95,7 +95,7 @@ export default function RootLayout({
               "@type": "SoftwareApplication",
               name: "VAEA Flash",
               description:
-                "Zero-CPI flash loan standard for Solana. Borrow 120+ tokens in one atomic transaction from 0.02% fee.",
+                "Zero-CPI flash loan aggregator for Solana. Borrow 120+ tokens in one atomic transaction from 0.02% fee.",
               applicationCategory: "DeFi",
               operatingSystem: "Solana",
               url: "https://vaea.fi/flash",
@@ -117,7 +117,7 @@ export default function RootLayout({
               name: "VAEA Flash",
               url: "https://vaea.fi",
               logo: "https://vaea.fi/favicon.png",
-              description: "Zero-CPI flash loan standard on Solana. 120+ direct tokens. Smart Router across 3 lending protocols.",
+              description: "Zero-CPI flash loan aggregator on Solana. 120+ direct tokens. Smart Router across 3 lending protocols.",
               sameAs: [
                 "https://github.com/vaea-protocol",
                 "https://x.com/vaea_flash",

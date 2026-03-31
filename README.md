@@ -5,7 +5,7 @@
 <h1 align="center">VAEA Flash</h1>
 
 <p align="center">
-  <strong>Zero-CPI Flash Loan Standard for Solana — The ERC-3156 of Solana, but better.</strong>
+  <strong>The lightest flash loan aggregator on Solana — Zero CPI, 120+ tokens, from 0.02% fee.</strong>
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@ Existing Solana flash loans (Marginfi, Kamino, Jupiter Lend) each give you acces
 - **120+ direct tokens** — dynamically discovered from Marginfi + Kamino + Jupiter Lend
 - **Any SPL token** — synthetic flash loans via Jupiter swap routing
 - **Smart Router** — auto-selects the cheapest path across all 3 protocols
-- **3-tier fee model** — SDK (2 bps), UI (3 bps), Protocol (5 bps)
+- **Flat 0.02% fee** — same for SDK, UI, and protocol integrations
 - **11 production SDK features** — not a wrapper, a full toolkit
 
 ```
@@ -71,7 +71,7 @@ Fee: 0.02% | CPI: 0 | State: 99 B | Accounts: 5 | CU: ~25K
 
 ---
 
-## Zero-CPI Standard — The Core Innovation
+## Zero-CPI — The Core Innovation
 
 The key differentiator. Any Solana protocol can **verify it's inside a VAEA flash loan without consuming any CPI depth**. Just read the FlashState PDA + sysvar introspection:
 

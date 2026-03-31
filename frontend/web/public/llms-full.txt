@@ -4,7 +4,7 @@
 
 ## What is VAEA Flash?
 
-VAEA Flash is a Zero-CPI flash loan standard on Solana. It aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow any of 120+ direct tokens — or any SPL token via synthetic routing — in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
+VAEA Flash is a Zero-CPI flash loan aggregator on Solana. It aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow any of 120+ direct tokens — or any SPL token via synthetic routing — in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
 
 VAEA Flash is not a lending platform. It is infrastructure for developers building MEV bots, arbitrage strategies, liquidation bots, and DeFi automation.
 
