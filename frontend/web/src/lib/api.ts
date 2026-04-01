@@ -87,6 +87,20 @@ export interface VteRouteDetails {
   reasoning: string;
 }
 
+// VTE Candidate Summary — lightweight per-candidate data
+export interface VteCandidateSummary {
+  strategy_type: string;
+  protocol: string;
+  available_liquidity: number;
+  protocol_fee_bps: number;
+  vaea_fee_bps: number;
+  total_cost_bps: number;
+  total_cost_usd: number;
+  confidence_score: number;
+  feasible: boolean;
+  reasoning: string;
+}
+
 // TruthEngineResult — the full /v1/vte response
 export interface ResolvedRoute {
   token_mint: string;
@@ -95,6 +109,7 @@ export interface ResolvedRoute {
   amount_usd: number;
   best_route: VteRouteDetails;
   alternatives: VteRouteDetails[];
+  all_candidates: VteCandidateSummary[];
   computation_ms: number;
   candidates_evaluated: number;
 }

@@ -257,89 +257,125 @@ export default function TokenPage() {
               ) : route ? (
                 (() => {
                   const br = route.best_route;
-                  const allRoutes = [br, ...(route.alternatives || [])];
+                  const candidates = route.all_candidates || [];
                   const confScore = br?.confidence?.score ?? 0;
-                  const confLabel = confScore >= 0.8 ? 'high' : confScore >= 0.5 ? 'medium' : 'low';
-                  const confColor = confScore >= 0.8 ? 'var(--emerald)' : confScore >= 0.5 ? '#FF9060' : '#FF718F';
+                  const confLabel = confScore >= 0.8 ? 'High' : confScore >= 0.5 ? 'Medium' : 'Low';
+                  const confColor = confScore >= 0.8 ? '#29C1A2' : confScore >= 0.5 ? '#FF9060' : '#FF718F';
+                  const isMultiSource = br?.strategy?.type === 'multi_source';
+                  const maxLiq = Math.max(...candidates.map(c => c.available_liquidity), 1);
                   return (
                   <>
-                  {/* Strategy */}
-                  <div style={{ background: 'var(--bg)', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
+                  {/* Strategy + reasoning */}
+                  <div style={{ background: 'linear-gradient(135deg, #29C1A208, #29C1A203)', borderRadius: 14, padding: '14px 16px', marginBottom: 10, border: '1.5px solid #29C1A225' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Optimal Strategy</span>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <span className="tag tag-emerald">{br?.strategy?.type || 'direct'}</span>
-                        <span className="tag tag-default">{route.candidates_evaluated} evaluated</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ color: '#29C1A2', fontWeight: 900 }}>★</span>
+                        <span style={{ fontWeight: 800, fontSize: '0.82rem' }}>Optimal Route</span>
                       </div>
+                      <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#29C1A2', fontVariantNumeric: 'tabular-nums' }}>
+                        {br?.breakdown?.total_bps ?? 0} bps
+                      </span>
                     </div>
-                    <p style={{ fontSize: '0.78rem', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
-                      {br?.reasoning || 'No reasoning available'}
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-2)', lineHeight: 1.65, margin: 0 }}>
+                      {br?.reasoning}
                     </p>
+
+                    {/* Multi-source split legs */}
+                    {isMultiSource && br?.strategy?.legs && (
+                      <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                        {br.strategy.legs.map((leg: any, i: number) => (
+                          <div key={i} style={{ flex: 1, background: 'white', borderRadius: 8, padding: '6px 10px', border: '1px solid var(--border)' }}>
+                            <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>{leg.protocol.replace(/_/g, ' ')}</div>
+                            <div style={{ fontWeight: 800, fontSize: '0.82rem' }}>{formatAmount(leg.amount)}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  {/* Confidence */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, padding: '8px 12px', background: 'var(--bg)', borderRadius: 10 }}>
-                    <span style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Confidence</span>
-                    <div style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--border)', overflow: 'hidden' }}>
-                      <div style={{ width: `${confScore * 100}%`, height: '100%', borderRadius: 3, background: confColor, transition: 'width 0.3s ease' }} />
+                  {/* Meta row: strategy + confidence + speed */}
+                  <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+                    <div style={{ flex: 'none', padding: '5px 10px', background: 'var(--bg)', borderRadius: 8, fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-2)' }}>
+                      {isMultiSource ? '⚡ Multi-Source' : '● Direct'} · {route.candidates_evaluated} routes
                     </div>
-                    <span style={{ fontWeight: 800, fontSize: '0.72rem', color: confColor }}>{(confScore * 100).toFixed(0)}% {confLabel}</span>
+                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', background: 'var(--bg)', borderRadius: 8 }}>
+                      <div style={{ flex: 1, height: 3, borderRadius: 2, background: '#00000006' }}>
+                        <div style={{ width: `${confScore * 100}%`, height: '100%', borderRadius: 2, background: confColor, transition: 'width 0.3s ease' }} />
+                      </div>
+                      <span style={{ fontSize: '0.62rem', fontWeight: 800, color: confColor }}>{(confScore * 100).toFixed(0)}%</span>
+                    </div>
+                    {route.computation_ms !== undefined && (
+                      <div style={{ flex: 'none', padding: '5px 10px', background: 'var(--bg)', borderRadius: 8, fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)' }}>
+                        ⚡ {route.computation_ms}ms
+                      </div>
+                    )}
                   </div>
 
                   {/* Cost breakdown */}
                   {br?.breakdown && (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 12 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, borderRadius: 10, overflow: 'hidden', background: 'var(--border)', marginBottom: 10 }}>
                       {[
-                        { label: 'Protocol', value: `${br.breakdown.protocol_fee_bps}`, col: 'var(--text)' },
-                        { label: 'VAEA', value: `${br.breakdown.vaea_fee_bps}`, col: 'var(--emerald)' },
-                        { label: 'Gas', value: `${br.breakdown.gas_bps}`, col: 'var(--text-2)' },
-                        { label: 'Total', value: `${br.breakdown.total_bps}`, col: 'var(--emerald)' },
-                      ].map(item => (
-                        <div key={item.label} style={{ textAlign: 'center', padding: '6px 0', background: 'var(--bg)', borderRadius: 8 }}>
-                          <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', marginBottom: 1 }}>{item.label}</div>
-                          <div style={{ fontWeight: 800, fontSize: '0.82rem', color: item.col, fontVariantNumeric: 'tabular-nums' }}>{item.value} bps</div>
+                        { label: 'Protocol', value: br.breakdown.protocol_fee_bps },
+                        { label: 'VAEA', value: br.breakdown.vaea_fee_bps },
+                        { label: 'Gas', value: br.breakdown.gas_bps },
+                        { label: 'Total', value: br.breakdown.total_bps },
+                      ].map((item, idx) => (
+                        <div key={item.label} style={{ background: 'white', padding: '6px 0', textAlign: 'center' }}>
+                          <div style={{ fontSize: '0.52rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{item.label}</div>
+                          <div style={{ fontWeight: 800, fontSize: '0.78rem', color: idx === 3 ? '#29C1A2' : 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>{item.value} <span style={{ fontSize: '0.55rem', fontWeight: 600 }}>bps</span></div>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  {/* Routes */}
-                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>
-                    Routes ({allRoutes.length})
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 320, overflowY: 'auto' }}>
-                    {allRoutes.map((r, i) => {
-                      const isWinner = i === 0;
-                      const proto = r.strategy?.protocol || r.strategy?.legs?.map(l => l.protocol).join(' + ') || '—';
-                      const rType = r.strategy?.type || 'direct';
-                      const totalBps = r.breakdown?.total_bps || 0;
-                      return (
-                        <div key={i} style={{
-                          padding: '8px 12px', borderRadius: 10,
-                          background: isWinner ? 'var(--vaea-accent-light)' : i % 2 === 0 ? 'var(--bg)' : 'white',
-                          border: isWinner ? '1.5px solid var(--emerald)' : '1px solid transparent',
-                          fontSize: '0.78rem',
-                        }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              {isWinner && <span style={{ color: 'var(--emerald)', fontWeight: 900 }}>★</span>}
-                              <span style={{ fontWeight: 700 }}>{proto.replace(/_/g, ' ')}</span>
+                  {/* All candidates */}
+                  {candidates.length > 0 && (
+                    <div>
+                      <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>
+                        All Evaluated Routes ({candidates.length})
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 280, overflowY: 'auto' }}>
+                        {candidates.map((c, i) => {
+                          const isWinner = i === 0 && c.feasible;
+                          const liqPct = Math.max(4, (c.available_liquidity / maxLiq) * 100);
+                          const hasEnough = c.available_liquidity >= Number(route.amount);
+                          return (
+                            <div key={i} style={{
+                              padding: '8px 12px', borderRadius: 10,
+                              background: isWinner ? '#29C1A206' : 'var(--bg)',
+                              border: isWinner ? '1.5px solid #29C1A225' : '1px solid transparent',
+                            }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                                  {isWinner && <span style={{ color: '#29C1A2', fontWeight: 900, fontSize: '0.7rem' }}>★</span>}
+                                  <span style={{ fontWeight: 700, fontSize: '0.75rem' }}>{c.protocol.replace(/_/g, ' ')}</span>
+                                  {c.strategy_type === 'multi_source' && (
+                                    <span style={{ fontSize: '0.5rem', fontWeight: 700, background: '#823FFF15', color: '#823FFF', padding: '1px 5px', borderRadius: 5 }}>SPLIT</span>
+                                  )}
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                  <span style={{ fontWeight: 800, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums', color: isWinner ? '#29C1A2' : 'var(--text)' }}>
+                                    {c.total_cost_bps} bps
+                                  </span>
+                                  <span style={{ fontSize: '0.65rem', fontWeight: 700, color: c.feasible ? '#29C1A2' : '#FF718F' }}>
+                                    {c.feasible ? '✓' : '✗'}
+                                  </span>
+                                </div>
+                              </div>
+                              <div style={{ height: 2, borderRadius: 1, background: '#00000006', marginBottom: 2 }}>
+                                <div style={{
+                                  height: '100%', borderRadius: 1, width: `${liqPct}%`,
+                                  background: isWinner ? '#29C1A2' : hasEnough ? '#823FFF60' : '#FF718F40',
+                                }} />
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.58rem', color: 'var(--text-3)' }}>
+                                <span>{formatAmount(c.available_liquidity)} available</span>
+                                <span>proto {c.protocol_fee_bps} + vaea {c.vaea_fee_bps}</span>
+                              </div>
                             </div>
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                              <span className="tag tag-emerald" style={{ fontSize: '0.6rem' }}>{rType}</span>
-                              <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: isWinner ? 'var(--emerald)' : 'var(--text)' }}>
-                                {totalBps} bps
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {route.computation_ms !== undefined && (
-                    <div style={{ marginTop: 6, fontSize: '0.65rem', color: 'var(--text-3)', textAlign: 'right' }}>
-                      ⚡ {route.computation_ms}ms
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                   </>
