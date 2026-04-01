@@ -12,6 +12,7 @@ from typing import Callable, List, Optional
 import httpx
 
 from .types import CapacityResponse, TokenCapacity, VAEA_API_URL
+from .local_builder import update_registry_from_capacity
 
 
 CacheUpdateHandler = Callable[[CapacityResponse], None]
@@ -95,6 +96,9 @@ class WarmCache:
                 if res.status_code == 200:
                     data = res.json()
                     self._capacity = CapacityResponse(**data)
+                    # Auto-sync the TokenRegistry
+                    if data.get("tokens"):
+                        update_registry_from_capacity(data["tokens"])
                     for listener in self._listeners:
                         try:
                             listener(self._capacity)

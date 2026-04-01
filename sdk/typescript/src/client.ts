@@ -35,6 +35,10 @@ import {
 import { WarmCache } from './warm-cache';
 import { sendWithRetry, DEFAULT_RETRY_CONFIG } from './retry';
 import { calculateProfitability, ProfitabilityParams, ProfitabilityResult } from './profitability';
+import {
+  TokenEntry, getToken as registryGetToken, getAllTokens as registryGetAllTokens,
+  updateRegistryFromCapacity, ensureRegistrySynced, isRegistrySynced,
+} from './local-builder';
 
 /**
  * VAEA Flash — Universal Flash Loan SDK for Solana
@@ -93,6 +97,40 @@ export class VaeaFlash {
     this.warmCache?.stop();
   }
 
+  // ═══════════════════════════════════════════════════════════
+  //  Token Registry — Dynamic, auto-synced
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Get a token entry from the registry by symbol or mint.
+   * Registry auto-syncs on first API call.
+   *
+   * @example
+   * ```typescript
+   * const wif = flash.getToken('WIF');
+   * console.log(`${wif.symbol}: ${wif.maxAmount} available on ${wif.sourceProtocol}`);
+   * ```
+   */
+  getToken(token: string | PublicKey): TokenEntry | undefined {
+    return registryGetToken(token);
+  }
+
+  /**
+   * Get all tokens in the registry (65+ when synced).
+   * Sorted by USD liquidity descending.
+   */
+  getAllTokens(): TokenEntry[] {
+    return registryGetAllTokens();
+  }
+
+  /**
+   * Force-sync the token registry from the API.
+   * Usually not needed — registry syncs automatically.
+   */
+  async syncRegistry(): Promise<number> {
+    return ensureRegistrySynced(this.apiUrl).then(() => registryGetAllTokens().length);
+  }
+
   /** Validate wallet is set and return public key as base58. */
   private requireWalletPublicKey(method: string): string {
     if (!this.wallet) {
@@ -113,7 +151,12 @@ export class VaeaFlash {
   async getCapacity(): Promise<CapacityResponse> {
     const cached = this.warmCache?.getCapacity();
     if (cached) return cached;
-    return this.apiGet<CapacityResponse>('/v1/capacity');
+    const result = await this.apiGet<CapacityResponse>('/v1/capacity');
+    // Auto-sync registry from fresh capacity data
+    if (result.tokens?.length && !isRegistrySynced()) {
+      updateRegistryFromCapacity(result.tokens);
+    }
+    return result;
   }
 
   /**

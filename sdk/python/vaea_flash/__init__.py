@@ -48,8 +48,12 @@ from .profitability import (
     ProfitabilityBreakdown,
 )
 
-# Turbo: local instruction builder (zero HTTP)
-from .local_builder import local_build, LocalBuildResult, TOKEN_REGISTRY
+# Turbo: local instruction builder (zero HTTP) + dynamic token registry
+from .local_builder import (
+    local_build, LocalBuildResult, TOKEN_REGISTRY, TokenEntry,
+    sync_registry, update_registry_from_capacity, is_registry_synced,
+    get_token, get_all_tokens,
+)
 
 # Jito: send flash loans via Jito Block Engine bundles
 from .jito import (
@@ -122,10 +126,16 @@ __all__ = [
     "FeeTierInfo",
     "SourcesResponse",
     "AggregatedCapacityResponse",
-    # Turbo: Local Builder
+    # Turbo: Local Builder + Dynamic Registry
     "local_build",
     "LocalBuildResult",
     "TOKEN_REGISTRY",
+    "TokenEntry",
+    "sync_registry",
+    "update_registry_from_capacity",
+    "is_registry_synced",
+    "get_token",
+    "get_all_tokens",
     # Jito
     "JitoConfig",
     "JitoBundleResult",

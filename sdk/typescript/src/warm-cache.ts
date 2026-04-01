@@ -7,6 +7,7 @@
  */
 
 import { CapacityResponse, TokenCapacity, VAEA_API_URL } from './types';
+import { updateRegistryFromCapacity } from './local-builder';
 
 export type CacheUpdateHandler = (capacity: CapacityResponse) => void;
 
@@ -64,6 +65,10 @@ export class WarmCache {
       const res = await fetch(`${this.apiUrl}/v1/capacity`);
       if (res.ok) {
         this.capacity = await res.json();
+        // Auto-sync the TokenRegistry with fresh data
+        if (this.capacity?.tokens) {
+          updateRegistryFromCapacity(this.capacity.tokens);
+        }
         for (const handler of this.listeners) {
           try { handler(this.capacity!); } catch { /* ignore listener errors */ }
         }

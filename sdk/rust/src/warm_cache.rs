@@ -5,6 +5,7 @@
 /// Uses our own /v1/capacity API — zero external dependencies.
 
 use crate::types::{CapacityResponse, TokenCapacity, VAEA_API_URL};
+use crate::local_builder::update_registry_from_capacity;
 use std::sync::{Arc, Mutex};
 use tokio::task::JoinHandle;
 
@@ -70,6 +71,8 @@ impl WarmCache {
                 interval.tick().await;
                 if let Ok(res) = client.get(&format!("{}/v1/capacity", api_url)).send().await {
                     if let Ok(capacity) = res.json::<CapacityResponse>().await {
+                        // Auto-sync the TokenRegistry
+                        update_registry_from_capacity(&capacity.tokens);
                         let mut guard = inner.lock().unwrap();
                         guard.capacity = Some(capacity.clone());
                         for listener in &guard.listeners {
@@ -117,6 +120,8 @@ impl WarmCache {
         let client = reqwest::Client::new();
         if let Ok(res) = client.get(&format!("{}/v1/capacity", self.api_url)).send().await {
             if let Ok(capacity) = res.json::<CapacityResponse>().await {
+                // Auto-sync the TokenRegistry
+                update_registry_from_capacity(&capacity.tokens);
                 let mut guard = self.inner.lock().unwrap();
                 guard.capacity = Some(capacity.clone());
                 for listener in &guard.listeners {

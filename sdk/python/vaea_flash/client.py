@@ -37,6 +37,14 @@ from .types import (
     AggregatedCapacityResponse,
     SUPPORTED_TOKENS,
 )
+from .local_builder import (
+    TokenEntry,
+    get_token as registry_get_token,
+    get_all_tokens as registry_get_all_tokens,
+    update_registry_from_capacity,
+    is_registry_synced,
+    sync_registry as registry_sync,
+)
 
 
 class VaeaFlash:
@@ -81,6 +89,29 @@ class VaeaFlash:
         await self.close()
 
     # ═══════════════════════════════════════════════════════════
+    #  Token Registry — Dynamic, auto-synced
+    # ═══════════════════════════════════════════════════════════
+
+    def get_token(self, token: str) -> "TokenEntry | None":
+        """
+        Get a token entry from the registry by symbol or mint.
+        Registry auto-syncs on first API call.
+
+        Example:
+            >>> wif = flash.get_token("WIF")
+            >>> print(f"{wif.symbol}: {wif.max_amount} on {wif.source_protocol}")
+        """
+        return registry_get_token(token)
+
+    def get_all_tokens(self) -> list:
+        """Get all tokens in the registry (65+ when synced), sorted by USD liquidity."""
+        return registry_get_all_tokens()
+
+    async def sync_registry(self) -> int:
+        """Force-sync the token registry. Usually not needed — auto-syncs on first API call."""
+        return await registry_sync(self.api_url)
+
+    # ═══════════════════════════════════════════════════════════
     #  GET /v1/capacity
     # ═══════════════════════════════════════════════════════════
 
@@ -90,6 +121,9 @@ class VaeaFlash:
         Data refreshes every 2 seconds from on-chain liquidity scanning.
         """
         data = await self._get("/v1/capacity")
+        # Auto-sync registry from capacity data
+        if data.get("tokens") and not is_registry_synced():
+            update_registry_from_capacity(data["tokens"])
         return CapacityResponse(**data)
 
     async def get_token_capacity(self, token: str) -> TokenCapacity:
