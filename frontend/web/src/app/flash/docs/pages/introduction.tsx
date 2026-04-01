@@ -39,10 +39,10 @@ export default function Introduction() {
     <DocTable
       headers={['Feature', 'Description']}
       rows={[
-        [<strong>120+ Direct / Any SPL Synthetic</strong>, 'Direct from Marginfi + Kamino + Jupiter Lend. Smart Router picks cheapest path. Any SPL token via synthetic routing'],
+        [<strong>60+ Direct Tokens</strong>, 'Dynamically discovered from Marginfi + Kamino + Jupiter Lend. Smart Router picks cheapest path across all 3 protocols'],
         [<strong>Zero-CPI</strong>, 'FlashState PDA readable by any program — zero CPI depth consumed (~2K CU)'],
         [<strong>Turbo Mode</strong>, 'Build instructions locally in 0.1ms — zero HTTP, zero API'],
-        [<strong>executeSmart()</strong>, 'Smart Router evaluates ALL paths — direct across 3 protocols + synthetic via SOL/USDC/USDT bridge — picks cheapest'],
+        [<strong>executeSmart()</strong>, 'Smart Router evaluates ALL paths — direct across 3 protocols — picks cheapest source or splits liquidity'],
         [<strong>readFlashState()</strong>, 'Read FlashState PDA on-chain for composability'],
         [<strong>Jito Bundles</strong>, 'Private bundles via Block Engine — invisible to MEV bots'],
         [<strong>Smart Retry</strong>, 'Automatic retry with escalating priority fees — only retries transient errors'],

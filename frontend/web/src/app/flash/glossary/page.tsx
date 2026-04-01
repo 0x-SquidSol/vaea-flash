@@ -74,9 +74,9 @@ const GLOSSARY: Term[] = [
   {
     term: 'Slippage',
     category: 'Trading',
-    definition: 'The difference between the expected price of a trade and the actual execution price. Slippage occurs because prices can change between when you submit a transaction and when it executes. In flash loans, slippage affects the swap cost of synthetic routes.',
+    definition: 'The difference between the expected price of a trade and the actual execution price. Slippage occurs because prices can change between when you submit a transaction and when it executes. In flash loans, slippage is minimal for direct routes since no swap is involved.',
     related: ['Price Impact', 'Slippage Tolerance'],
-    example: 'You expect to receive 1000 WIF for 1 SOL, but due to slippage you only receive 998 WIF.',
+    example: 'You expect to receive 1000 USDC for a given amount of SOL, but due to market movement you only receive 999 USDC.',
   },
   {
     term: 'Slippage Tolerance',
@@ -105,26 +105,26 @@ const GLOSSARY: Term[] = [
   {
     term: 'Direct Route',
     category: 'VAEA',
-    definition: 'A VAEA Flash route type where tokens are borrowed directly from a lending protocol (Marginfi, Kamino, or Jupiter Lend) without any swap. Direct routes have the lowest fee (0.02% SDK) because there is no swap cost. 120+ tokens are available via direct routes.',
-    related: ['Synthetic Route', 'Lending Protocol', 'Fee'],
+    definition: 'A VAEA Flash route type where tokens are borrowed directly from a lending protocol (Marginfi, Kamino, or Jupiter Lend) without any swap. Direct routes have a flat fee of 0.02% (2 bps SDK). All supported tokens use direct routes.',
+    related: ['Lending Protocol', 'Fee'],
   },
   {
-    term: 'Synthetic Route',
+    term: 'Smart Router',
     category: 'VAEA',
-    definition: 'A VAEA Flash route type where the target token is obtained by borrowing a base token (SOL or USDC) and swapping to the desired token via Jupiter or Sanctum. The fee includes the VAEA protocol fee (0.02%) plus the real-time swap cost. Any SPL token with Jupiter liquidity can use a synthetic route.',
-    related: ['Direct Route', 'Jupiter', 'Sanctum'],
+    definition: 'VAEA\'s intelligent routing engine that evaluates all available lending protocols to find the cheapest source for any token. It compares protocol fees, available liquidity, and total cost across Marginfi, Kamino, and Jupiter Lend, then selects the optimal path — or splits across multiple sources for large amounts.',
+    related: ['Direct Route', 'Lending Protocol', 'Fee'],
   },
   {
     term: 'Price-vs-Quote',
     category: 'VAEA',
-    definition: 'VAEA\'s method for calculating real-time swap fees. The scanner compares the fair market price (from Jupiter Price API) against the actual execution price (from Jupiter Quote API) to derive the true cost of a synthetic swap. Formula: fee = 1 - (quote_rate / fair_rate). Updated every ~60 seconds.',
-    related: ['Synthetic Route', 'Jupiter', 'Fee'],
+    definition: 'VAEA\'s method for calculating real-time fee estimates. The scanner compares the fair market price (from Jupiter Price API) against actual protocol data to derive accurate cost information. Updated every ~60 seconds.',
+    related: ['Fee', 'Jupiter'],
   },
   {
     term: 'Fee',
     category: 'VAEA',
-    definition: 'The cost charged for using a flash loan. VAEA charges a flat fee of 0.02% (2 bps) for all integrations — SDK, UI, and on-chain protocol. For synthetic routes, an additional swap fee is calculated in real-time using the Price-vs-Quote method. The total fee is deducted from the repayment amount.',
-    related: ['Basis Points (bps)', 'Direct Route', 'Synthetic Route', 'Price-vs-Quote'],
+    definition: 'The cost charged for using a flash loan. VAEA charges a flat fee of 0.02% (2 bps) for all integrations — SDK, UI, and on-chain protocol. The fee is deducted from the repayment amount.',
+    related: ['Basis Points (bps)', 'Direct Route'],
     example: 'Flash loan 10,000 SOL via SDK direct route: fee = 10,000 × 0.02% = 2 SOL.',
   },
   {
@@ -137,7 +137,7 @@ const GLOSSARY: Term[] = [
   {
     term: 'SPL Token',
     category: 'Solana',
-    definition: 'The standard token format on Solana, similar to ERC-20 on Ethereum. SPL (Solana Program Library) tokens include USDC, USDT, JitoSOL, BONK, WIF, and thousands of other tokens. VAEA Flash supports 120+ direct SPL tokens for flash loans, and any SPL token via synthetic routing.',
+    definition: 'The standard token format on Solana, similar to ERC-20 on Ethereum. SPL (Solana Program Library) tokens include USDC, USDT, JitoSOL, and thousands of other tokens. VAEA Flash supports 60+ direct SPL tokens via direct lending protocols.',
     related: ['Solana', 'Token Mint'],
   },
   {
@@ -173,14 +173,14 @@ const GLOSSARY: Term[] = [
   {
     term: 'Jupiter',
     category: 'Protocol',
-    definition: 'Solana\'s leading DEX aggregator, routing trades across all major pools for the best price. VAEA Flash uses Jupiter for synthetic route swaps (SOL → target token) and for real-time fee calculation via the Price V3 and Quote APIs.',
-    related: ['DEX (Decentralized Exchange)', 'Synthetic Route', 'Price-vs-Quote'],
+    definition: 'Solana\'s leading DEX aggregator, routing trades across all major pools for the best price. Jupiter also operates Jupiter Lend, one of VAEA Flash\'s three lending protocol sources for direct flash loans.',
+    related: ['DEX (Decentralized Exchange)', 'Jupiter Lend'],
   },
   {
     term: 'Sanctum',
     category: 'Protocol',
-    definition: 'A Solana protocol specializing in liquid staking token (LST) swaps. Sanctum enables near-zero-fee conversions between LSTs like JitoSOL, mSOL, bSOL, and INF. VAEA Flash routes LST synthetic swaps through Sanctum for minimal cost.',
-    related: ['LST (Liquid Staking Token)', 'Synthetic Route', 'Jupiter'],
+    definition: 'A Solana protocol specializing in liquid staking token (LST) swaps. Sanctum enables near-zero-fee conversions between LSTs like JitoSOL, mSOL, bSOL, and INF. VAEA Flash supports INF and laineSOL via Sanctum LST routing.',
+    related: ['LST (Liquid Staking Token)', 'Jupiter'],
   },
   {
     term: 'LST (Liquid Staking Token)',
@@ -199,7 +199,7 @@ const GLOSSARY: Term[] = [
   {
     term: 'mSOL',
     category: 'Protocol',
-    definition: 'Marinade Finance\'s liquid staking token. mSOL represents SOL staked across hundreds of validators for maximum decentralization. It accrues staking rewards over time, making 1 mSOL worth more than 1 SOL. Available via synthetic route on VAEA Flash.',
+    definition: 'Marinade Finance\'s liquid staking token. mSOL represents SOL staked across hundreds of validators for maximum decentralization. It accrues staking rewards over time, making 1 mSOL worth more than 1 SOL. Available as a direct-route token on VAEA Flash.',
     related: ['LST (Liquid Staking Token)', 'JitoSOL', 'Sanctum'],
   },
   {
@@ -462,7 +462,7 @@ export default function GlossaryPage() {
             Ready to use flash loans?
           </h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', marginBottom: 20, maxWidth: 500, margin: '0 auto 20px' }}>
-            Now that you know the terminology, start building with VAEA Flash. 120+ direct tokens, any SPL synthetic available, from 0.02% fee.
+            Now that you know the terminology, start building with VAEA Flash. 60+ tokens, Zero CPI, Smart Router across 3 protocols.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/flash" className="btn" style={{ padding: '12px 28px', borderRadius: 14 }}>

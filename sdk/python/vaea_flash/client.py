@@ -43,8 +43,8 @@ class VaeaFlash:
     """
     VAEA Flash — Universal Flash Loan SDK for Solana.
 
-    Supports 22 SPL tokens including SOL, USDC, LSTs (mSOL, JitoSOL, bSOL, INF),
-    majors (cbBTC, wETH), and mid-caps (BONK, WIF, PYTH, RAY, HNT, RNDR, JITO, KMNO).
+    Supports natively borrowable SPL tokens including SOL, USDC, LSTs (mSOL, JitoSOL, bSOL, INF),
+    and majors (cbBTC, JUP, JLP) across Marginfi, Kamino, and Jupiter Lend.
 
     Example:
         ```python
@@ -86,7 +86,7 @@ class VaeaFlash:
 
     async def get_capacity(self) -> CapacityResponse:
         """
-        Get real-time flash loan capacity for all 22 supported tokens.
+        Get real-time flash loan capacity for all supported tokens.
         Data refreshes every 2 seconds from on-chain liquidity scanning.
         """
         data = await self._get("/v1/capacity")
@@ -212,12 +212,11 @@ class VaeaFlash:
         """
         Resolve the optimal flash loan route for any token.
 
-        The Smart Router evaluates all direct routes (across Marginfi, Kamino, Save,
-        Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
-        then returns the cheapest feasible path.
+        The Smart Router evaluates all direct routes across Marginfi, Kamino,
+        and Jupiter Lend, then returns the cheapest feasible path.
 
         Args:
-            token: Token symbol ("BONK") or mint address
+            token: Token symbol ("mSOL") or mint address
             amount: Amount in human-readable units
             tier: Fee tier ("sdk"/"ui"/"protocol"), defaults to config source
             max_fee_bps: Maximum acceptable total fee (0 = no limit)
@@ -227,9 +226,9 @@ class VaeaFlash:
 
         Example:
             ```python
-            route = await flash.get_route("BONK", 1_000_000)
-            print(route.strategy)   # {"direct": ...} or {"synthetic": ...}
-            print(route.reasoning)  # "Direct borrow from jupiter_lend..."
+            route = await flash.get_route("mSOL", 1_000)
+            print(route.strategy)   # {"direct": ...}
+            print(route.reasoning)  # "Direct borrow from marginfi..."
             ```
         """
         if amount <= 0:

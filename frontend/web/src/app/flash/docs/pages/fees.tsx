@@ -27,7 +27,7 @@ let fee_bps = match source_tier {
 let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />
 
     <h2 id="calculator" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Fee Calculator</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Total cost = VAEA fee + swap cost (synthetic routes only). Use <code>maxFeeBps</code> in SDK to auto-reject if fee exceeds your threshold.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Total cost = VAEA fee (0.02% flat). Use <code>maxFeeBps</code> in SDK to auto-reject if fee exceeds your threshold.</p>
 
     <h2 id="direct-example" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Direct Route Example</h2>
     <Code code={`Borrow: 10,000 SOL (direct from Marginfi)
@@ -37,13 +37,7 @@ let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />
   Total cost:      2 SOL (0.02%)
   You repay:       10,002 SOL`} lang="text" />
 
-    <h2 id="synthetic-example" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Synthetic Route Example</h2>
-    <Code code={`Borrow: 10,000 mSOL (synthetic via Sanctum)
-  VAEA fee (SDK):    0.02% ≈ 2 SOL equivalent
-  Swap SOL→mSOL:     ~0.03% ≈ 3 SOL
-  Swap mSOL→SOL:     ~0.03% ≈ 3 SOL
-  ─────────────────────────────
-  Total cost:        ~8 SOL (~0.08%)`} lang="text" />
+
 
     <h2 id="comparison" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Protocol Comparison</h2>
     <DocTable headers={['Protocol', 'Fee', 'State Size', 'CPI Consumed', 'Multi-Source']} rows={[

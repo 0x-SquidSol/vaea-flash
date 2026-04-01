@@ -16,16 +16,10 @@ VAEA_PROGRAM_ID = "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E"
 SUPPORTED_TOKENS = [
     # Direct routes
     "SOL", "USDC", "USDT", "JitoSOL", "JupSOL", "JUP", "JLP", "cbBTC",
-    # Synthetic — LSTs
-    "mSOL", "bSOL", "INF", "laineSOL",
-    # Synthetic — Majors
-    "TRUMP", "PENGU",
-    # Synthetic — Mid-caps
-    "BONK", "WIF", "RAY", "HNT", "RNDR", "JITO", "KMNO",
-    # Synthetic — Stablecoins
-    "PYUSD", "USDS", "USD1", "USDG", "EURC",
-    # Synthetic — Infrastructure
-    "wETH", "PYTH", "W", "ORCA",
+    # Direct LSTs
+    "mSOL", "bSOL",
+    # Sanctum LSTs
+    "INF", "laineSOL",
 ]
 
 # Fee constants — v2 Zero-CPI Standard
@@ -90,7 +84,6 @@ class ApiInstructionData(BaseModel):
 class FeeInfo(BaseModel):
     bps: int
     pct: float
-    swap_bps: Optional[int] = None
     total_pct: float
 
 
@@ -105,8 +98,6 @@ class RouteStep(BaseModel):
 
 class FeeBreakdown(BaseModel):
     source_fee: float
-    swap_in_fee: float
-    swap_out_fee: float
     vaea_fee: float
     total_fee_sol: float
     total_fee_usd: float
@@ -120,7 +111,6 @@ class TokenCapacity(BaseModel):
     decimals: int
     route_type: str
     source_protocol: str
-    swap_protocol: Optional[str] = None
     max_amount: float
     max_amount_usd: float
     fee_sdk: FeeInfo
@@ -265,12 +255,10 @@ class DiscoverySummary(BaseModel):
 
 class RouteCandidate(BaseModel):
     """A single route candidate evaluated by the Smart Router."""
-    strategy_type: str  # "direct" or "synthetic"
+    strategy_type: str  # "direct"
     protocol: str
-    bridge_token: Optional[str] = None
     available_liquidity: float
     protocol_fee_bps: int
-    swap_fee_bps: int
     vaea_fee_bps: int
     total_cost_bps: int
     total_cost_usd: float
@@ -284,7 +272,7 @@ class ResolvedRoute(BaseModel):
     token_symbol: str
     amount: float
     amount_usd: float
-    strategy: Dict[str, Any]  # {"direct": {...}} or {"synthetic": {...}}
+    strategy: Dict[str, Any]  # {"direct": {...}}
     candidates: List[RouteCandidate]
     reasoning: str
 

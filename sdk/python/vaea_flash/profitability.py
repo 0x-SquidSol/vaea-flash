@@ -26,7 +26,6 @@ class ProfitabilityBreakdown:
     """Detailed cost breakdown."""
     revenue: float
     vaea_fee: float
-    swap_fees: float
     network_fee: float
     priority_fee: float
     jito_tip: float
@@ -57,12 +56,11 @@ def calculate_profitability(
         Detailed profitability analysis
     """
     vaea_fee = quote.fee_breakdown.vaea_fee
-    swap_fees = quote.fee_breakdown.swap_in_fee + quote.fee_breakdown.swap_out_fee
     network_fee = 0.000005  # ~5000 lamports base fee
     priority_fee = params.priority_fee
     jito_tip = params.jito_tip
 
-    total_cost = vaea_fee + swap_fees + network_fee + priority_fee + jito_tip
+    total_cost = vaea_fee + network_fee + priority_fee + jito_tip
     net_profit = params.expected_revenue - total_cost
 
     if net_profit > total_cost * 2:
@@ -78,7 +76,6 @@ def calculate_profitability(
         breakdown=ProfitabilityBreakdown(
             revenue=params.expected_revenue,
             vaea_fee=vaea_fee,
-            swap_fees=swap_fees,
             network_fee=network_fee,
             priority_fee=priority_fee,
             jito_tip=jito_tip,

@@ -10,7 +10,7 @@ export default function RestApi() {
     <Callout type="info">If you{"'"}re using the TypeScript, Rust, or Python SDK, you <strong>don{"'"}t need the REST API</strong> — the SDK handles everything. Use the API for custom integrations or unsupported languages.</Callout>
 
     <h2 id="capacity" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/capacity</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Returns real-time borrowing capacity for all dynamically discovered tokens (120+).</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Returns real-time borrowing capacity for all 60+ supported tokens.</p>
     <Code code={`curl https://api.vaea.fi/v1/capacity
 
 // Response:
@@ -24,7 +24,6 @@ export default function RestApi() {
       "max_amount": 50000,
       "route_type": "direct",
       "source_protocol": "Marginfi",
-      "swap_protocol": null,
       "status": "available"
     },
     {
@@ -34,7 +33,6 @@ export default function RestApi() {
       "max_amount": 12000,
       "route_type": "direct",
       "source_protocol": "Marginfi",
-      "swap_protocol": null,
       "status": "available"
     }
   ]
@@ -124,9 +122,8 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
 // Response:
 {
   "updated_at": "2026-03-28T20:00:00Z",
-  "total_tokens": 123,
-  "total_direct": 85,
-  "total_synthetic": 38,
+  "total_tokens": 63,
+  "total_direct": 63,
   "tokens": [
     {
       "symbol": "SOL",
@@ -146,22 +143,21 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
 }`} lang="bash" />
 
     <h2 id="route" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/route</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Resolve the <strong>optimal flash loan route</strong> for any token. The Smart Router evaluates all direct and synthetic paths, then selects the cheapest feasible option.</p>
-    <Code code={`curl "https://api.vaea.fi/v1/route?token=TRUMP&amount=50000&tier=sdk&max_fee_bps=20"
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Resolve the <strong>optimal flash loan route</strong> for any supported token. The Smart Router evaluates all direct paths across lending protocols, then selects the cheapest feasible option.</p>
+    <Code code={`curl "https://api.vaea.fi/v1/route?token=SOL&amount=50000&tier=sdk&max_fee_bps=20"
 
 // Response:
 {
-  "token_symbol": "TRUMP",
-  "token_mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+  "token_symbol": "SOL",
+  "token_mint": "So11111111111111111111111111111111111111112",
   "amount": 50000,
-  "strategy": "synthetic",
-  "reasoning": "Synthetic via SOL bridge from marginfi + Jupiter swap",
+  "strategy": "direct",
+  "reasoning": "Direct from marginfi — cheapest source with sufficient liquidity",
   "candidates": [
     {
-      "route_type": "synthetic",
+      "route_type": "direct",
       "protocol": "marginfi",
-      "bridge_token": "SOL",
-      "total_fee_bps": 11,
+      "total_fee_bps": 2,
       "feasible": true,
       "sufficient_liquidity": true,
       "available_liquidity": 50000.0

@@ -34,7 +34,6 @@ pub struct ProfitabilityResult {
 pub struct ProfitabilityBreakdown {
     pub revenue: f64,
     pub vaea_fee: f64,
-    pub swap_fees: f64,
     pub network_fee: f64,
     pub priority_fee: f64,
     pub jito_tip: f64,
@@ -57,12 +56,11 @@ pub fn calculate_profitability(
     params: &ProfitabilityParams,
 ) -> ProfitabilityResult {
     let vaea_fee = quote.fee_breakdown.vaea_fee;
-    let swap_fees = quote.fee_breakdown.swap_in_fee + quote.fee_breakdown.swap_out_fee;
     let network_fee = 0.000005; // ~5000 lamports base fee
     let priority_fee = params.priority_fee;
     let jito_tip = params.jito_tip;
 
-    let total_cost = vaea_fee + swap_fees + network_fee + priority_fee + jito_tip;
+    let total_cost = vaea_fee + network_fee + priority_fee + jito_tip;
     let net_profit = params.expected_revenue - total_cost;
 
     let recommendation = if net_profit > total_cost * 2.0 {
@@ -79,7 +77,6 @@ pub fn calculate_profitability(
         breakdown: ProfitabilityBreakdown {
             revenue: params.expected_revenue,
             vaea_fee,
-            swap_fees,
             network_fee,
             priority_fee,
             jito_tip,

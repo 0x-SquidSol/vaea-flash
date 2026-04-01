@@ -64,6 +64,6 @@ if check.recommendation == "send":
   },
   recommendation: 'send',     // 'send' | 'wait' | 'abort'
 }`} lang="typescript" />
-    <Callout type="info">For synthetic routes, swap costs are estimated based on current Jupiter/Sanctum quotes. The calculator factors in all known costs.</Callout>
+    <Callout type="info">The profitability calculator factors in all known costs including VAEA fees, network fees, priority fees, and Jito tips to give you an accurate recommendation.</Callout>
   </>);
 }

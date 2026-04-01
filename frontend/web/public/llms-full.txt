@@ -4,7 +4,7 @@
 
 ## What is VAEA Flash?
 
-VAEA Flash is a Zero-CPI flash loan aggregator on Solana. It aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow any of 120+ direct tokens — or any SPL token via synthetic routing — in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
+VAEA Flash is a Zero-CPI flash loan aggregator on Solana. It aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow natively borrowable tokens in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
 
 VAEA Flash is not a lending platform. It is infrastructure for developers building MEV bots, arbitrage strategies, liquidation bots, and DeFi automation.
 
@@ -15,7 +15,7 @@ Unlike Marginfi, Kamino, or Jupiter Lend flash loans (which consume 1-2 CPI leve
 ## How Flash Loans Work
 
 1. **begin_flash()** — Register the loan on-chain (creates a 99-byte FlashState PDA)
-2. **Borrow** — Tokens are transferred to your wallet (direct from lending protocol, or via swap for synthetic tokens)
+2. **Borrow** — Tokens are transferred to your wallet from the best-priced lending protocol
 3. **Your logic** — Execute any strategy: arbitrage, liquidation, collateral swap, etc.
 4. **end_flash()** — Repay the borrowed amount plus fee. If this fails, the entire transaction reverts.
 
@@ -30,24 +30,11 @@ All four steps happen in a single Solana transaction. This is called an "atomic 
 | UI | 0.02% (2 bps) | Frontend dApps, dashboards |
 | Protocol | 0.02% (2 bps) | On-chain CPI via vaea-flash-ctx crate |
 
-### Direct Route (120+ tokens)
+### Supported Tokens (Direct Route)
 - **Fee: 0.02% (2 basis points) via SDK**
-- Tokens: SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, BONK, HNT, RAY, ORCA, PYTH, W, JITO, KMNO, wETH, PYUSD, USDS, and 100+ more
+- Tokens: SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, INF, laineSOL
 - Dynamically discovered across Marginfi, Kamino, Jupiter Lend
 - No swap needed — cheapest possible fee
-
-### Synthetic Route (any SPL token)
-- **Fee: 0.02% + swap cost (varies, typically 0.03-0.14%)**
-- Any token with Jupiter liquidity: TRUMP, PENGU, VIRTUAL, WIF, INF, laineSOL, etc.
-- VAEA borrows a base token (SOL, USDC or USDT), swaps to target token via Jupiter or Sanctum
-- Swap cost is calculated in real-time using the Price-vs-Quote method
-- After your logic runs, it swaps back and repays
-
-### Real-Time Fee Calculation
-Fees for synthetic tokens are not hardcoded. The VAEA scanner calculates real fees every 60 seconds by:
-1. Fetching the fair market price from Jupiter Price API V3
-2. Fetching the actual execution price from Jupiter Quote API
-3. Computing: `swap_fee = 1 - (quote_rate / fair_rate)`
 
 ## SDKs
 
@@ -105,7 +92,7 @@ Base URL: `https://api.vaea.fi`
 Rate Limits: 30 req/sec per-IP, 500 req/sec global
 
 ### GET /v1/capacity
-Returns all 120+ tokens with real-time liquidity, fees, and prices.
+Returns supported tokens with real-time liquidity, fees, and prices.
 
 ### GET /v1/capacity/aggregated
 Returns per-source capacity breakdown (Marginfi / Kamino / Jupiter Lend) for each token.
@@ -115,7 +102,6 @@ Returns exact fee breakdown for a specific loan.
 
 Response includes:
 - `fee_breakdown.vaea_fee` — Protocol fee
-- `fee_breakdown.swap_in_fee` — Swap cost (synthetic only)
 - `fee_breakdown.total_fee_pct` — Total fee percentage
 - `fee_breakdown.total_fee_usd` — Total fee in USD
 
@@ -147,7 +133,7 @@ System health check — scanner, Redis, and lending protocol status.
 6. **Jito Bundles** — Private MEV-protected execution
 7. **Warm Cache** — Pre-warm capacity data
 8. **Fee Guard** — Auto-reject expensive transactions
-9. **Auto Slippage** — Dynamic slippage per route
+9. **Auto Slippage** — Dynamic slippage calculation
 10. **executeSmart()** — Smart Router multi-source splitting
 11. **readFlashState()** — On-chain composability via PDA
 
@@ -162,12 +148,10 @@ System health check — scanner, Redis, and lending protocol status.
 
 | Feature | VAEA Flash | Marginfi Flash | Kamino Flash | Jupiter Lend Flash |
 |---|---|---|---|---|
-| Tokens Supported | 120+ direct, any SPL | ~38 | ~26 | ~10 |
 | SDK Fee | 0.02% | 0% | ~0.05% | 0% |
 | CPI Consumed | 0 | 1-2 | 1 | 1 |
 | Accounts/IX | 5 | 11 | 11 | 9 |
 | State Size | 99 B | ~4,000 B | ~2,000 B | ~1,200 B |
-| Synthetic Routes | ✅ Any SPL | ❌ | ❌ | ❌ |
 | Multi-SDK | TS, Rust, Python | Rust | Rust | TS |
 | Smart Router | ✅ | ❌ | ❌ | ❌ |
 | SDK Features | 11 | 1 | 1 | 1 |

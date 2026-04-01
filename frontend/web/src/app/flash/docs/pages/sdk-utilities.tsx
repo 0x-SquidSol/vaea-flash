@@ -14,7 +14,6 @@ export default function SdkUtilities() {
 console.log(msol.max_amount);      // 12000
 console.log(msol.route_type);      // 'direct'
 console.log(msol.source_protocol); // 'Marginfi'
-console.log(msol.swap_protocol);   // null
 console.log(msol.status);          // 'available' | 'degraded' | 'offline'
 
 // Also works with mint address:
@@ -29,9 +28,8 @@ print(f"Available: {msol.max_amount} mSOL")`}
       [<code>mint</code>, <code>string</code>, 'Token mint address'],
       [<code>decimals</code>, <code>number</code>, 'Token decimals'],
       [<code>max_amount</code>, <code>number</code>, 'Maximum borrowable amount (in token units)'],
-      [<code>route_type</code>, <><code>direct</code> | <code>synthetic</code></>, 'How the token is sourced'],
+      [<code>route_type</code>, <><code>direct</code> | <code>sanctum_lst</code></>, 'How the token is sourced'],
       [<code>source_protocol</code>, <code>string</code>, 'Lending protocol providing the liquidity'],
-      [<code>swap_protocol</code>, <code>string | null</code>, 'Swap provider (null for direct routes)'],
       [<code>status</code>, <><code>available</code> | <code>degraded</code> | <code>offline</code></>, 'Current availability status'],
     ]} />
 
@@ -81,13 +79,13 @@ for t in matrix.tokens:
     <h2 id="route" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getRoute()</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>Resolve the <strong>optimal route</strong> for any token. Returns all evaluated candidates and the chosen strategy with reasoning.</p>
     <CodeTabs
-      ts={`const route = await flash.getRoute('TRUMP', 50000);
-console.log(route.strategy);   // 'synthetic'
-console.log(route.reasoning);  // 'Synthetic via SOL bridge from marginfi'
+      ts={`const route = await flash.getRoute('SOL', 50000);
+console.log(route.strategy);   // 'direct'
+console.log(route.reasoning);  // 'Direct from marginfi — cheapest source'
 console.log(route.candidates); // All evaluated options with feasibility`}
-      rust={`let route = flash.get_route("TRUMP", 50000.0, 0).await?;
+      rust={`let route = flash.get_route("SOL", 50000.0, 0).await?;
 println!("Strategy: {}", route.strategy);`}
-      python={`route = await flash.get_route("TRUMP", 50000)
+      python={`route = await flash.get_route("SOL", 50000)
 print(route.strategy, route.reasoning)`}
     />
 

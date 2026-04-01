@@ -174,20 +174,19 @@ export class VaeaFlash {
   // ═══════════════════════════════════════════════════════════
 
   /**
-   * Resolve the optimal flash loan route for any token.
-   * The Smart Router evaluates all direct routes (across Marginfi, Kamino,
-   * Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
-   * then returns the cheapest feasible path.
+   * Resolve the optimal flash loan route for any supported token.
+   * The Smart Router evaluates all direct routes across Marginfi, Kamino,
+   * and Jupiter Lend, then returns the cheapest feasible path.
    *
-   * @param token - Token symbol ("BONK") or mint address
+   * @param token - Token symbol ("mSOL") or mint address
    * @param amount - Amount in human-readable units
    * @param options - Optional: tier ("sdk"/"ui"/"protocol"), maxFeeBps
    * @returns ResolvedRoute with strategy, all candidates, and reasoning
    *
    * @example
    * ```typescript
-   * const route = await flash.getRoute('BONK', 1000000);
-   * console.log(route.strategy);   // { direct: ... } or { synthetic: ... }
+   * const route = await flash.getRoute('mSOL', 1000);
+   * console.log(route.strategy);   // { direct: ... }
    * console.log(route.reasoning);  // "Direct borrow from jupiter_lend..."
    * console.log(route.candidates); // All evaluated options
    * ```
@@ -623,7 +622,6 @@ export class VaeaFlash {
    *
    * The Smart Router evaluates ALL available paths:
     * - Direct borrows across Marginfi, Kamino, Jupiter Lend
-   * - Synthetic routes via SOL/USDC/USDT bridge + Jupiter swap
    * - Multi-source splits when single protocol lacks liquidity
    *
    * Then selects the cheapest feasible route automatically.
@@ -633,8 +631,8 @@ export class VaeaFlash {
    * @example
    * ```typescript
    * const sig = await flash.executeSmart({
-   *   token: 'BONK',      // any token — direct or synthetic
-   *   amount: 1_000_000,
+   *   token: 'mSOL',      // any natively borrowable token
+   *   amount: 1000,
    *   onFunds: async () => [myArbIx],
    * });
    * ```
@@ -661,8 +659,7 @@ export class VaeaFlash {
         }
       }
 
-      // Step 3: Execute based on strategy
-      // For both direct and synthetic, we use the standard execute() path
+      // Execute via the standard execute() path
       // The route information is logged for debugging
       if (options?.onRouteResolved) {
         options.onRouteResolved(route);

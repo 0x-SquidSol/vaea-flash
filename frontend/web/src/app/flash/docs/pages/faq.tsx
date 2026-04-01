@@ -12,7 +12,7 @@ export default function FAQ() {
 
     <h2 id="difference" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How is VAEA different from other flash loan providers?</h2>
     <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Kamino', 'Jupiter Lend']} rows={[
-      [<strong>Tokens</strong>, <Tag>120+ / Any SPL</Tag>, '~143', '~51', '~39'],
+      [<strong>Tokens</strong>, <Tag>60+ direct</Tag>, '~143', '~51', '~39'],
       [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '~5 bps', '0%'],
       [<strong>State Size</strong>, <Tag>99 B</Tag>, '~4,000 B', '~2,000 B', '~1,200 B'],
       [<strong>CPI Consumed</strong>, <Tag>0</Tag>, '1-2', '1', '1'],
@@ -40,10 +40,8 @@ const flash = new VaeaFlash({
     <Callout type="warn">Jito bundles are <strong>mainnet only</strong>. You can test all other features on devnet.</Callout>
 
     <h2 id="cost" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How much does it cost?</h2>
-    <DocTable headers={['Route Type', 'VAEA Fee (SDK)', 'Swap Cost', 'Total']} rows={[
-      ['Direct (SOL, USDC…)', <Tag>0.02%</Tag>, '0%', <Tag>0.02%</Tag>],
-      ['Synthetic LST (INF, laineSOL…)', <Tag>0.02%</Tag>, '~0.03%', <Tag color="sky">~0.05%</Tag>],
-      ['Synthetic Mid-cap (TRUMP, PENGU…)', <Tag>0.02%</Tag>, '~0.08%', <Tag color="coral">~0.10%</Tag>],
+    <DocTable headers={['Route Type', 'VAEA Fee (SDK)', 'Total']} rows={[
+      ['Direct (all tokens)', <Tag>0.02%</Tag>, <Tag>0.02%</Tag>],
     ]} />
 
     <h2 id="sdk" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Which SDK should I use?</h2>

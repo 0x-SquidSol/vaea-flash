@@ -95,7 +95,6 @@ pub struct TokenCapacity {
     pub decimals: u8,
     pub route_type: String,
     pub source_protocol: String,
-    pub swap_protocol: Option<String>,
     pub max_amount: f64,
     pub max_amount_usd: f64,
     pub fee_sdk: FeeInfo,
@@ -108,7 +107,6 @@ pub struct TokenCapacity {
 pub struct FeeInfo {
     pub bps: u16,
     pub pct: f64,
-    pub swap_bps: Option<u16>,
     pub total_pct: f64,
 }
 
@@ -149,8 +147,6 @@ pub struct RouteStep {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FeeBreakdown {
     pub source_fee: f64,
-    pub swap_in_fee: f64,
-    pub swap_out_fee: f64,
     pub vaea_fee: f64,
     pub total_fee_sol: f64,
     pub total_fee_usd: f64,
@@ -236,16 +232,10 @@ pub const VAEA_LOOKUP_TABLE: solana_sdk::pubkey::Pubkey =
 pub const SUPPORTED_TOKENS: &[&str] = &[
     // Direct routes
     "SOL", "USDC", "USDT", "JitoSOL", "JupSOL", "JUP", "JLP", "cbBTC",
-    // Synthetic — LSTs
-    "mSOL", "bSOL", "INF", "laineSOL",
-    // Synthetic — Majors
-    "TRUMP", "PENGU",
-    // Synthetic — Mid-caps
-    "BONK", "WIF", "RAY", "HNT", "RNDR", "JITO", "KMNO",
-    // Synthetic — Stablecoins
-    "PYUSD", "USDS", "USD1", "USDG", "EURC",
-    // Synthetic — Infrastructure
-    "wETH", "PYTH", "W", "ORCA",
+    // Direct LSTs
+    "mSOL", "bSOL",
+    // Sanctum LSTs
+    "INF", "laineSOL",
 ];
 
 /// Fee constant — flat 0.02% for all tiers
@@ -417,10 +407,8 @@ pub struct DiscoverySummary {
 pub struct RouteCandidate {
     pub strategy_type: String,
     pub protocol: String,
-    pub bridge_token: Option<String>,
     pub available_liquidity: f64,
     pub protocol_fee_bps: u16,
-    pub swap_fee_bps: u16,
     pub vaea_fee_bps: u16,
     pub total_cost_bps: u16,
     pub total_cost_usd: f64,
@@ -435,10 +423,11 @@ pub struct ResolvedRoute {
     pub token_symbol: String,
     pub amount: f64,
     pub amount_usd: f64,
-    pub strategy: serde_json::Value,  // {"direct": {...}} or {"synthetic": {...}}
+    pub strategy: serde_json::Value,  // {"direct": {...}}
     pub candidates: Vec<RouteCandidate>,
     pub reasoning: String,
 }
+
 
 // ═══════════════════════════════════════════════════════════
 //  Sources types

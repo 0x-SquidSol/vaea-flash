@@ -172,11 +172,10 @@ impl VaeaFlash {
         Ok(res.json().await?)
     }
 
-    /// Resolve the optimal flash loan route for any token.
+    /// Resolve the optimal flash loan route for any supported token.
     ///
-    /// The Smart Router evaluates all direct routes (across Marginfi, Kamino,
-    /// Jupiter Lend) and synthetic routes (SOL/USDC/USDT bridge + Jupiter swap),
-    /// then returns the cheapest feasible path.
+    /// The Smart Router evaluates all direct routes across Marginfi, Kamino,
+    /// and Jupiter Lend, then returns the cheapest feasible path.
     pub async fn get_route(
         &self,
         token: &str,

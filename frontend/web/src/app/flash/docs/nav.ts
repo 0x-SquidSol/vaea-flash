@@ -28,12 +28,12 @@ export const NAV: NavGroup[] = [
     pages: [
       { slug: 'architecture', title: 'Architecture', description: 'Sandwich pattern, PDAs, multi-protocol routing, security model', icon: '🏗️',
         headings: [{ id: 'sandwich', label: 'Sandwich Pattern', level: 2 }, { id: 'pdas', label: 'Program Accounts', level: 2 }, { id: 'routing', label: 'Multi-Protocol Routing', level: 2 }, { id: 'alt', label: 'Address Lookup Tables', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }] },
-      { slug: 'supported-tokens', title: 'Supported Tokens', description: '120+ direct via 3 lending protocols, any SPL via synthetic Jupiter routing', icon: '🪙',
-        headings: [{ id: 'direct', label: 'Direct Route (120+)', level: 2 }, { id: 'synthetic', label: 'Synthetic Route (Any SPL)', level: 2 }, { id: 'lst', label: 'LSTs via Sanctum', level: 3 }, { id: 'majors', label: 'Majors via Jupiter', level: 3 }, { id: 'midcaps', label: 'Mid-caps', level: 3 }, { id: 'stables', label: 'Stablecoins', level: 3 }] },
-      { slug: 'routing', title: 'Routing & Routes', description: 'Direct vs synthetic routing, protocol priority, swap providers, fallback', icon: '🔀',
-        headings: [{ id: 'how', label: 'How Routing Works', level: 2 }, { id: 'priority', label: 'Protocol Priority', level: 2 }, { id: 'swap', label: 'Swap Providers', level: 2 }, { id: 'fallback', label: 'Fallback Behavior', level: 2 }] },
+      { slug: 'supported-tokens', title: 'Supported Tokens', description: '60+ dynamically discovered tokens via 3 lending protocols', icon: '🪙',
+        headings: [{ id: 'direct', label: 'Direct Route Tokens', level: 2 }] },
+      { slug: 'routing', title: 'Routing & Routes', description: 'Protocol priority, multi-source routing, fallback behavior', icon: '🔀',
+        headings: [{ id: 'how', label: 'How Routing Works', level: 2 }, { id: 'priority', label: 'Protocol Priority', level: 2 }, { id: 'fallback', label: 'Fallback Behavior', level: 2 }] },
       { slug: 'fees', title: 'Fees & Pricing', description: '3-tier model: 2 bps SDK / 3 bps UI / 5 bps Protocol', icon: '💰',
-        headings: [{ id: 'tiers', label: 'Fee Tiers', level: 2 }, { id: 'on-chain', label: 'On-Chain Logic', level: 2 }, { id: 'calculator', label: 'Fee Calculator', level: 2 }, { id: 'direct-example', label: 'Direct Route Example', level: 2 }, { id: 'synthetic-example', label: 'Synthetic Example', level: 2 }, { id: 'comparison', label: 'Fee Comparison', level: 2 }] },
+        headings: [{ id: 'tiers', label: 'Fee Tiers', level: 2 }, { id: 'on-chain', label: 'On-Chain Logic', level: 2 }, { id: 'calculator', label: 'Fee Calculator', level: 2 }, { id: 'direct-example', label: 'Direct Route Example', level: 2 }, { id: 'comparison', label: 'Fee Comparison', level: 2 }] },
       { slug: 'zero-cpi-integration', title: 'Zero-CPI Integration', description: 'Protocol-level flash loan verification — 0 CPI consumed, ~2K CU', icon: '🔌',
         headings: [{ id: 'overview', label: 'Overview', level: 2 }, { id: 'problem', label: 'The Problem', level: 2 }, { id: 'solution', label: 'Zero-CPI Pattern', level: 2 }, { id: 'cpi-budget', label: 'CPI Depth Comparison', level: 2 }, { id: 'usage', label: 'Integration Example', level: 2 }] },
     ],
@@ -81,7 +81,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'R&D',
     pages: [
-      { slug: 'vsol-v2', title: 'vSOL — Unlimited Flash', description: 'Unlimited flash loans via synthetic mint/burn — zero congestion', icon: '✨',
+      { slug: 'vsol-v2', title: 'vSOL — Unlimited Flash', description: 'Unlimited flash loans via mint/burn mechanism — zero congestion', icon: '✨',
         headings: [{ id: 'vision', label: 'Vision', level: 2 }, { id: 'problem', label: 'The Problem Today', level: 2 }, { id: 'solution', label: 'How vSOL Works', level: 2 }, { id: 'congestion', label: 'Zero Congestion', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }, { id: 'roadmap', label: 'Roadmap', level: 2 }] },
     ],
   },

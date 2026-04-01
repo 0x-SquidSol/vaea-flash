@@ -47,7 +47,6 @@ export class VaeaError extends Error {
 export interface FeeInfo {
   bps: number;
   pct: number;
-  swap_bps?: number;
   total_pct: number;
 }
 
@@ -56,9 +55,8 @@ export interface TokenCapacity {
   mint: string;
   name: string;
   decimals: number;
-  route_type: 'direct' | 'sanctum_lst' | 'synthetic';
+  route_type: 'direct' | 'sanctum_lst';
   source_protocol: string;
-  swap_protocol?: string;
   max_amount: number;
   max_amount_usd: number;
   fee_sdk: FeeInfo;
@@ -115,16 +113,13 @@ export interface DiscoverySummary {
 // ═══════════════════════════════════════════════════════════
 
 export type RouteStrategy =
-  | { direct: { protocol: string; pool: string; fee_bps: number } }
-  | { synthetic: { bridge_token: string; bridge_protocol: string; swap_fee_bps: number; total_fee_bps: number } };
+  | { direct: { protocol: string; pool: string; fee_bps: number } };
 
 export interface RouteCandidate {
-  strategy_type: 'direct' | 'synthetic';
+  strategy_type: 'direct';
   protocol: string;
-  bridge_token: string | null;
   available_liquidity: number;
   protocol_fee_bps: number;
-  swap_fee_bps: number;
   vaea_fee_bps: number;
   total_cost_bps: number;
   total_cost_usd: number;
@@ -157,8 +152,6 @@ export interface RouteStep {
 
 export interface FeeBreakdown {
   source_fee: number;
-  swap_in_fee: number;
-  swap_out_fee: number;
   vaea_fee: number;
   total_fee_sol: number;
   total_fee_usd: number;
@@ -171,7 +164,7 @@ export interface QuoteResponse {
   amount_requested: number;
   source: string;
   route: {
-    type: 'direct' | 'synthetic';
+    type: 'direct';
     steps: RouteStep[];
   };
   fee_breakdown: FeeBreakdown;
@@ -267,16 +260,10 @@ export const VAEA_LOOKUP_TABLE = new PublicKey('DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH
 export const SUPPORTED_TOKENS = [
   // Direct routes
   'SOL', 'USDC', 'USDT', 'JitoSOL', 'JupSOL', 'JUP', 'JLP', 'cbBTC',
-  // Synthetic routes — LSTs
-  'mSOL', 'bSOL', 'INF', 'laineSOL',
-  // Synthetic routes — Majors
-  'TRUMP', 'PENGU',
-  // Synthetic routes — Mid-caps
-  'BONK', 'WIF', 'RAY', 'HNT', 'RNDR', 'JITO', 'KMNO',
-  // Synthetic routes — Stablecoins
-  'PYUSD', 'USDS', 'USD1', 'USDG', 'EURC',
-  // Synthetic routes — Infrastructure / Cross-chain
-  'wETH', 'PYTH', 'W', 'ORCA',
+  // Direct LSTs
+  'mSOL', 'bSOL',
+  // Sanctum LSTs
+  'INF', 'laineSOL',
 ] as const;
 
 

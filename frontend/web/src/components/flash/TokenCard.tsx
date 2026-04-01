@@ -52,8 +52,8 @@ export default function TokenCard({ token, index }: TokenCardProps) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span className={`status-dot ${token.status}`} />
-            <span className={`badge ${isDirect ? 'badge-teal' : 'badge-success'}`}>
-              {isDirect ? 'Direct' : 'Synthetic'}
+            <span className={`badge badge-teal`}>
+              Direct
             </span>
           </div>
         </div>
@@ -91,12 +91,6 @@ export default function TokenCard({ token, index }: TokenCardProps) {
           color: 'var(--text-tertiary)',
         }}>
           <span>via {token.source_protocol}</span>
-          {token.swap_protocol && (
-            <>
-              <span style={{ color: 'var(--vaea-teal)' }}>→</span>
-              <span>{token.swap_protocol}</span>
-            </>
-          )}
         </div>
       </div>
     </Link>

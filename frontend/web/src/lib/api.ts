@@ -10,13 +10,12 @@ export interface TokenCapacity {
   name: string;
   decimals: number;
   logo_uri?: string;
-  route_type: 'direct' | 'synthetic';
+  route_type: 'direct' | 'sanctum_lst';
   source_protocol: string;
-  swap_protocol?: string;
   max_amount: number;
   max_amount_usd: number;
-  fee_sdk: { bps: number; pct: number; swap_bps?: number; total_pct: number };
-  fee_ui: { bps: number; pct: number; swap_bps?: number; total_pct: number };
+  fee_sdk: { bps: number; pct: number; total_pct: number };
+  fee_ui: { bps: number; pct: number; total_pct: number };
   status: 'available' | 'degraded' | 'offline';
   updated_at: number;
 }
@@ -35,11 +34,9 @@ export interface QuoteResponse {
   mint: string;
   amount_requested: number;
   source: string;
-  route: { type: 'direct' | 'synthetic'; steps: any[] };
+  route: { type: 'direct'; steps: any[] };
   fee_breakdown: {
     source_fee: number;
-    swap_in_fee: number;
-    swap_out_fee: number;
     vaea_fee: number;
     total_fee_sol: number;
     total_fee_usd: number;
@@ -57,12 +54,10 @@ export interface QuoteResponse {
 // ═══════════════════════════════════════════════════════════
 
 export interface RouteCandidate {
-  strategy_type: 'direct' | 'synthetic';
+  strategy_type: 'direct';
   protocol: string;
-  bridge_token: string | null;
   available_liquidity: number;
   protocol_fee_bps: number;
-  swap_fee_bps: number;
   vaea_fee_bps: number;
   total_cost_bps: number;
   total_cost_usd: number;

@@ -5,7 +5,7 @@
 <h1 align="center">VAEA Flash</h1>
 
 <p align="center">
-  <strong>The lightest flash loan aggregator on Solana — Zero CPI, 120+ tokens, from 0.02% fee.</strong>
+  <strong>The lightest flash loan aggregator on Solana — Zero CPI, 60+ tokens, Smart Router across 3 protocols.</strong>
 </p>
 
 <p align="center">
@@ -42,8 +42,7 @@ Existing Solana flash loans (Marginfi, Kamino, Jupiter Lend) each give you acces
 - **Zero CPI consumed** — your protocol keeps its full 4-level CPI budget
 - **99-byte FlashState PDA** — 40× lighter than Marginfi's 4,000 B
 - **5 accounts per IX** — vs 9-11 for every competitor
-- **120+ direct tokens** — dynamically discovered from Marginfi + Kamino + Jupiter Lend
-- **Any SPL token** — synthetic flash loans via Jupiter swap routing
+- **60+ direct tokens** — dynamically discovered from Marginfi + Kamino + Jupiter Lend
 - **Smart Router** — auto-selects the cheapest path across all 3 protocols
 - **Flat 0.02% fee** — same for SDK, UI, and protocol integrations
 - **11 production SDK features** — not a wrapper, a full toolkit
@@ -61,13 +60,13 @@ Fee: 0.02% | CPI: 0 | State: 99 B | Accounts: 5 | CU: ~25K
 | **Accounts / IX** | **5** | 11 | 11 | 9 |
 | **CU per IX** | **~25K** | ~80K | ~60K | ~45K |
 | **CPI consumed** | **0 ✨** | 1-2 | 1 | 1 |
-| **Tokens** | **120+ / Any SPL** | ~38 | ~26 | ~10 |
+| **Tokens** | **60+ direct** | ~38 | ~26 | ~10 |
 | **Multi-source** | **✅** | ❌ | ❌ | ❌ |
 | **Smart Router** | **✅** | ❌ | ❌ | ❌ |
 | **SDK features** | **11** | 1 | 1 | 1 |
 | **Flash Fee** | **2 bps** (flat) | 0 | ~5 bps | 0 |
 
-> Competitors charge 0-5 bps but consume 1-2 CPI levels and require 9-11 accounts. VAEA charges 2 bps but gives you **zero CPI overhead**, **5 accounts**, **Smart Router** across 3 protocols, and **multi-source aggregation** for 120+ direct + any SPL synthetic tokens.
+> Competitors charge 0-5 bps but consume 1-2 CPI levels and require 9-11 accounts. VAEA charges 2 bps but gives you **zero CPI overhead**, **5 accounts**, **Smart Router** across 3 protocols, and **multi-source aggregation** for 60+ directly borrowable tokens.
 
 ---
 
@@ -220,11 +219,11 @@ async with VaeaFlash(VaeaConfig(
 
 ---
 
-## Supported Tokens (120+ Direct / Any SPL Synthetic)
+## Supported Tokens (60+ Direct)
 
-### Direct Route — 0.02% SDK fee
+### Direct Route — 0.02% flat SDK fee
 
-The Smart Router dynamically discovers tokens across **3 lending protocols** and picks the cheapest source:
+The Smart Router compares all 3 lending protocols and picks the cheapest source:
 
 | Token | Available On | SDK Fee |
 |---|---|---|
@@ -237,24 +236,11 @@ The Smart Router dynamically discovers tokens across **3 lending protocols** and
 | cbBTC | Kamino + Jupiter Lend | 0.02% |
 | JUP | Marginfi + Kamino + Jupiter Lend | 0.02% |
 | JLP | Kamino + Jupiter Lend | 0.02% |
-| BONK | Marginfi | 0.02% |
 | bSOL | Marginfi + Kamino | 0.02% |
+| INF | Sanctum LST | 0.02% |
+| laineSOL | Sanctum LST | 0.02% |
 
-> **120+ tokens** are available via direct route across the 3 protocols. Use `/v1/matrix` to see the full list with real-time liquidity per protocol.
-
-### Synthetic Route — any SPL token via Jupiter
-
-Any token with Jupiter liquidity is supported via synthetic routing. The Smart Router borrows the cheapest bridge token (SOL, USDC, or USDT) from the cheapest protocol:
-
-**LSTs via Sanctum** (~0.05% total): INF · laineSOL
-
-**Majors via Jupiter** (~0.10% total): TRUMP · PENGU · VIRTUAL
-
-**Mid-caps via Jupiter** (~0.10-0.14% total): WIF · RAY · HNT · RNDR · JITO · KMNO
-
-**Stablecoins via Jupiter** (~0.04% total): PYUSD · USDS · USD1 · USDG · EURC
-
-> **How synthetic routing works:** Smart Router selects cheapest bridge (SOL/USDC/USDT) from cheapest protocol → swap to target via Jupiter → your logic → swap back → repay. All in one atomic TX. Fee = VAEA (2 bps) + swap cost (real-time).
+> Use `/v1/capacity` to see real-time borrowing capacity per token and `/v1/matrix` for the full token × protocol matrix.
 
 ---
 
@@ -348,7 +334,7 @@ console.log(result.recommendation);  // 'send' | 'wait' | 'abort'
 console.log(result.netProfit);       // 0.289 SOL
 ```
 
-Factors in: VAEA fee (0.02%), swap fees, network fee, priority fee, Jito tip.
+Factors in: VAEA fee (0.02%), network fee, priority fee, Jito tip.
 
 ---
 
@@ -419,16 +405,16 @@ Dynamic slippage calculation per route:
 ```typescript
 import { calculateSlippageBps } from '@vaea/flash';
 
-calculateSlippageBps('auto', 'synthetic', 0.05);      // → 45 bps
+calculateSlippageBps('auto', 'direct', 0.05);         // → 10 bps
 calculateSlippageBps('aggressive', 'direct', 0.01);    // → 5 bps
-calculateSlippageBps('safe', 'synthetic', 0.5);         // → 150 bps
+calculateSlippageBps('safe', 'direct', 0.5);            // → 50 bps
 ```
 
 ---
 
 ### 🧠 10. executeSmart() — Smart Router
 
-The Smart Router evaluates **all routes** — direct across 3 protocols + synthetic via Jupiter — and picks the cheapest path. Auto-splits across protocols when capacity is insufficient:
+The Smart Router evaluates **all routes** — direct across 3 protocols — and picks the cheapest path. Auto-splits across protocols when capacity is insufficient:
 
 ```typescript
 // Smart Router finds cheapest path automatically
@@ -478,9 +464,7 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
 
 | Route | Total Cost (SDK) | Breakdown |
 |---|---|---|
-| **Direct** (SOL, USDC, mSOL, BONK…) | **0.02%** | VAEA (2 bps) + source (0%) |
-| **Synthetic LST** (INF, laineSOL) | **~0.05%** | VAEA (2 bps) + Sanctum swap (~0.03%) |
-| **Synthetic mid-cap** (TRUMP, PENGU…) | **~0.10%** | VAEA (2 bps) + Jupiter swap (~0.08%) |
+| **Direct** (all supported tokens) | **0.02%** | VAEA (2 bps) + source (0%) |
 
 ---
 
@@ -520,14 +504,9 @@ let fee = max(amount * fee_bps / 10_000, 1);  // min 1 lamport
          │            │           │
          └────────────┴── Smart Router ──┘
               Picks cheapest path per token
-                      │
-              ┌───────┴───────┐
-              │   Sanctum     │  (LSTs — synthetic)
-              │   Jupiter     │  (any SPL — synthetic)
-              └───────────────┘
 ```
 
-VAEA Flash **owns no liquidity**. The Smart Router dynamically discovers tokens across 3 lending protocols, evaluates all routes (direct + synthetic), and picks the cheapest path. Multi-source splitting is automatic.
+VAEA Flash **owns no liquidity**. The Smart Router compares all 3 lending protocols, evaluates direct routes, and picks the cheapest path. Multi-source splitting is automatic.
 
 ---
 
@@ -688,13 +667,13 @@ solana airdrop 2 --url devnet
 
 | Phase | Status | Description |
 |---|---|---|
-| **V2 Smart Router** | ✅ Live (Devnet) | Smart Router across 3 protocols, 120+ direct, any SPL synthetic, 11 SDK features |
+| **V2 Smart Router** | ✅ Live (Devnet) | Smart Router across 3 protocols, 60+ direct tokens, 11 SDK features |
 | **Mainnet Launch** | 🔜 April 2026 | Production deployment, audit, npm + crates.io + PyPI publication |
-| **vSOL** | 📋 R&D | Unlimited flash loans via synthetic mint/burn — zero congestion |
+| **vSOL** | 📋 R&D | Unlimited flash loans via mint/burn mechanism — zero congestion |
 
 ### ✨ vSOL — Unlimited Flash Loans (R&D)
 
-Mint synthetic vSOL during a flash loan, burn at TX end — net supply change = 0. No pool to drain, zero congestion, unlimited capacity. **Backwards compatible** — SDK API stays the same.
+Mint vSOL during a flash loan, burn at TX end — net supply change = 0. No pool to drain, zero congestion, unlimited capacity. **Backwards compatible** — SDK API stays the same.
 
 ---
 

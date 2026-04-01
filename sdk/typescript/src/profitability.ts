@@ -29,7 +29,6 @@ export interface ProfitabilityResult {
   breakdown: {
     revenue: number;
     vaeFee: number;
-    swapFees: number;
     networkFee: number;
     priorityFee: number;
     jitoTip: number;
@@ -53,12 +52,11 @@ export async function calculateProfitability(
   const quote = await getQuote(params.token, params.amount);
 
   const vaeFee = quote.fee_breakdown.vaea_fee;
-  const swapFees = quote.fee_breakdown.swap_in_fee + quote.fee_breakdown.swap_out_fee;
   const networkFee = 0.000005; // ~5000 lamports base fee (fixed on Solana)
   const priorityFee = params.priorityFee ?? 0;
   const jitoTip = params.jitoTip ?? 0;
 
-  const totalCost = vaeFee + swapFees + networkFee + priorityFee + jitoTip;
+  const totalCost = vaeFee + networkFee + priorityFee + jitoTip;
   const netProfit = params.expectedRevenue - totalCost;
 
   let recommendation: 'send' | 'wait' | 'abort';
@@ -76,7 +74,6 @@ export async function calculateProfitability(
     breakdown: {
       revenue: params.expectedRevenue,
       vaeFee,
-      swapFees,
       networkFee,
       priorityFee,
       jitoTip,

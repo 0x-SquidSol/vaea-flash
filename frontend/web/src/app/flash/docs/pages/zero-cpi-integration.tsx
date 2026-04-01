@@ -58,7 +58,7 @@ pub fn my_self_liquidate(ctx: Context<SelfLiq>) -> Result<()> {
       ['ProtocolA → ProtocolB → Jupiter → AMM', <Tag color="coral">5 levels ❌</Tag>, <Tag>4 levels ✅</Tag>],
       ['Protocol → Sanctum → AMM → token_program', <Tag color="coral">4 levels ⚠️</Tag>, <Tag>3 levels ✅</Tag>],
     ]} />
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.88rem' }}>Our pattern saves <strong>1 full CPI level</strong> vs classic CPI, making synthetic routes and nested protocol calls viable.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.88rem' }}>Our pattern saves <strong>1 full CPI level</strong> vs classic CPI, making complex nested protocol calls viable within flash loan transactions.</p>
 
     <h2 id="usage" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Integration Example</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>The transaction structure with Zero-CPI:</p>

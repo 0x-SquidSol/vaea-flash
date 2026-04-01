@@ -39,13 +39,12 @@ export default function Architecture() {
     <Code code={`Your Request: "Borrow 1000 mSOL"
        ↓
 VAEA Router:
-  1. Check Marginfi   → has mSOL?  → NO
-  2. Check Kamino     → has mSOL?  → NO
-  3. Check Jupiter Lend → has mSOL?  → NO
-  4. No direct route  → Synthetic:
-     → Borrow SOL from Marginfi (deepest pool)
-     → Swap SOL → mSOL via Sanctum (~0.03% slippage)
-     → You get mSOL ✓`} lang="text" />
+  1. Check Marginfi    → has mSOL?  → YES (12K available)
+  2. Check Kamino      → has mSOL?  → YES (8K available)
+  3. Check Jupiter Lend → has mSOL? → YES (5K available)
+  4. Compare total cost (protocol_fee + vaea_fee)
+     → Marginfi: 0 + 2 bps = 2 bps ★ cheapest
+     → Borrow 1000 mSOL from Marginfi ✓`} lang="text" />
     <DocTable headers={['Protocol', 'Role', 'Tokens Served']} rows={[
       [<strong>Marginfi</strong>, 'Primary lender', 'SOL, USDC, USDT, JupSOL, JitoSOL, JUP'],
       [<strong>Kamino</strong>, 'Fallback', 'SOL, USDC, cbBTC, JLP'],

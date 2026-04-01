@@ -185,7 +185,7 @@ export default function LearnPage() {
         <div className="mx" style={{ maxWidth: 560, textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.4rem, 3.5vw, 1.8rem)', fontWeight: 900, marginBottom: 12 }}>Ready to Build?</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.95rem', lineHeight: 1.8, marginBottom: 24 }}>
-            VAEA Flash supports 120+ direct tokens and any SPL via synthetic routing across Marginfi, Kamino, and Jupiter Lend. From 0.02% SDK fee.
+            VAEA Flash supports 60+ tokens across Marginfi, Kamino, and Jupiter Lend. Smart Router picks the cheapest source.
             Integrate flash loans in under 5 minutes.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>

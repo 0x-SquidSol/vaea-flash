@@ -15,18 +15,17 @@ const HeroScene = dynamic(() => import('@/components/three/HeroOrb'), { ssr: fal
 // ═══════════════════════════════════════════════════════════
 const FALLBACK_TOKENS: TokenCapacity[] = SUPPORTED_TOKENS.map(t => ({
   symbol: t.symbol, mint: '', name: t.name, decimals: t.decimals,
-  route_type: t.route === 'direct' ? 'direct' as const : 'synthetic' as const,
-  source_protocol: 'marginfi', swap_protocol: undefined,
+  route_type: (t.route === 'direct' ? 'direct' : 'sanctum_lst') as TokenCapacity['route_type'],
+  source_protocol: 'marginfi',
   max_amount: 0, max_amount_usd: 0,
-  fee_sdk: { bps: 2, pct: 0.02, total_pct: t.route === 'direct' ? 0.02 : 0.12 },
-  fee_ui: { bps: 2, pct: 0.02, total_pct: t.route === 'direct' ? 0.02 : 0.12 },
+  fee_sdk: { bps: 2, pct: 0.02, total_pct: 0.02 },
+  fee_ui: { bps: 2, pct: 0.02, total_pct: 0.02 },
   status: 'available' as const, updated_at: Date.now() / 1000,
 }));
 
-type FilterMode = 'all' | 'direct' | 'synthetic' | 'lst' | 'stablecoin' | 'meme';
+type FilterMode = 'all' | 'direct' | 'lst' | 'stablecoin';
 const LST_SYMBOLS = ['mSOL', 'JitoSOL', 'JupSOL', 'bSOL', 'INF', 'laineSOL'];
-const STABLE_SYMBOLS = ['USDC', 'USDT', 'PYUSD', 'USDS', 'USD1', 'USDG', 'EURC'];
-const MEME_SYMBOLS = ['BONK', 'WIF', 'TRUMP', 'PENGU'];
+const STABLE_SYMBOLS = ['USDC', 'USDT'];
 
 export default function FlashDashboard() {
   const [tokens, setTokens] = useState<TokenCapacity[]>(FALLBACK_TOKENS);
@@ -39,11 +38,7 @@ export default function FlashDashboard() {
   const [simAmount, setSimAmount] = useState('1000');
   const [simRoute, setSimRoute] = useState<ResolvedRoute | null>(null);
   const [simLoading, setSimLoading] = useState(false);
-  // Synthetic search
-  const [synthSearch, setSynthSearch] = useState('');
-  const [synthRoute, setSynthRoute] = useState<ResolvedRoute | null>(null);
-  const [synthLoading, setSynthLoading] = useState(false);
-  const [synthChecked, setSynthChecked] = useState(false);
+
 
   // Fetch capacity
   useEffect(() => {
@@ -114,26 +109,10 @@ export default function FlashDashboard() {
     return () => clearTimeout(t);
   }, [simToken, simAmount]);
 
-  // Synthetic token search
-  useEffect(() => {
-    if (!synthSearch || synthSearch.length < 2) { setSynthRoute(null); setSynthChecked(false); return; }
-    setSynthLoading(true);
-    setSynthChecked(false);
-    const t = setTimeout(async () => {
-      try {
-        const res = await fetch(`${API_URL}/v1/route?token=${encodeURIComponent(synthSearch)}&amount=1000&tier=sdk`);
-        if (res.ok) { setSynthRoute(await res.json()); }
-        else { setSynthRoute(null); }
-      } catch { setSynthRoute(null); }
-      setSynthLoading(false);
-      setSynthChecked(true);
-    }, 600);
-    return () => clearTimeout(t);
-  }, [synthSearch]);
+
 
   // Computed stats
   const totalLiq = useMemo(() => tokens.reduce((s, t) => s + t.max_amount_usd, 0), [tokens]);
-  const directCount = tokens.filter(t => t.route_type === 'direct').length;
   const activeCount = tokens.filter(t => t.max_amount > 0).length;
 
   // Compute price per token from capacity
@@ -149,11 +128,9 @@ export default function FlashDashboard() {
   const filtered = useMemo(() => {
     return tokens
       .filter(t => {
-        if (filter === 'direct') return t.route_type === 'direct';
-        if (filter === 'synthetic') return t.route_type === 'synthetic';
+        if (filter === 'direct') return t.route_type === 'direct' || t.route_type === 'sanctum_lst';
         if (filter === 'lst') return LST_SYMBOLS.includes(t.symbol);
         if (filter === 'stablecoin') return STABLE_SYMBOLS.includes(t.symbol);
-        if (filter === 'meme') return MEME_SYMBOLS.includes(t.symbol);
         return true;
       })
       .filter(t => !search || t.symbol.toLowerCase().includes(search.toLowerCase()) || (t.name || '').toLowerCase().includes(search.toLowerCase()))
@@ -180,7 +157,7 @@ export default function FlashDashboard() {
             <p style={{ fontSize: '1.05rem', color: 'var(--text-2)', maxWidth: 420, marginBottom: 28, lineHeight: 1.7 }}>
               <strong style={{ color: 'var(--text)' }}>99 bytes</strong> of state.{' '}
               <strong style={{ color: 'var(--text)' }}>5 accounts</strong> per IX.{' '}
-              From <strong style={{ color: 'var(--emerald)' }}>0.02%</strong> fee.{' '}
+              <strong style={{ color: 'var(--emerald)' }}>Zero CPI</strong> consumed.{' '}
               Aggregates Marginfi, Kamino & Jupiter Lend in one atomic TX.
             </p>
             <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
@@ -188,10 +165,10 @@ export default function FlashDashboard() {
               <a href="#simulator" className="btn btn-ghost">Simulate ↓</a>
             </div>
             <div className="hero-stats" style={{ display: 'flex', gap: 20, fontSize: '0.82rem', color: 'var(--text-3)' }}>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>{activeCount}</strong> direct tokens</span>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>Any SPL</strong> synthetic</span>
+              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>{activeCount}</strong> tokens</span>
               <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>3</strong> lending protocols</span>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>0</strong> CPI consumed</span>
+              <span><strong style={{ color: 'var(--emerald)', fontWeight: 800 }}>0</strong> CPI consumed</span>
+              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>~91µs</strong> turbo build</span>
             </div>
           </div>
           <div className="fade-in fade-in-2">
@@ -210,7 +187,7 @@ export default function FlashDashboard() {
               {[
                 { value: totalLiq > 0 ? formatUsd(totalLiq) : '—', label: 'Total Liquidity', color: 'var(--emerald)' },
                 { value: `${activeCount}/${tokens.length}`, label: 'Active Tokens', color: 'var(--text)' },
-                { value: '0.02%', label: 'Min SDK Fee', color: 'var(--emerald)' },
+                { value: '0 CPI', label: 'CPI Consumed', color: 'var(--emerald)' },
                 { value: 'Marginfi · Kamino · Jupiter Lend', label: 'Aggregated Protocols', color: 'var(--text)', small: true },
               ].map((s: any) => (
                 <div key={s.label}>
@@ -230,7 +207,7 @@ export default function FlashDashboard() {
             <div className="tag tag-emerald" style={{ marginBottom: 12 }}>Smart Router</div>
             <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Flash Loan Simulator</h2>
             <p style={{ color: 'var(--text-2)', fontSize: '0.9rem', maxWidth: 520, margin: '0 auto' }}>
-              The Smart Router evaluates every path across <strong>Marginfi, Kamino & Jupiter Lend</strong> — direct & synthetic — and picks the cheapest route.
+              The Smart Router evaluates every path across <strong>Marginfi, Kamino & Jupiter Lend</strong> and picks the cheapest direct route.
             </p>
           </div>
 
@@ -294,8 +271,8 @@ export default function FlashDashboard() {
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <span className={`tag ${Object.keys(simRoute.strategy)[0] === 'direct' ? 'tag-emerald' : 'tag-purple'}`}>
-                        {Object.keys(simRoute.strategy)[0]}
+                      <span className="tag tag-emerald">
+                        direct
                       </span>
                       <span className="tag tag-default">{simRoute.candidates.length} routes</span>
                     </div>
@@ -322,10 +299,9 @@ export default function FlashDashboard() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             {isWinner && <span style={{ color: 'var(--emerald)', fontWeight: 900 }}>★</span>}
                             <span style={{ fontWeight: 700 }}>{c.protocol.replace('_', ' ')}</span>
-                            {c.bridge_token && <span style={{ color: 'var(--text-3)' }}>via {c.bridge_token}</span>}
                           </div>
-                          <span className={`tag ${c.strategy_type === 'direct' ? 'tag-emerald' : 'tag-purple'}`} style={{ fontSize: '0.65rem' }}>
-                            {c.strategy_type}
+                          <span className="tag tag-emerald" style={{ fontSize: '0.65rem' }}>
+                            direct
                           </span>
                           <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{c.total_cost_bps} bps</span>
                           <span style={{ color: c.feasible ? 'var(--emerald)' : 'var(--text-3)', fontWeight: 700, fontSize: '0.75rem' }}>
@@ -365,7 +341,6 @@ export default function FlashDashboard() {
                 { key: 'direct', label: 'Direct' },
                 { key: 'lst', label: 'LSTs' },
                 { key: 'stablecoin', label: 'Stables' },
-                { key: 'meme', label: 'Meme' },
               ] as { key: FilterMode; label: string }[]).map(f => (
                 <button key={f.key} onClick={() => setFilter(f.key)} style={{
                   padding: '6px 14px', borderRadius: 20,
@@ -400,7 +375,6 @@ export default function FlashDashboard() {
           {/* Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
             {filtered.slice(0, showCount).map((t, i) => {
-              const isDirect = t.route_type === 'direct';
               const price = priceMap[t.symbol];
               const matrixEntry = matrix.find(m => m.symbol === t.symbol);
               const protocols = matrixEntry ? Object.entries(matrixEntry.liquidity).filter(([, v]) => v > 0) : [];
@@ -413,7 +387,7 @@ export default function FlashDashboard() {
                     border: '1.5px solid var(--border)', cursor: 'pointer',
                     transition: 'all 0.2s var(--ease)', height: '100%',
                   }}
-                    onMouseOver={e => { e.currentTarget.style.borderColor = isDirect ? 'var(--emerald)' : '#823FFF'; e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
+                    onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--emerald)'; e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
                     onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -424,8 +398,8 @@ export default function FlashDashboard() {
                           <div style={{ fontSize: '0.68rem', color: 'var(--text-3)' }}>{t.name || 'Token'}</div>
                         </div>
                       </div>
-                      <span className={`tag ${isDirect ? 'tag-emerald' : 'tag-purple'}`} style={{ fontSize: '0.6rem' }}>
-                        {isDirect ? 'Direct' : 'Synthetic'}
+                      <span className="tag tag-emerald" style={{ fontSize: '0.6rem' }}>
+                        Direct
                       </span>
                     </div>
 
@@ -433,7 +407,7 @@ export default function FlashDashboard() {
                       <div>
                         <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Fee</div>
                         <div style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--emerald)' }}>
-                          {isDirect ? '0.02%' : `~${t.fee_sdk.total_pct.toFixed(2)}%`}
+                          0.02%
                         </div>
                       </div>
                       <div>
@@ -499,116 +473,6 @@ export default function FlashDashboard() {
         </div>
       </section>
 
-      {/* ═══ Synthetic Token Search ═══ */}
-      <section id="synthetic" style={{ paddingBottom: 64 }}>
-        <div className="mx">
-          <div style={{ maxWidth: 680, margin: '0 auto' }}>
-            <div style={{
-              background: 'linear-gradient(135deg, #823FFF08 0%, #29C1A208 100%)',
-              borderRadius: 24, border: '1.5px solid #823FFF20', padding: '32px 28px',
-            }}>
-              <div style={{ textAlign: 'center', marginBottom: 20 }}>
-                <div className="tag tag-purple" style={{ marginBottom: 10 }}>Any SPL Token</div>
-                <h2 style={{ fontSize: '1.4rem', marginBottom: 8 }}>Synthetic Flash Loans</h2>
-                <p style={{ color: 'var(--text-2)', fontSize: '0.85rem', lineHeight: 1.7, maxWidth: 480, margin: '0 auto' }}>
-                  Can&apos;t find your token above? <strong>Any SPL token with Jupiter liquidity</strong> can be flash-loaned via synthetic routing. VAEA borrows SOL, swaps to your token, and swaps back to repay — all in one atomic transaction.
-                </p>
-              </div>
-
-              {/* Search input */}
-              <div style={{ position: 'relative', marginBottom: 16 }}>
-                <svg style={{ position: 'absolute', left: 18, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input
-                  placeholder="Search any SPL token — RENDER, PEPE, WEN, BOME..."
-                  value={synthSearch}
-                  onChange={e => setSynthSearch(e.target.value)}
-                  style={{
-                    width: '100%', height: 52, borderRadius: 16, border: '1.5px solid var(--border)',
-                    paddingLeft: 48, fontSize: '1rem', fontFamily: 'Outfit', background: 'white',
-                  }}
-                />
-              </div>
-
-              {/* Result */}
-              {synthLoading ? (
-                <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-3)' }}>
-                  <div style={{ width: 20, height: 20, border: '3px solid var(--border)', borderTopColor: '#823FFF', borderRadius: '50%', margin: '0 auto 6px', animation: 'spin 0.6s linear infinite' }} />
-                  <span style={{ fontSize: '0.82rem' }}>Checking synthetic route for &quot;{synthSearch}&quot;...</span>
-                </div>
-              ) : synthChecked && synthSearch ? (
-                synthRoute && synthRoute.candidates.length > 0 ? (
-                  <div style={{ background: 'white', borderRadius: 16, padding: '20px', border: '1px solid var(--border)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <TokenIcon symbol={synthRoute.token_symbol || synthSearch} size={36} index={0} />
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: '1rem' }}>{synthRoute.token_symbol || synthSearch}</div>
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>≈ {formatUsd(synthRoute.amount_usd)} for 1K tokens</div>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <span className="tag tag-emerald">✓ Available</span>
-                        <span className="tag tag-purple">Synthetic</span>
-                      </div>
-                    </div>
-                    <div style={{ background: 'var(--bg)', borderRadius: 12, padding: '12px 14px', marginBottom: 12, fontSize: '0.82rem', color: 'var(--text-2)', lineHeight: 1.6 }}>
-                      💡 {synthRoute.reasoning}
-                    </div>
-                    <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', marginBottom: 6 }}>Best Routes</div>
-                    {synthRoute.candidates.slice(0, 3).map((c, i) => (
-                      <div key={i} style={{
-                        display: 'flex', justifyContent: 'space-between', padding: '6px 0',
-                        borderBottom: i < 2 ? '1px solid var(--border)' : 'none', fontSize: '0.82rem',
-                      }}>
-                        <span><strong>{c.protocol.replace('_', ' ')}</strong> {c.bridge_token && <span style={{ color: 'var(--text-3)' }}>via {c.bridge_token}</span>}</span>
-                        <span style={{ fontWeight: 800, color: c.feasible ? 'var(--emerald)' : 'var(--text-3)' }}>{c.total_cost_bps} bps {c.feasible ? '✓' : ''}</span>
-                      </div>
-                    ))}
-                    <Link href={`/flash/${synthRoute.token_symbol || synthSearch}`} className="btn btn-dark" style={{ width: '100%', marginTop: 14, textAlign: 'center', display: 'block' }}>
-                      View Full Details →
-                    </Link>
-                  </div>
-                ) : (
-                  <div style={{ background: 'white', borderRadius: 16, padding: '20px', border: '1px solid #FF718F30', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.3rem', marginBottom: 8 }}>🔗</div>
-                    <div style={{ fontWeight: 800, fontSize: '0.95rem', marginBottom: 6 }}>
-                      &quot;{synthSearch}&quot; — Synthetic Route via Jupiter
-                    </div>
-                    <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.7, maxWidth: 400, margin: '0 auto 12px' }}>
-                      This token can be flash-loaned via synthetic routing if Jupiter has liquidity for it. The Smart Router will automatically find the best SOL → {synthSearch} swap path.
-                    </p>
-                    <div className="code-block" style={{ fontSize: '0.72rem', lineHeight: 1.8, textAlign: 'left', maxWidth: 380, margin: '0 auto' }}>
-                      <div style={{ color: 'var(--text-3)' }}>{'// Flash loan any token'}</div>
-                      <div><span style={{ color: '#823FFF' }}>await</span> flash.<span style={{ color: '#29C1A2' }}>execute</span>{'({'}</div>
-                      <div>&nbsp;&nbsp;token: <span style={{ color: '#FF9060' }}>{`'${synthSearch.toUpperCase()}'`}</span>,</div>
-                      <div>&nbsp;&nbsp;amount: <span style={{ color: '#FF9060' }}>1000</span>,</div>
-                      <div>&nbsp;&nbsp;onFunds: <span style={{ color: '#823FFF' }}>async</span> () {'=> ['}<span style={{ color: 'var(--text-3)' }}>yourIx</span>{']'}</div>
-                      <div>{'}'});</div>
-                    </div>
-                  </div>
-                )
-              ) : null}
-
-              {!synthSearch && (
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  {['RENDER', 'GALA', 'GRASS', 'WEN', 'BOME', 'POPCAT', 'MEW', 'SAMO', 'GMT', 'STEP'].map(s => (
-                    <button key={s} onClick={() => setSynthSearch(s)} style={{
-                      padding: '5px 14px', borderRadius: 20, border: '1px solid var(--border)',
-                      background: 'white', fontFamily: 'Outfit', fontWeight: 700, fontSize: '0.75rem',
-                      cursor: 'pointer', color: 'var(--text-2)', transition: 'all 0.15s',
-                    }}
-                      onMouseOver={e => { e.currentTarget.style.borderColor = '#823FFF'; e.currentTarget.style.color = '#823FFF'; }}
-                      onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-2)'; }}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ═══ Why VAEA ═══ */}
       <section style={{ paddingBottom: 48 }}>

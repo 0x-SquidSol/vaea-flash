@@ -131,7 +131,7 @@ export default function TokenPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const isDirect = info?.route === 'direct' || capacity?.route_type === 'direct';
+  const isDirect = true; // All tokens are now direct-only
   const protocols = matrixEntry ? Object.entries(matrixEntry.liquidity).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]) : [];
   const maxProtoLiq = protocols.length > 0 ? Math.max(...protocols.map(([, v]) => v)) : 1;
 
@@ -153,8 +153,8 @@ export default function TokenPage() {
               </h1>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <span className="tag tag-default">{symbol}</span>
-                <span className={`tag ${isDirect ? 'tag-emerald' : 'tag-purple'}`}>
-                  {isDirect ? 'Direct' : 'Synthetic'}
+                <span className="tag tag-emerald">
+                  Direct
                 </span>
                 {capacity && (
                   <span className="tag tag-default">{capacity.source_protocol.replace('_', ' ')}</span>
@@ -176,8 +176,8 @@ export default function TokenPage() {
         <div className="fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 24 }}>
           {[
             { label: 'Max Available', value: capacity ? `${formatAmount(capacity.max_amount)}` : '—', sub: capacity?.max_amount_usd ? formatUsd(capacity.max_amount_usd) : '' },
-            { label: 'Fee (SDK)', value: capacity ? `${isDirect ? '' : '~'}${capacity.fee_sdk.total_pct.toFixed(2)}%` : '—', sub: isDirect ? 'No swap cost' : 'Includes swap', color: 'var(--emerald)' },
-            { label: 'Route', value: isDirect ? 'Direct' : 'Synthetic', sub: capacity?.swap_protocol ? `via ${capacity.swap_protocol}` : capacity?.source_protocol?.replace('_', ' ') || '', color: isDirect ? '#29C1A2' : '#823FFF' },
+            { label: 'Fee (SDK)', value: capacity ? `${capacity.fee_sdk.total_pct.toFixed(2)}%` : '—', sub: 'Flat fee — no swap cost', color: 'var(--emerald)' },
+            { label: 'Route', value: 'Direct', sub: capacity?.source_protocol?.replace('_', ' ') || '', color: '#29C1A2' },
             { label: 'Status', value: capacity?.status || 'Loading', sub: '', dot: capacity?.status === 'available' ? '#29C1A2' : '#FF718F' },
           ].map(s => (
             <div key={s.label} style={{ background: 'white', borderRadius: 18, padding: '16px 18px', border: '1px solid var(--border)' }}>
@@ -260,8 +260,8 @@ export default function TokenPage() {
                   <div style={{ background: 'var(--bg)', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                       <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Optimal Strategy</span>
-                      <span className={`tag ${Object.keys(route.strategy)[0] === 'direct' ? 'tag-emerald' : 'tag-purple'}`}>
-                        {Object.keys(route.strategy)[0]}
+                      <span className="tag tag-emerald">
+                        direct
                       </span>
                     </div>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
@@ -288,11 +288,6 @@ export default function TokenPage() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               {isWinner && <span style={{ color: 'var(--emerald)', fontWeight: 900 }}>★</span>}
                               <span style={{ fontWeight: 700 }}>{c.protocol.replace('_', ' ')}</span>
-                              {c.bridge_token && (
-                                <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', background: 'var(--bg)', padding: '1px 6px', borderRadius: 4 }}>
-                                  via {c.bridge_token}
-                                </span>
-                              )}
                             </div>
                             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                               <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: isWinner ? 'var(--emerald)' : 'var(--text)' }}>
@@ -313,7 +308,7 @@ export default function TokenPage() {
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2, fontSize: '0.65rem', color: 'var(--text-3)' }}>
                             <span>Liq: {formatAmount(c.available_liquidity)}</span>
-                            <span>{c.strategy_type} · vaea {c.vaea_fee_bps}bps + proto {c.protocol_fee_bps}bps + swap {c.swap_fee_bps}bps</span>
+                            <span>{c.strategy_type} · vaea {c.vaea_fee_bps}bps + proto {c.protocol_fee_bps}bps</span>
                           </div>
                         </div>
                       );
@@ -431,7 +426,7 @@ export default function TokenPage() {
             FAQ — {symbol} Flash Loan
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {getFaq(symbol, info?.name || symbol, isDirect ? 'direct' : 'synthetic', capacity).map((faq, i) => (
+            {getFaq(symbol, info?.name || symbol, 'direct', capacity).map((faq, i) => (
               <details key={i} style={{ background: 'white', borderRadius: 14, border: '1px solid var(--border)', overflow: 'hidden' }}>
                 <summary style={{ padding: '14px 18px', cursor: 'pointer', fontWeight: 700, fontSize: '0.88rem', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   {faq.q}
@@ -476,7 +471,7 @@ export default function TokenPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org', '@type': 'FAQPage',
-            mainEntity: getFaq(symbol, info?.name || symbol, isDirect ? 'direct' : 'synthetic', capacity).map(faq => ({
+            mainEntity: getFaq(symbol, info?.name || symbol, 'direct', capacity).map(faq => ({
               '@type': 'Question', name: faq.q,
               acceptedAnswer: { '@type': 'Answer', text: faq.a },
             })),
@@ -504,9 +499,9 @@ export default function TokenPage() {
 
 function getFaq(
   symbol: string, name: string, route: string,
-  capacity: { fee_sdk?: { total_pct?: number }; max_amount?: number; source_protocol?: string; swap_protocol?: string } | null
+  capacity: { fee_sdk?: { total_pct?: number }; max_amount?: number; source_protocol?: string } | null
 ) {
-  const feePct = capacity?.fee_sdk?.total_pct?.toFixed(2) || (route === 'direct' ? '0.02' : '~0.10');
+  const feePct = capacity?.fee_sdk?.total_pct?.toFixed(2) || '0.02';
   const maxAmt = capacity?.max_amount ? `up to ${capacity.max_amount.toLocaleString()} ${symbol}` : `large amounts of ${symbol}`;
 
   return [
@@ -516,7 +511,7 @@ function getFaq(
     },
     {
       q: `How much does a ${symbol} flash loan cost?`,
-      a: `The current fee is ${feePct}%. ${route === 'direct' ? `This is the flat VAEA SDK fee (2 bps) — no swap costs since ${symbol} is borrowed directly.` : `This includes the VAEA SDK fee (0.02%) plus swap costs calculated from Jupiter.`}`,
+      a: `The current fee is ${feePct}%. This is the flat VAEA SDK fee (2 bps) — no swap costs since ${symbol} is borrowed directly from lending protocols.`,
     },
     {
       q: `How much ${symbol} can I borrow?`,
