@@ -53,31 +53,50 @@ export interface QuoteResponse {
 //  Smart Router types
 // ═══════════════════════════════════════════════════════════
 
-export interface RouteCandidate {
-  strategy_type: 'direct';
-  protocol: string;
-  available_liquidity: number;
-  protocol_fee_bps: number;
-  vaea_fee_bps: number;
-  total_cost_bps: number;
-  total_cost_usd: number;
-  sufficient_liquidity: boolean;
-  feasible: boolean;
+// VTE Route Strategy — tagged union (Direct or MultiSource)
+export interface VteRouteStrategy {
+  type: 'direct' | 'multi_source';
+  protocol?: string;
+  available?: number;
+  legs?: { protocol: string; amount: number; fee_bps: number }[];
 }
 
+// VTE Cost Breakdown — full fee decomposition
+export interface VteCostBreakdown {
+  vaea_fee_bps: number;
+  protocol_fee_bps: number;
+  gas_bps: number;
+  mev_risk_bps: number;
+  total_bps: number;
+  total_usd: number;
+}
+
+// VTE Confidence Score
+export interface VteConfidenceScore {
+  score: number;
+  liquidity_confidence: number;
+  price_freshness: number;
+  volatility_confidence: number;
+}
+
+// VTE Route Details — one route with full analysis
+export interface VteRouteDetails {
+  strategy: VteRouteStrategy;
+  breakdown: VteCostBreakdown;
+  confidence: VteConfidenceScore;
+  reasoning: string;
+}
+
+// TruthEngineResult — the full /v1/vte response
 export interface ResolvedRoute {
   token_mint: string;
   token_symbol: string;
   amount: number;
   amount_usd: number;
-  best_route: {
-    strategy: { type: string; protocol: string; available: number };
-    breakdown: { protocol_bps: number; vaea_bps: number; gas_bps: number; total_bps: number };
-    confidence: { score: number; label: string };
-    reasoning: string;
-  };
-  candidates: RouteCandidate[];
-  reasoning: string;
+  best_route: VteRouteDetails;
+  alternatives: VteRouteDetails[];
+  computation_ms: number;
+  candidates_evaluated: number;
 }
 
 // ═══════════════════════════════════════════════════════════

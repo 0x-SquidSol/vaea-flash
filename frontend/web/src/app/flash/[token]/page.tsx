@@ -255,28 +255,64 @@ export default function TokenPage() {
                   <span style={{ fontSize: '0.82rem' }}>Evaluating routes...</span>
                 </div>
               ) : route ? (
-                <>
+                (() => {
+                  const br = route.best_route;
+                  const allRoutes = [br, ...(route.alternatives || [])];
+                  const confScore = br?.confidence?.score ?? 0;
+                  const confLabel = confScore >= 0.8 ? 'high' : confScore >= 0.5 ? 'medium' : 'low';
+                  const confColor = confScore >= 0.8 ? 'var(--emerald)' : confScore >= 0.5 ? '#FF9060' : '#FF718F';
+                  return (
+                  <>
                   {/* Strategy */}
                   <div style={{ background: 'var(--bg)', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                       <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Optimal Strategy</span>
-                      <span className="tag tag-emerald">
-                        {route.best_route?.strategy?.type || 'direct'}
-                      </span>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <span className="tag tag-emerald">{br?.strategy?.type || 'direct'}</span>
+                        <span className="tag tag-default">{route.candidates_evaluated} evaluated</span>
+                      </div>
                     </div>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
-                      {route.best_route?.reasoning || route.reasoning}
+                      {br?.reasoning || 'No reasoning available'}
                     </p>
                   </div>
 
-                  {/* All candidates */}
-                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
-                    {(route.candidates || []).length} Candidates Evaluated
+                  {/* Confidence */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, padding: '8px 12px', background: 'var(--bg)', borderRadius: 10 }}>
+                    <span style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Confidence</span>
+                    <div style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--border)', overflow: 'hidden' }}>
+                      <div style={{ width: `${confScore * 100}%`, height: '100%', borderRadius: 3, background: confColor, transition: 'width 0.3s ease' }} />
+                    </div>
+                    <span style={{ fontWeight: 800, fontSize: '0.72rem', color: confColor }}>{(confScore * 100).toFixed(0)}% {confLabel}</span>
+                  </div>
+
+                  {/* Cost breakdown */}
+                  {br?.breakdown && (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 12 }}>
+                      {[
+                        { label: 'Protocol', value: `${br.breakdown.protocol_fee_bps}`, col: 'var(--text)' },
+                        { label: 'VAEA', value: `${br.breakdown.vaea_fee_bps}`, col: 'var(--emerald)' },
+                        { label: 'Gas', value: `${br.breakdown.gas_bps}`, col: 'var(--text-2)' },
+                        { label: 'Total', value: `${br.breakdown.total_bps}`, col: 'var(--emerald)' },
+                      ].map(item => (
+                        <div key={item.label} style={{ textAlign: 'center', padding: '6px 0', background: 'var(--bg)', borderRadius: 8 }}>
+                          <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', marginBottom: 1 }}>{item.label}</div>
+                          <div style={{ fontWeight: 800, fontSize: '0.82rem', color: item.col, fontVariantNumeric: 'tabular-nums' }}>{item.value} bps</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Routes */}
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>
+                    Routes ({allRoutes.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 320, overflowY: 'auto' }}>
-                    {(route.candidates || []).map((c, i) => {
-                      const isWinner = i === 0 && c.feasible;
-                      const barWidth = Math.max(4, Math.min(100, (c.available_liquidity / (route.candidates[0]?.available_liquidity || 1)) * 100));
+                    {allRoutes.map((r, i) => {
+                      const isWinner = i === 0;
+                      const proto = r.strategy?.protocol || r.strategy?.legs?.map(l => l.protocol).join(' + ') || '—';
+                      const rType = r.strategy?.type || 'direct';
+                      const totalBps = r.breakdown?.total_bps || 0;
                       return (
                         <div key={i} style={{
                           padding: '8px 12px', borderRadius: 10,
@@ -284,37 +320,31 @@ export default function TokenPage() {
                           border: isWinner ? '1.5px solid var(--emerald)' : '1px solid transparent',
                           fontSize: '0.78rem',
                         }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               {isWinner && <span style={{ color: 'var(--emerald)', fontWeight: 900 }}>★</span>}
-                              <span style={{ fontWeight: 700 }}>{c.protocol.replace('_', ' ')}</span>
+                              <span style={{ fontWeight: 700 }}>{proto.replace(/_/g, ' ')}</span>
                             </div>
                             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                              <span className="tag tag-emerald" style={{ fontSize: '0.6rem' }}>{rType}</span>
                               <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: isWinner ? 'var(--emerald)' : 'var(--text)' }}>
-                                {c.total_cost_bps} bps
-                              </span>
-                              <span style={{ color: c.feasible ? 'var(--emerald)' : '#FF718F', fontSize: '0.85rem' }}>
-                                {c.feasible ? '✓' : '✗'}
+                                {totalBps} bps
                               </span>
                             </div>
-                          </div>
-                          {/* Liquidity bar */}
-                          <div style={{ height: 3, borderRadius: 2, background: 'var(--border)', overflow: 'hidden' }}>
-                            <div style={{
-                              height: '100%', borderRadius: 2, width: `${barWidth}%`,
-                              background: isWinner ? 'var(--emerald)' : c.feasible ? '#823FFF' : '#ccc',
-                              transition: 'width 0.3s',
-                            }} />
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2, fontSize: '0.65rem', color: 'var(--text-3)' }}>
-                            <span>Liq: {formatAmount(c.available_liquidity)}</span>
-                            <span>{c.strategy_type} · vaea {c.vaea_fee_bps}bps + proto {c.protocol_fee_bps}bps</span>
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                </>
+
+                  {route.computation_ms !== undefined && (
+                    <div style={{ marginTop: 6, fontSize: '0.65rem', color: 'var(--text-3)', textAlign: 'right' }}>
+                      ⚡ {route.computation_ms}ms
+                    </div>
+                  )}
+                  </>
+                  );
+                })()
               ) : (
                 <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-3)', fontSize: '0.82rem' }}>
                   Enter an amount to see Smart Router analysis

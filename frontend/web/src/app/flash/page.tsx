@@ -260,7 +260,15 @@ export default function FlashDashboard() {
                   <div style={{ width: 24, height: 24, border: '3px solid var(--border)', borderTopColor: 'var(--emerald)', borderRadius: '50%', margin: '0 auto 8px', animation: 'spin 0.6s linear infinite' }} />
                   Analyzing routes across 3 protocols...
                 </div>
-              ) : simRoute ? (
+              ) : simRoute ? (() => {
+                const br = simRoute.best_route;
+                const allRoutes = [br, ...(simRoute.alternatives || [])];
+                const confScore = br?.confidence?.score ?? 0;
+                const confLabel = confScore >= 0.8 ? 'high' : confScore >= 0.5 ? 'medium' : 'low';
+                const confColor = confScore >= 0.8 ? 'var(--emerald)' : confScore >= 0.5 ? '#FF9060' : '#FF718F';
+                const strategyType = br?.strategy?.type || 'direct';
+                const strategyProtocol = br?.strategy?.protocol || br?.strategy?.legs?.[0]?.protocol || '—';
+                return (
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -271,26 +279,53 @@ export default function FlashDashboard() {
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <span className="tag tag-emerald">
-                        {simRoute.best_route?.strategy?.type || 'direct'}
-                      </span>
-                      <span className="tag tag-default">{simRoute.candidates?.length || 0} routes</span>
+                      <span className="tag tag-emerald">{strategyType}</span>
+                      <span className="tag tag-default">{simRoute.candidates_evaluated || allRoutes.length} evaluated</span>
                     </div>
                   </div>
 
-                  <div style={{ background: 'var(--bg)', borderRadius: 14, padding: '14px 16px', marginBottom: 14, fontSize: '0.82rem', color: 'var(--text-2)', lineHeight: 1.6 }}>
-                    💡 {simRoute.best_route?.reasoning || simRoute.reasoning}
+                  {/* Confidence bar */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '10px 14px', background: 'var(--bg)', borderRadius: 12 }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Confidence</span>
+                    <div style={{ flex: 1, height: 6, borderRadius: 3, background: 'var(--border)', overflow: 'hidden' }}>
+                      <div style={{ width: `${confScore * 100}%`, height: '100%', borderRadius: 3, background: confColor, transition: 'width 0.3s ease' }} />
+                    </div>
+                    <span style={{ fontWeight: 800, fontSize: '0.78rem', color: confColor }}>{(confScore * 100).toFixed(0)}% {confLabel}</span>
                   </div>
 
+                  <div style={{ background: 'var(--bg)', borderRadius: 14, padding: '14px 16px', marginBottom: 14, fontSize: '0.82rem', color: 'var(--text-2)', lineHeight: 1.6 }}>
+                    💡 {br?.reasoning || 'No reasoning available'}
+                  </div>
+
+                  {/* Cost breakdown */}
+                  {br?.breakdown && (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 14 }}>
+                      {[
+                        { label: 'Protocol', value: `${br.breakdown.protocol_fee_bps || 0} bps`, color: 'var(--text)' },
+                        { label: 'VAEA', value: `${br.breakdown.vaea_fee_bps || 0} bps`, color: 'var(--emerald)' },
+                        { label: 'Gas', value: `${br.breakdown.gas_bps || 0} bps`, color: 'var(--text-2)' },
+                        { label: 'Total', value: `${br.breakdown.total_bps || 0} bps`, color: 'var(--emerald)' },
+                      ].map(item => (
+                        <div key={item.label} style={{ textAlign: 'center', padding: '8px 0', background: 'var(--bg)', borderRadius: 10 }}>
+                          <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{item.label}</div>
+                          <div style={{ fontWeight: 800, fontSize: '0.85rem', color: item.color, fontVariantNumeric: 'tabular-nums' }}>{item.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
-                    Top Routes
+                    Routes ({allRoutes.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {(simRoute.candidates || []).slice(0, 5).map((c, i) => {
-                      const isWinner = i === 0 && c.feasible;
+                    {allRoutes.map((route, i) => {
+                      const isWinner = i === 0;
+                      const proto = route.strategy?.protocol || route.strategy?.legs?.map((l: any) => l.protocol).join(' + ') || '—';
+                      const rType = route.strategy?.type || 'direct';
+                      const totalBps = route.breakdown?.total_bps || 0;
                       return (
                         <div key={i} style={{
-                          display: 'grid', gridTemplateColumns: '1fr auto auto auto',
+                          display: 'grid', gridTemplateColumns: '1fr auto auto',
                           gap: 12, alignItems: 'center', padding: '10px 14px', borderRadius: 12,
                           background: isWinner ? 'var(--vaea-accent-light)' : 'var(--bg)',
                           border: isWinner ? '1.5px solid var(--emerald)' : '1px solid transparent',
@@ -298,21 +333,26 @@ export default function FlashDashboard() {
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             {isWinner && <span style={{ color: 'var(--emerald)', fontWeight: 900 }}>★</span>}
-                            <span style={{ fontWeight: 700 }}>{c.protocol.replace('_', ' ')}</span>
+                            <span style={{ fontWeight: 700 }}>{proto.replace(/_/g, ' ')}</span>
                           </div>
                           <span className="tag tag-emerald" style={{ fontSize: '0.65rem' }}>
-                            direct
+                            {rType}
                           </span>
-                          <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{c.total_cost_bps} bps</span>
-                          <span style={{ color: c.feasible ? 'var(--emerald)' : 'var(--text-3)', fontWeight: 700, fontSize: '0.75rem' }}>
-                            {c.feasible ? '✓' : `${formatAmount(c.available_liquidity)} avail`}
-                          </span>
+                          <span style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{totalBps} bps</span>
                         </div>
                       );
                     })}
                   </div>
+
+                  {/* Computation time */}
+                  {simRoute.computation_ms !== undefined && (
+                    <div style={{ marginTop: 8, fontSize: '0.68rem', color: 'var(--text-3)', textAlign: 'right' }}>
+                      ⚡ Resolved in {simRoute.computation_ms}ms
+                    </div>
+                  )}
                 </div>
-              ) : (
+                );
+              })() : (
                 <div style={{ textAlign: 'center', padding: 28, color: 'var(--text-3)', fontSize: '0.85rem', background: 'var(--bg)', borderRadius: 14 }}>
                   Enter an amount to simulate the Smart Router
                 </div>
