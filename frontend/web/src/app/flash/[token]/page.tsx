@@ -154,7 +154,7 @@ export default function TokenPage() {
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <span className="tag tag-default">{symbol}</span>
                 <span className="tag tag-emerald">
-                  Direct
+                  Flash Loan
                 </span>
                 {capacity && (
                   <span className="tag tag-default">{capacity.source_protocol.replace('_', ' ')}</span>
@@ -177,7 +177,7 @@ export default function TokenPage() {
           {[
             { label: 'Max Available', value: capacity ? `${formatAmount(capacity.max_amount)}` : '—', sub: capacity?.max_amount_usd ? formatUsd(capacity.max_amount_usd) : '' },
             { label: 'Fee (SDK)', value: capacity ? `${capacity.fee_sdk.total_pct.toFixed(2)}%` : '—', sub: 'Flat fee — no swap cost', color: 'var(--emerald)' },
-            { label: 'Route', value: 'Direct', sub: capacity?.source_protocol?.replace('_', ' ') || '', color: '#29C1A2' },
+            { label: 'Route', value: 'Flash Loan', sub: capacity?.source_protocol?.replace('_', ' ') || '', color: '#29C1A2' },
             { label: 'Status', value: capacity?.status || 'Loading', sub: '', dot: capacity?.status === 'available' ? '#29C1A2' : '#FF718F' },
           ].map(s => (
             <div key={s.label} style={{ background: 'white', borderRadius: 18, padding: '16px 18px', border: '1px solid var(--border)' }}>
@@ -337,7 +337,7 @@ export default function TokenPage() {
                       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16 }}>
                         <div>
                           <div style={{ fontSize: '0.52rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 }}>
-                            {isMulti ? 'Multi-Source' : 'Direct'} — {symbol}
+                            {isMulti ? 'Multi-Source' : 'Flash Loan'} — {symbol}
                           </div>
                           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                             <span style={{ fontWeight: 900, fontSize: '1.4rem', letterSpacing: '-0.02em', lineHeight: 1 }}>{formatAmount(Number(amount))}</span>

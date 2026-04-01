@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import TokenIcon from '@/components/TokenIcon';
+import TokenSelector from '@/components/TokenSelector';
 import Navbar from '@/components/layout/Navbar';
 import type { TokenCapacity, ResolvedRoute, MatrixTokenEntry } from '@/lib/api';
 import { API_URL } from '@/lib/api';
@@ -207,7 +208,7 @@ export default function FlashDashboard() {
             <div className="tag tag-emerald" style={{ marginBottom: 12 }}>Smart Router</div>
             <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Flash Loan Simulator</h2>
             <p style={{ color: 'var(--text-2)', fontSize: '0.9rem', maxWidth: 520, margin: '0 auto' }}>
-              The Smart Router evaluates every path across <strong>Marginfi, Kamino & Jupiter Lend</strong> and picks the cheapest direct route.
+              The Smart Router evaluates every path across <strong>Marginfi, Kamino & Jupiter Lend</strong> and picks the cheapest route.
             </p>
           </div>
 
@@ -217,20 +218,17 @@ export default function FlashDashboard() {
               <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 14, marginBottom: 16 }}>
                 <div>
                   <label style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>Token</label>
-                  <div style={{ position: 'relative' }}>
-                    <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-                      <TokenIcon symbol={simToken} size={24} index={0} logoUrl={tokens.find(t => t.symbol === simToken)?.logo_uri} mint={tokens.find(t => t.symbol === simToken)?.mint} />
-                    </div>
-                    <select value={simToken} onChange={e => setSimToken(e.target.value)} style={{
-                      width: '100%', height: 52, borderRadius: 14, border: '1.5px solid var(--border)',
-                      background: 'var(--bg)', paddingLeft: 44, paddingRight: 16,
-                      fontFamily: 'Outfit', fontWeight: 700, fontSize: '1rem', cursor: 'pointer', appearance: 'none', color: 'var(--text)',
-                    }}>
-                      {tokens.filter((t, i, arr) => arr.findIndex(x => x.symbol === t.symbol) === i).map((t, i) => (
-                        <option key={`${t.symbol}-${t.mint || i}`} value={t.symbol}>{t.symbol} — {t.name || 'Token'}</option>
-                      ))}
-                    </select>
-                  </div>
+                  <TokenSelector
+                    tokens={tokens.filter((t, i, arr) => arr.findIndex(x => x.symbol === t.symbol) === i).map(t => ({
+                      symbol: t.symbol,
+                      name: t.name,
+                      mint: t.mint,
+                      logo_uri: (t as any).logo_uri,
+                      total_liquidity: matrix.find(m => m.symbol === t.symbol)?.total_liquidity,
+                    }))}
+                    value={simToken}
+                    onChange={setSimToken}
+                  />
                 </div>
                 <div>
                   <label style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>Amount</label>
@@ -348,7 +346,7 @@ export default function FlashDashboard() {
                     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 20 }}>
                       <div>
                         <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
-                          {isMulti ? 'Multi-Source Route' : 'Direct Route'} — {simToken}
+                          {isMulti ? 'Multi-Source' : 'Flash Loan'} — {simToken}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                           <span style={{ fontWeight: 900, fontSize: '1.6rem', letterSpacing: '-0.02em', lineHeight: 1 }}>{formatAmount(Number(simAmount))}</span>
@@ -477,9 +475,9 @@ export default function FlashDashboard() {
         <div className="mx">
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
             <div className="tag tag-purple" style={{ marginBottom: 12 }}>Live Data — {filtered.length} Tokens</div>
-            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Direct Flash Loan Tokens</h2>
+            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Flash Loan Tokens</h2>
             <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', maxWidth: 500, margin: '0 auto' }}>
-              Tokens available directly from <strong>Marginfi, Kamino & Jupiter Lend</strong>. Real-time liquidity & pricing.
+              Tokens available from <strong>Marginfi, Kamino & Jupiter Lend</strong>. Real-time liquidity & pricing.
             </p>
           </div>
 
@@ -488,7 +486,6 @@ export default function FlashDashboard() {
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {([
                 { key: 'all', label: 'All' },
-                { key: 'direct', label: 'Direct' },
                 { key: 'lst', label: 'LSTs' },
                 { key: 'stablecoin', label: 'Stables' },
               ] as { key: FilterMode; label: string }[]).map(f => (
@@ -549,7 +546,7 @@ export default function FlashDashboard() {
                         </div>
                       </div>
                       <span className="tag tag-emerald" style={{ fontSize: '0.6rem' }}>
-                        Direct
+                        Flash Loan
                       </span>
                     </div>
 

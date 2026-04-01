@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       'Solana DeFi',
       'atomic transaction',
       'no collateral loan',
-      `direct flash loan ${upper}`,
+      `flash loan ${upper} Solana`,
     ],
     openGraph: {
       title: `Flash Loan ${upper} — VAEA Flash`,
