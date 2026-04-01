@@ -48,7 +48,36 @@ from .profitability import (
     ProfitabilityBreakdown,
 )
 
+# Turbo: local instruction builder (zero HTTP)
+from .local_builder import local_build, LocalBuildResult, TOKEN_REGISTRY
+
+# Jito: send flash loans via Jito Block Engine bundles
+from .jito import (
+    JitoConfig,
+    JitoBundleResult,
+    resolve_block_engine_url,
+    calculate_tip,
+    build_tip_instruction,
+    fetch_tip_accounts,
+    send_jito_bundle,
+    poll_bundle_status,
+    JITO_BLOCK_ENGINE_URLS,
+    JITO_TIP_ACCOUNTS,
+)
+
+# Smart Retry: blockhash refresh + fee escalation
+from .retry import (
+    send_with_retry,
+    RetryConfig,
+    RetryStrategy,
+    RetryReason,
+)
+
+# Warm Cache: background capacity polling
+from .warm_cache import WarmCache
+
 __all__ = [
+    # Core
     "VaeaFlash",
     "VaeaConfig",
     "VaeaError",
@@ -68,7 +97,7 @@ __all__ = [
     "VAEA_API_URL",
     "VAEA_PROGRAM_ID",
     "SUPPORTED_TOKENS",
-    # Extended
+    # Utilities
     "calculate_slippage_bps",
     "SlippageMode",
     "calculate_profitability",
@@ -93,4 +122,26 @@ __all__ = [
     "FeeTierInfo",
     "SourcesResponse",
     "AggregatedCapacityResponse",
+    # Turbo: Local Builder
+    "local_build",
+    "LocalBuildResult",
+    "TOKEN_REGISTRY",
+    # Jito
+    "JitoConfig",
+    "JitoBundleResult",
+    "resolve_block_engine_url",
+    "calculate_tip",
+    "build_tip_instruction",
+    "fetch_tip_accounts",
+    "send_jito_bundle",
+    "poll_bundle_status",
+    "JITO_BLOCK_ENGINE_URLS",
+    "JITO_TIP_ACCOUNTS",
+    # Smart Retry
+    "send_with_retry",
+    "RetryConfig",
+    "RetryStrategy",
+    "RetryReason",
+    # Warm Cache
+    "WarmCache",
 ]

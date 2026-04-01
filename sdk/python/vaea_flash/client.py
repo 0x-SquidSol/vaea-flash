@@ -423,6 +423,140 @@ class VaeaFlash:
         return calculate_profitability(quote, params)
 
     # ═══════════════════════════════════════════════════════════
+    #  execute() — Build, Sign, and Send
+    # ═══════════════════════════════════════════════════════════
+
+    async def execute(
+        self,
+        token: str,
+        amount: float,
+        wallet: "Keypair",
+        user_instructions: List[Instruction],
+        rpc_url: str = "https://api.mainnet-beta.solana.com",
+        slippage_bps: int = 50,
+        max_fee_bps: Optional[int] = None,
+    ) -> str:
+        """
+        Build, sign, and send a flash loan transaction.
+
+        Args:
+            token: Token symbol or mint
+            amount: Amount in human-readable units
+            wallet: Signer keypair
+            user_instructions: Your instructions to insert
+            rpc_url: Solana RPC URL
+            slippage_bps: Max slippage in bps (default: 50)
+            max_fee_bps: Revert if total fee exceeds this
+
+        Returns:
+            Transaction signature string
+
+        Example:
+            ```python
+            sig = await flash.execute("SOL", 1000, wallet, [my_arb_ix])
+            print(f"TX: https://solscan.io/tx/{sig}")
+            ```
+        """
+        from solana.rpc.async_api import AsyncClient
+        from solana.rpc.commitment import Confirmed
+        from solders.message import MessageV0
+
+        ixs = await self.borrow(
+            token=token,
+            amount=amount,
+            user_pubkey=str(wallet.pubkey()),
+            user_instructions=user_instructions,
+            slippage_bps=slippage_bps,
+            max_fee_bps=max_fee_bps,
+        )
+
+        async with AsyncClient(rpc_url) as rpc:
+            blockhash_resp = await rpc.get_latest_blockhash(commitment=Confirmed)
+            blockhash = blockhash_resp.value.blockhash
+
+            msg = MessageV0.try_compile(
+                payer=wallet.pubkey(),
+                instructions=ixs,
+                address_lookup_table_accounts=[],
+                recent_blockhash=blockhash,
+            )
+
+            tx = VersionedTransaction(msg, [wallet])
+            result = await rpc.send_transaction(tx)
+            sig = str(result.value)
+            await rpc.confirm_transaction(sig, commitment=Confirmed)
+            return sig
+
+    # ═══════════════════════════════════════════════════════════
+    #  simulate() — Dry Run
+    # ═══════════════════════════════════════════════════════════
+
+    async def simulate(
+        self,
+        token: str,
+        amount: float,
+        wallet: "Keypair",
+        user_instructions: List[Instruction],
+        rpc_url: str = "https://api.mainnet-beta.solana.com",
+        slippage_bps: int = 50,
+        max_fee_bps: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """
+        Simulate a flash loan transaction without sending it.
+
+        Args:
+            token: Token symbol or mint
+            amount: Amount in human-readable units
+            wallet: Signer keypair
+            user_instructions: Your instructions to insert
+            rpc_url: Solana RPC URL
+
+        Returns:
+            Dict with success, error, compute_units, and logs
+
+        Example:
+            ```python
+            sim = await flash.simulate("SOL", 500, wallet, [my_ix])
+            if sim["success"]:
+                print(f"CU: {sim['compute_units']}")
+            ```
+        """
+        from solana.rpc.async_api import AsyncClient
+        from solana.rpc.commitment import Confirmed
+        from solders.message import MessageV0
+
+        ixs = await self.borrow(
+            token=token,
+            amount=amount,
+            user_pubkey=str(wallet.pubkey()),
+            user_instructions=user_instructions,
+            slippage_bps=slippage_bps,
+            max_fee_bps=max_fee_bps,
+        )
+
+        async with AsyncClient(rpc_url) as rpc:
+            blockhash_resp = await rpc.get_latest_blockhash(commitment=Confirmed)
+            blockhash = blockhash_resp.value.blockhash
+
+            msg = MessageV0.try_compile(
+                payer=wallet.pubkey(),
+                instructions=ixs,
+                address_lookup_table_accounts=[],
+                recent_blockhash=blockhash,
+            )
+
+            tx = VersionedTransaction(msg, [wallet])
+            result = await rpc.simulate_transaction(tx)
+
+            sim_value = result.value
+            return {
+                "success": sim_value.err is None,
+                "error": str(sim_value.err) if sim_value.err else None,
+                "compute_units": sim_value.units_consumed or 0,
+                "logs": sim_value.logs or [],
+            }
+
+    # ═══════════════════════════════════════════════════════════
     #  Helpers
     # ═══════════════════════════════════════════════════════════
 
