@@ -32,7 +32,7 @@ export const NAV: NavGroup[] = [
         headings: [{ id: 'direct', label: 'Direct Route Tokens', level: 2 }] },
       { slug: 'routing', title: 'Routing & Routes', description: 'Protocol priority, multi-source routing, fallback behavior', icon: '🔀',
         headings: [{ id: 'how', label: 'How Routing Works', level: 2 }, { id: 'priority', label: 'Protocol Priority', level: 2 }, { id: 'fallback', label: 'Fallback Behavior', level: 2 }] },
-      { slug: 'fees', title: 'Fees & Pricing', description: '3-tier model: 2 bps SDK / 3 bps UI / 5 bps Protocol', icon: '💰',
+      { slug: 'fees', title: 'Fees & Pricing', description: 'Flat 2 bps (0.02%) for all tiers — SDK, UI, Protocol', icon: '💰',
         headings: [{ id: 'tiers', label: 'Fee Tiers', level: 2 }, { id: 'on-chain', label: 'On-Chain Logic', level: 2 }, { id: 'calculator', label: 'Fee Calculator', level: 2 }, { id: 'direct-example', label: 'Direct Route Example', level: 2 }, { id: 'comparison', label: 'Fee Comparison', level: 2 }] },
       { slug: 'zero-cpi-integration', title: 'Zero-CPI Integration', description: 'Protocol-level flash loan verification — 0 CPI consumed, ~2K CU', icon: '🔌',
         headings: [{ id: 'overview', label: 'Overview', level: 2 }, { id: 'problem', label: 'The Problem', level: 2 }, { id: 'solution', label: 'Zero-CPI Pattern', level: 2 }, { id: 'cpi-budget', label: 'CPI Depth Comparison', level: 2 }, { id: 'usage', label: 'Integration Example', level: 2 }] },

@@ -120,10 +120,7 @@ impl VaeaFlash {
 
     /// Get real-time capacity for all dynamically discovered tokens (120+).
     pub async fn get_capacity(&self) -> Result<CapacityResponse, VaeaError> {
-        let url = format!("{}/v1/capacity", self.api_url);
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get("/v1/capacity").await
     }
 
     /// Get a detailed quote with fee breakdown.
@@ -131,45 +128,31 @@ impl VaeaFlash {
         if amount <= 0.0 {
             return Err(VaeaError::protocol(VaeaErrorCode::InvalidAmount, "Amount must be > 0"));
         }
-        let url = format!(
-            "{}/v1/quote?token={}&amount={}&source={}",
-            self.api_url, token, amount, self.source
+        let path = format!(
+            "/v1/quote?token={}&amount={}&source={}",
+            token, amount, self.source
         );
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get(&path).await
     }
 
     /// Build prefix + suffix instructions for a flash loan.
     pub async fn build(&self, request: &BuildRequest) -> Result<BuildResponse, VaeaError> {
-        let url = format!("{}/v1/build", self.api_url);
-        let res = self.http.post(&url).json(request).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_post("/v1/build", request).await
     }
 
     /// Check system health.
     pub async fn get_health(&self) -> Result<HealthResponse, VaeaError> {
-        let url = format!("{}/v1/health", self.api_url);
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get("/v1/health").await
     }
 
     /// Get the full liquidity matrix — per-protocol per-token available liquidity.
     pub async fn get_matrix(&self) -> Result<MatrixResponse, VaeaError> {
-        let url = format!("{}/v1/matrix", self.api_url);
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get("/v1/matrix").await
     }
 
     /// Get discovery summary — how many tokens were found during boot-time scanning.
     pub async fn get_discovery(&self) -> Result<DiscoverySummary, VaeaError> {
-        let url = format!("{}/v1/discovery", self.api_url);
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get("/v1/discovery").await
     }
 
     /// Resolve the optimal flash loan route for any supported token.
@@ -185,29 +168,21 @@ impl VaeaFlash {
         if amount <= 0.0 {
             return Err(VaeaError::protocol(VaeaErrorCode::InvalidAmount, "Amount must be > 0"));
         }
-        let url = format!(
-            "{}/v1/route?token={}&amount={}&tier={}&max_fee_bps={}",
-            self.api_url, token, amount, self.source, max_fee_bps,
+        let path = format!(
+            "/v1/route?token={}&amount={}&tier={}&max_fee_bps={}",
+            token, amount, self.source, max_fee_bps,
         );
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get(&path).await
     }
 
     /// Get information about all supported lending protocols.
     pub async fn get_sources(&self) -> Result<SourcesResponse, VaeaError> {
-        let url = format!("{}/v1/sources", self.api_url);
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get("/v1/sources").await
     }
 
     /// Get capacity breakdown per source (Marginfi, Kamino, Jupiter Lend) for each token.
     pub async fn get_aggregated_capacity(&self) -> Result<AggregatedCapacityResponse, VaeaError> {
-        let url = format!("{}/v1/capacity/aggregated", self.api_url);
-        let res = self.http.get(&url).send().await?;
-        self.check_response(&res).await?;
-        Ok(res.json().await?)
+        self.api_get("/v1/capacity/aggregated").await
     }
 
     /// Build flash loan instructions with user instructions sandwiched.
@@ -432,11 +407,33 @@ impl VaeaFlash {
         Ok(Instruction { program_id, accounts, data })
     }
 
-    async fn check_response(&self, res: &reqwest::Response) -> Result<(), VaeaError> {
+    /// GET request with proper error handling
+    async fn api_get<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, VaeaError> {
+        let url = format!("{}{}", self.api_url, path);
+        let res = self.http.get(&url).send().await?;
         if !res.status().is_success() {
-            // We can't consume the body here since we need it later
-            // This is a pre-check; the actual error will be caught during deserialization
+            let status = res.status();
+            let body = res.text().await.unwrap_or_default();
+            return Err(VaeaError::protocol(
+                VaeaErrorCode::ApiError,
+                format!("API returned HTTP {}: {}", status, body),
+            ));
         }
-        Ok(())
+        Ok(res.json().await?)
+    }
+
+    /// POST request with proper error handling
+    async fn api_post<T: serde::de::DeserializeOwned, B: serde::Serialize>(&self, path: &str, body: &B) -> Result<T, VaeaError> {
+        let url = format!("{}{}", self.api_url, path);
+        let res = self.http.post(&url).json(body).send().await?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let body = res.text().await.unwrap_or_default();
+            return Err(VaeaError::protocol(
+                VaeaErrorCode::ApiError,
+                format!("API returned HTTP {}: {}", status, body),
+            ));
+        }
+        Ok(res.json().await?)
     }
 }

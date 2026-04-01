@@ -24,8 +24,8 @@ SUPPORTED_TOKENS = [
 
 # Fee constants — v2 Zero-CPI Standard
 FEE_BPS_SDK = 2
-FEE_BPS_UI = 3
-FEE_BPS_CPI = 5
+FEE_BPS_UI = 2   # unified with SDK
+FEE_BPS_CPI = 2  # unified with SDK
 
 
 # ═══════════════════════════════════════════════════════════

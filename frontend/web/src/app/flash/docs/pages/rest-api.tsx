@@ -52,10 +52,10 @@ export default function RestApi() {
     "source_fee": 0,
     "swap_in_fee": 0,
     "swap_out_fee": 0,
-    "vaea_fee": 0.3,
-    "total_fee_sol": 0.3,
-    "total_fee_usd": 24.9,
-    "total_fee_pct": 0.03
+    "vaea_fee": 0.2,
+    "total_fee_sol": 0.2,
+    "total_fee_usd": 16.6,
+    "total_fee_pct": 0.02
   }
 }`} lang="bash" />
 
