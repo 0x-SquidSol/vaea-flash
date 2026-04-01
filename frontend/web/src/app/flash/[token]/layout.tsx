@@ -8,7 +8,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const upper = token.toUpperCase();
   const info = SUPPORTED_TOKENS.find(t => t.symbol.toUpperCase() === upper);
   const name = info?.name || upper;
-  const route = info?.route || 'direct';
 
   const title = `Flash Loan ${upper} — Borrow ${name} Instantly on Solana`;
   const description = `Flash loan ${upper} on Solana in one atomic TX. Zero CPI consumed. No collateral. Borrow and repay ${upper} instantly with VAEA Flash.`;
