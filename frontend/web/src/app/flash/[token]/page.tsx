@@ -71,6 +71,7 @@ export default function TokenPage() {
   const [route, setRoute] = useState<ResolvedRoute | null>(null);
   const [matrixEntry, setMatrixEntry] = useState<MatrixTokenEntry | null>(null);
   const [loading, setLoading] = useState(false);
+  const [responseMs, setResponseMs] = useState<number>(0);
   const [copied, setCopied] = useState(false);
 
   const price = useMemo(() => {
@@ -116,8 +117,13 @@ export default function TokenPage() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
+        const t0 = performance.now();
         const r = await fetch(`${API_URL}/v1/vte?token=${encodeURIComponent(symbol)}&amount=${amt}&source=sdk`);
-        if (r.ok) setRoute(await r.json());
+        const elapsed = Math.round(performance.now() - t0);
+        if (r.ok) {
+          setRoute(await r.json());
+          setResponseMs(elapsed);
+        }
         else setRoute(null);
       } catch { setRoute(null); }
       setLoading(false);
@@ -328,7 +334,7 @@ export default function TokenPage() {
                         </span>
                       </div>
                       <span style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', background: 'white', padding: '2px 7px', borderRadius: 5, border: '1px solid var(--border)' }}>
-                        ⚡ {route.computation_ms ?? 0}ms
+                        ⚡ {responseMs}ms
                       </span>
                     </div>
 

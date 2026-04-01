@@ -39,6 +39,7 @@ export default function FlashDashboard() {
   const [simAmount, setSimAmount] = useState('1000');
   const [simRoute, setSimRoute] = useState<ResolvedRoute | null>(null);
   const [simLoading, setSimLoading] = useState(false);
+  const [responseMs, setResponseMs] = useState<number>(0);
 
 
   // Fetch capacity
@@ -101,8 +102,13 @@ export default function FlashDashboard() {
     setSimLoading(true);
     const t = setTimeout(async () => {
       try {
+        const t0 = performance.now();
         const res = await fetch(`${API_URL}/v1/vte?token=${encodeURIComponent(simToken)}&amount=${amt}&source=sdk`);
-        if (res.ok) setSimRoute(await res.json());
+        const elapsed = Math.round(performance.now() - t0);
+        if (res.ok) {
+          setSimRoute(await res.json());
+          setResponseMs(elapsed);
+        }
         else setSimRoute(null);
       } catch { setSimRoute(null); }
       setSimLoading(false);
@@ -334,7 +340,7 @@ export default function FlashDashboard() {
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', background: 'white', padding: '2px 8px', borderRadius: 6, border: '1px solid var(--border)' }}>
-                        ⚡ {simRoute.computation_ms ?? 0}ms
+                        ⚡ {responseMs}ms
                       </span>
                     </div>
                   </div>
