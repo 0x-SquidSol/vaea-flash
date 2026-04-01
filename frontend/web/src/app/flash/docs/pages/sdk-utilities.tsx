@@ -28,7 +28,7 @@ print(f"Available: {msol.max_amount} mSOL")`}
       [<code>mint</code>, <code>string</code>, 'Token mint address'],
       [<code>decimals</code>, <code>number</code>, 'Token decimals'],
       [<code>max_amount</code>, <code>number</code>, 'Maximum borrowable amount (in token units)'],
-      [<code>route_type</code>, <><code>direct</code> | <code>sanctum_lst</code></>, 'How the token is sourced'],
+      [<code>route_type</code>, <code>direct</code>, 'All tokens are borrowed directly from lending protocols'],
       [<code>source_protocol</code>, <code>string</code>, 'Lending protocol providing the liquidity'],
       [<code>status</code>, <><code>available</code> | <code>degraded</code> | <code>offline</code></>, 'Current availability status'],
     ]} />

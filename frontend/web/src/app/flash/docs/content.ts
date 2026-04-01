@@ -181,8 +181,6 @@ export const TOKENS_DIRECT = [
   { symbol: 'cbBTC', source: 'Kamino', fee: '0%', fallback: 'Jupiter Lend' },
   { symbol: 'JUP', source: 'Marginfi', fee: '0%', fallback: 'Kamino → Jupiter Lend' },
   { symbol: 'JLP', source: 'Kamino', fee: '0%', fallback: 'Jupiter Lend' },
-  { symbol: 'INF', source: 'Sanctum LST', fee: '0.02%', fallback: '—' },
-  { symbol: 'laineSOL', source: 'Sanctum LST', fee: '0.02%', fallback: '—' },
 ];
 
 // ═══════════════════════════════════════════════════════════

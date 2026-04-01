@@ -116,7 +116,7 @@ export default function TokenPage() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const r = await fetch(`${API_URL}/v1/route?token=${encodeURIComponent(symbol)}&amount=${amt}&tier=sdk`);
+        const r = await fetch(`${API_URL}/v1/vte?token=${encodeURIComponent(symbol)}&amount=${amt}&source=sdk`);
         if (r.ok) setRoute(await r.json());
         else setRoute(null);
       } catch { setRoute(null); }
@@ -261,11 +261,11 @@ export default function TokenPage() {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                       <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Optimal Strategy</span>
                       <span className="tag tag-emerald">
-                        direct
+                        {route.best_route?.strategy?.type || 'direct'}
                       </span>
                     </div>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
-                      {route.reasoning}
+                      {route.best_route?.reasoning || route.reasoning}
                     </p>
                   </div>
 

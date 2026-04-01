@@ -34,8 +34,6 @@ export default function SupportedTokens() {
       [<strong>cbBTC</strong>,    'Coinbase Wrapped BTC', 'Kamino + Jupiter Lend',            <Tag>0.02%</Tag>],
       [<strong>mSOL</strong>,     'Marinade Staked SOL',  'Marginfi + Kamino + Jupiter Lend', <Tag>0.02%</Tag>],
       [<strong>bSOL</strong>,     'BlazeStake Staked SOL','Marginfi + Kamino',                <Tag>0.02%</Tag>],
-      [<strong>INF</strong>,      'Infinity by Sanctum',  'Sanctum LST',                      <Tag>0.02%</Tag>],
-      [<strong>laineSOL</strong>, 'Laine Staked SOL',     'Sanctum LST',                      <Tag>0.02%</Tag>],
     ]} />
 
     <Callout type="info">Use the <code>/v1/matrix</code> API endpoint to see the <strong>full real-time token × protocol matrix</strong> with liquidity per source. Use <code>/v1/capacity</code> to see real-time availability and pricing.</Callout>

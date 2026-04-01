@@ -1,16 +1,14 @@
 export const SUPPORTED_TOKENS = [
-  { symbol: 'SOL', name: 'Solana', decimals: 9, route: 'direct', icon: '◎' },
-  { symbol: 'USDC', name: 'USD Coin', decimals: 6, route: 'direct', icon: '$' },
-  { symbol: 'USDT', name: 'Tether USD', decimals: 6, route: 'direct', icon: '₮' },
-  { symbol: 'JitoSOL', name: 'Jito Staked SOL', decimals: 9, route: 'direct', icon: '⚡' },
-  { symbol: 'JupSOL', name: 'Jupiter Staked SOL', decimals: 9, route: 'direct', icon: '♃' },
-  { symbol: 'JUP', name: 'Jupiter', decimals: 6, route: 'direct', icon: '♃' },
-  { symbol: 'JLP', name: 'Jupiter Perps LP', decimals: 6, route: 'direct', icon: '📊' },
-  { symbol: 'cbBTC', name: 'Coinbase Wrapped BTC', decimals: 8, route: 'direct', icon: '₿' },
-  { symbol: 'mSOL', name: 'Marinade Staked SOL', decimals: 9, route: 'direct', icon: '🌊' },
-  { symbol: 'bSOL', name: 'BlazeStake Staked SOL', decimals: 9, route: 'direct', icon: '🔥' },
-  { symbol: 'INF', name: 'Infinity by Sanctum', decimals: 9, route: 'sanctum_lst', icon: '∞' },
-  { symbol: 'laineSOL', name: 'Laine Staked SOL', decimals: 9, route: 'sanctum_lst', icon: 'ℓ' },
+  { symbol: 'SOL', name: 'Solana', decimals: 9, icon: '◎' },
+  { symbol: 'USDC', name: 'USD Coin', decimals: 6, icon: '$' },
+  { symbol: 'USDT', name: 'Tether USD', decimals: 6, icon: '₮' },
+  { symbol: 'JitoSOL', name: 'Jito Staked SOL', decimals: 9, icon: '⚡' },
+  { symbol: 'JupSOL', name: 'Jupiter Staked SOL', decimals: 9, icon: '♃' },
+  { symbol: 'JUP', name: 'Jupiter', decimals: 6, icon: '♃' },
+  { symbol: 'JLP', name: 'Jupiter Perps LP', decimals: 6, icon: '📊' },
+  { symbol: 'cbBTC', name: 'Coinbase Wrapped BTC', decimals: 8, icon: '₿' },
+  { symbol: 'mSOL', name: 'Marinade Staked SOL', decimals: 9, icon: '🌊' },
+  { symbol: 'bSOL', name: 'BlazeStake Staked SOL', decimals: 9, icon: '🔥' },
 ] as const;
 
 export const formatAmount = (amount: number, decimals = 2): string => {

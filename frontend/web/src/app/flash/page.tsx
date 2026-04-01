@@ -15,7 +15,7 @@ const HeroScene = dynamic(() => import('@/components/three/HeroOrb'), { ssr: fal
 // ═══════════════════════════════════════════════════════════
 const FALLBACK_TOKENS: TokenCapacity[] = SUPPORTED_TOKENS.map(t => ({
   symbol: t.symbol, mint: '', name: t.name, decimals: t.decimals,
-  route_type: (t.route === 'direct' ? 'direct' : 'sanctum_lst') as TokenCapacity['route_type'],
+  route_type: 'direct' as TokenCapacity['route_type'],
   source_protocol: 'marginfi',
   max_amount: 0, max_amount_usd: 0,
   fee_sdk: { bps: 2, pct: 0.02, total_pct: 0.02 },
@@ -24,7 +24,7 @@ const FALLBACK_TOKENS: TokenCapacity[] = SUPPORTED_TOKENS.map(t => ({
 }));
 
 type FilterMode = 'all' | 'direct' | 'lst' | 'stablecoin';
-const LST_SYMBOLS = ['mSOL', 'JitoSOL', 'JupSOL', 'bSOL', 'INF', 'laineSOL'];
+const LST_SYMBOLS = ['mSOL', 'JitoSOL', 'JupSOL', 'bSOL', 'BNSOL'];
 const STABLE_SYMBOLS = ['USDC', 'USDT'];
 
 export default function FlashDashboard() {
@@ -100,7 +100,7 @@ export default function FlashDashboard() {
     setSimLoading(true);
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`${API_URL}/v1/route?token=${encodeURIComponent(simToken)}&amount=${amt}&tier=sdk`);
+        const res = await fetch(`${API_URL}/v1/vte?token=${encodeURIComponent(simToken)}&amount=${amt}&source=sdk`);
         if (res.ok) setSimRoute(await res.json());
         else setSimRoute(null);
       } catch { setSimRoute(null); }
@@ -128,7 +128,7 @@ export default function FlashDashboard() {
   const filtered = useMemo(() => {
     return tokens
       .filter(t => {
-        if (filter === 'direct') return t.route_type === 'direct' || t.route_type === 'sanctum_lst';
+        if (filter === 'direct') return true; // All tokens are direct now
         if (filter === 'lst') return LST_SYMBOLS.includes(t.symbol);
         if (filter === 'stablecoin') return STABLE_SYMBOLS.includes(t.symbol);
         return true;
@@ -272,14 +272,14 @@ export default function FlashDashboard() {
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <span className="tag tag-emerald">
-                        direct
+                        {simRoute.best_route?.strategy?.type || 'direct'}
                       </span>
-                      <span className="tag tag-default">{simRoute.candidates.length} routes</span>
+                      <span className="tag tag-default">{simRoute.candidates?.length || 0} routes</span>
                     </div>
                   </div>
 
                   <div style={{ background: 'var(--bg)', borderRadius: 14, padding: '14px 16px', marginBottom: 14, fontSize: '0.82rem', color: 'var(--text-2)', lineHeight: 1.6 }}>
-                    💡 {simRoute.reasoning}
+                    💡 {simRoute.best_route?.reasoning || simRoute.reasoning}
                   </div>
 
                   <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>

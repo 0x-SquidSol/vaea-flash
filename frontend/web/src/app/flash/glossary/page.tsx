@@ -179,7 +179,7 @@ const GLOSSARY: Term[] = [
   {
     term: 'Sanctum',
     category: 'Protocol',
-    definition: 'A Solana protocol specializing in liquid staking token (LST) swaps. Sanctum enables near-zero-fee conversions between LSTs like JitoSOL, mSOL, bSOL, and INF. VAEA Flash supports INF and laineSOL via Sanctum LST routing.',
+    definition: 'A Solana protocol specializing in liquid staking token (LST) swaps. Sanctum enables near-zero-fee conversions between LSTs like JitoSOL, mSOL, bSOL, and INF.',
     related: ['LST (Liquid Staking Token)', 'Jupiter'],
   },
   {

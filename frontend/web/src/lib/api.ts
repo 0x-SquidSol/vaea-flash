@@ -10,7 +10,7 @@ export interface TokenCapacity {
   name: string;
   decimals: number;
   logo_uri?: string;
-  route_type: 'direct' | 'sanctum_lst';
+  route_type: 'direct';
   source_protocol: string;
   max_amount: number;
   max_amount_usd: number;
@@ -70,7 +70,12 @@ export interface ResolvedRoute {
   token_symbol: string;
   amount: number;
   amount_usd: number;
-  strategy: Record<string, any>;
+  best_route: {
+    strategy: { type: string; protocol: string; available: number };
+    breakdown: { protocol_bps: number; vaea_bps: number; gas_bps: number; total_bps: number };
+    confidence: { score: number; label: string };
+    reasoning: string;
+  };
   candidates: RouteCandidate[];
   reasoning: string;
 }
@@ -128,7 +133,7 @@ export async function fetchQuote(token: string, amount: number, source = 'sdk'):
 }
 
 export async function fetchRoute(token: string, amount: number, tier = 'sdk'): Promise<ResolvedRoute> {
-  const res = await fetch(`${API_URL}/v1/route?token=${encodeURIComponent(token)}&amount=${amount}&tier=${tier}`);
+  const res = await fetch(`${API_URL}/v1/vte?token=${encodeURIComponent(token)}&amount=${amount}&source=${tier}`);
   if (!res.ok) throw new Error('Failed to fetch route');
   return res.json();
 }

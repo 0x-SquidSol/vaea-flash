@@ -142,25 +142,29 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
   ]
 }`} lang="bash" />
 
-    <h2 id="route" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/route</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Resolve the <strong>optimal flash loan route</strong> for any supported token. The Smart Router evaluates all direct paths across lending protocols, then selects the cheapest feasible option.</p>
-    <Code code={`curl "https://api.vaea.fi/v1/route?token=SOL&amount=50000&tier=sdk&max_fee_bps=20"
+    <h2 id="vte" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/vte</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Resolve the <strong>optimal flash loan route</strong> via the Truth Engine. Evaluates all direct paths across lending protocols, scores confidence, and selects the cheapest feasible option.</p>
+    <Code code={`curl "https://api.vaea.fi/v1/vte?token=SOL&amount=50000&source=sdk"
 
 // Response:
 {
   "token_symbol": "SOL",
   "token_mint": "So11111111111111111111111111111111111111112",
   "amount": 50000,
-  "strategy": "direct",
-  "reasoning": "Direct from marginfi — cheapest source with sufficient liquidity",
+  "amount_usd": 4200000,
+  "best_route": {
+    "strategy": { "type": "direct", "protocol": "marginfi", "available": 391413.79 },
+    "breakdown": { "protocol_bps": 0, "vaea_bps": 2, "gas_bps": 0, "total_bps": 2 },
+    "confidence": { "score": 1.0, "label": "high" },
+    "reasoning": "Direct borrow from marginfi — 2 bps total (0 protocol + 2 VAEA). 37815.30 SOL available (confidence: 100%)."
+  },
   "candidates": [
     {
-      "route_type": "direct",
+      "strategy_type": "direct",
       "protocol": "marginfi",
-      "total_fee_bps": 2,
+      "total_cost_bps": 2,
       "feasible": true,
-      "sufficient_liquidity": true,
-      "available_liquidity": 50000.0
+      "available_liquidity": 37815.30
     }
   ]
 }`} lang="bash" />
