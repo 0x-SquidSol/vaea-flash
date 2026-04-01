@@ -239,20 +239,67 @@ export default function FlashDashboard() {
                 </div>
               </div>
 
-              {/* Quick amounts */}
-              <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-                {['100', '1000', '10000', '100000'].map(a => (
-                  <button key={a} onClick={() => setSimAmount(a)} style={{
-                    flex: 1, padding: '7px 0', borderRadius: 10,
-                    border: simAmount === a ? '1.5px solid var(--emerald)' : '1px solid var(--border)',
-                    background: simAmount === a ? 'var(--vaea-accent-light)' : 'transparent',
-                    color: simAmount === a ? 'var(--emerald)' : 'var(--text-2)',
-                    fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.15s',
-                  }}>
-                    {formatAmount(Number(a), 0)}
-                  </button>
-                ))}
-              </div>
+              {/* Capacity-aware quick amounts */}
+              {(() => {
+                // Sum capacity across all protocol entries for this token
+                const cap = tokens.filter(t => t.symbol === simToken).reduce((s, t) => s + t.max_amount, 0);
+                const amt = parseFloat(simAmount) || 0;
+                const pct = cap > 0 ? Math.min(100, (amt / cap) * 100) : 0;
+                const overCap = amt > cap && cap > 0;
+                const presets = cap > 0
+                  ? [
+                      { label: '10%', value: Math.floor(cap * 0.1) },
+                      { label: '25%', value: Math.floor(cap * 0.25) },
+                      { label: '50%', value: Math.floor(cap * 0.5) },
+                      { label: 'MAX', value: Math.floor(cap) },
+                    ]
+                  : [
+                      { label: '100', value: 100 },
+                      { label: '1K', value: 1000 },
+                      { label: '10K', value: 10000 },
+                      { label: '100K', value: 100000 },
+                    ];
+                return (
+                  <>
+                    <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+                      {presets.map(p => (
+                        <button key={p.label} onClick={() => setSimAmount(String(p.value))} style={{
+                          flex: 1, padding: '7px 0', borderRadius: 10,
+                          border: Number(simAmount) === p.value ? '1.5px solid var(--emerald)' : '1px solid var(--border)',
+                          background: Number(simAmount) === p.value ? 'var(--vaea-accent-light)' : 'transparent',
+                          color: Number(simAmount) === p.value ? 'var(--emerald)' : 'var(--text-2)',
+                          fontWeight: 700, fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.15s',
+                        }}>
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                    {/* Capacity usage bar */}
+                    {cap > 0 && (
+                      <div style={{ marginBottom: 16 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                          <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Capacity Usage</span>
+                          <span style={{ fontSize: '0.65rem', fontWeight: 700, color: overCap ? '#FF718F' : 'var(--text-2)' }}>
+                            {formatAmount(amt)} / {formatAmount(cap)} {simToken}
+                          </span>
+                        </div>
+                        <div style={{ height: 4, borderRadius: 2, background: 'var(--border)', overflow: 'hidden' }}>
+                          <div style={{
+                            width: `${Math.min(pct, 100)}%`, height: '100%', borderRadius: 2,
+                            background: overCap ? '#FF718F' : pct > 80 ? '#FF9060' : '#29C1A2',
+                            transition: 'width 0.3s ease, background 0.3s ease',
+                          }} />
+                        </div>
+                        {overCap && (
+                          <div style={{ fontSize: '0.62rem', color: '#FF718F', fontWeight: 700, marginTop: 3 }}>
+                            ⚠ Amount exceeds total available liquidity ({formatAmount(cap)} {simToken})
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
               {/* Route Result */}
               {simLoading ? (
@@ -289,109 +336,113 @@ export default function FlashDashboard() {
                     </div>
                   </div>
 
-                  {/* ═══ Best Route Card ═══ */}
+                  {/* ═══ Best Route — Visual ═══ */}
                   <div style={{ background: 'linear-gradient(135deg, #29C1A208, #29C1A203)', borderRadius: 16, padding: '16px 18px', border: '1.5px solid #29C1A230' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                      <span style={{ color: '#29C1A2', fontWeight: 900, fontSize: '1rem' }}>★</span>
-                      <span style={{ fontWeight: 800, fontSize: '0.88rem', flex: 1 }}>
-                        {isMultiSource ? 'Split across protocols' : (bestProto.replace(/_/g, ' '))}
-                      </span>
-                      <span style={{ fontWeight: 900, fontSize: '1.15rem', color: '#29C1A2', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
-                        {br?.breakdown?.total_bps ?? 0}<span style={{ fontSize: '0.7rem', fontWeight: 700 }}> bps</span>
+                    {/* Header: total cost prominent */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ color: '#29C1A2', fontWeight: 900, fontSize: '1rem' }}>★</span>
+                        <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>
+                          {isMultiSource ? 'Multi-Source Route' : 'Direct Route'}
+                        </span>
+                      </div>
+                      <span style={{ fontWeight: 900, fontSize: '1.2rem', color: '#29C1A2', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
+                        {br?.breakdown?.total_bps ?? 0}<span style={{ fontSize: '0.65rem', fontWeight: 700, marginLeft: 2 }}>bps total</span>
                       </span>
                     </div>
 
-                    {/* Multi-source split legs */}
-                    {isMultiSource && br?.strategy?.legs && (
-                      <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
-                        {br.strategy.legs.map((leg: any, i: number) => (
-                          <div key={i} style={{ flex: 1, minWidth: 100, background: 'white', borderRadius: 10, padding: '8px 12px', border: '1px solid var(--border)' }}>
-                            <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', marginBottom: 2 }}>{leg.protocol.replace(/_/g, ' ')}</div>
-                            <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>{formatAmount(leg.amount)} {simToken}</div>
+                    {/* Protocol breakdown — visual rows for each candidate */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
+                      {candidates.map((c, i) => {
+                        const isSelected = i === 0 && c.feasible;
+                        const isUsedInSplit = isMultiSource && br?.strategy?.legs?.some((l: any) => l.protocol === c.protocol);
+                        const isUsed = isSelected || isUsedInSplit;
+                        const liqPct = Math.max(6, (c.available_liquidity / maxLiq) * 100);
+                        const hasEnough = c.available_liquidity >= Number(simAmount);
+                        // For multi-source, find the leg amount for this protocol
+                        const legAmount = isMultiSource ? br?.strategy?.legs?.find((l: any) => l.protocol === c.protocol)?.amount : (isSelected ? Number(simAmount) : 0);
+
+                        return (
+                          <div key={i} style={{
+                            padding: '10px 14px', borderRadius: 12,
+                            background: isUsed ? '#29C1A208' : 'white',
+                            border: isUsed ? '1.5px solid #29C1A225' : '1px solid var(--border)',
+                            transition: 'all 0.2s ease',
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                {isUsed ? (
+                                  <span style={{ width: 18, height: 18, borderRadius: 6, background: '#29C1A2', color: 'white', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
+                                ) : (
+                                  <span style={{ width: 18, height: 18, borderRadius: 6, border: '1.5px solid var(--border)', background: 'white' }} />
+                                )}
+                                <span style={{ fontWeight: 700, fontSize: '0.82rem', color: isUsed ? 'var(--text)' : 'var(--text-2)' }}>
+                                  {c.protocol.replace(/_/g, ' ')}
+                                </span>
+                                {c.strategy_type === 'multi_source' && (
+                                  <span style={{ fontSize: '0.5rem', fontWeight: 700, background: '#823FFF15', color: '#823FFF', padding: '1px 5px', borderRadius: 5 }}>SPLIT</span>
+                                )}
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {isUsed && legAmount ? (
+                                  <span style={{ fontWeight: 800, fontSize: '0.78rem', color: '#29C1A2' }}>
+                                    {formatAmount(legAmount)} {simToken}
+                                  </span>
+                                ) : !c.feasible ? (
+                                  <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#FF718F' }}>Insufficient</span>
+                                ) : null}
+                              </div>
+                            </div>
+                            {/* Liquidity bar */}
+                            <div style={{ position: 'relative', height: 6, borderRadius: 3, background: '#00000006', overflow: 'hidden' }}>
+                              <div style={{
+                                height: '100%', borderRadius: 3, width: `${liqPct}%`,
+                                background: isUsed ? '#29C1A2' : hasEnough ? '#823FFF40' : '#FF718F30',
+                                transition: 'width 0.3s ease',
+                              }} />
+                              {/* Amount marker on the bar */}
+                              {c.available_liquidity > 0 && Number(simAmount) > 0 && (
+                                <div style={{
+                                  position: 'absolute', top: -1, height: 8, width: 2, borderRadius: 1,
+                                  background: isUsed ? '#29C1A2' : 'var(--text-3)',
+                                  left: `${Math.min(98, Math.max(2, (Number(simAmount) / maxLiq) * 100))}%`,
+                                  transition: 'left 0.3s ease',
+                                }} />
+                              )}
+                            </div>
+                            <div style={{ fontSize: '0.6rem', color: 'var(--text-3)', fontWeight: 600, marginTop: 3 }}>
+                              {formatAmount(c.available_liquidity)} {simToken} available
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Compact fee + confidence row */}
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <div style={{ display: 'flex', gap: 1, borderRadius: 8, overflow: 'hidden', background: 'var(--border)', flex: 1 }}>
+                        {[
+                          { label: 'Protocol', value: br?.breakdown?.protocol_fee_bps ?? 0 },
+                          { label: 'VAEA', value: br?.breakdown?.vaea_fee_bps ?? 0 },
+                          { label: 'Gas', value: br?.breakdown?.gas_bps ?? 0 },
+                        ].map(item => (
+                          <div key={item.label} style={{ flex: 1, background: 'white', padding: '5px 4px', textAlign: 'center' }}>
+                            <div style={{ fontSize: '0.48rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{item.label}</div>
+                            <div style={{ fontWeight: 800, fontSize: '0.72rem', color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>
+                              {item.value === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{item.value}<span style={{ fontSize: '0.5rem' }}> bps</span></>}
+                            </div>
                           </div>
                         ))}
                       </div>
-                    )}
-
-                    {/* Cost breakdown — only show when there's fee variety worth displaying */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, borderRadius: 10, overflow: 'hidden', background: 'var(--border)' }}>
-                      {[
-                        { label: 'Protocol', value: br?.breakdown?.protocol_fee_bps ?? 0, hint: 'Lending fee' },
-                        { label: 'VAEA', value: br?.breakdown?.vaea_fee_bps ?? 0, hint: 'Platform fee' },
-                        { label: 'Est. Gas', value: br?.breakdown?.gas_bps ?? 0, hint: '~$0.001' },
-                      ].map((item) => (
-                        <div key={item.label} style={{ background: 'white', padding: '8px 6px', textAlign: 'center' }}>
-                          <div style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{item.label}</div>
-                          <div style={{ fontWeight: 800, fontSize: '0.82rem', color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>
-                            {item.value === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{item.value} <span style={{ fontSize: '0.55rem' }}>bps</span></>}
-                          </div>
+                      {/* Confidence mini */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', background: 'white', borderRadius: 8, border: '1px solid var(--border)' }}>
+                        <div style={{ width: 40, height: 4, borderRadius: 2, background: '#00000008' }}>
+                          <div style={{ width: `${confScore * 100}%`, height: '100%', borderRadius: 2, background: confColor }} />
                         </div>
-                      ))}
-                    </div>
-
-                    {/* Confidence */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-                      <span style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', minWidth: 65 }}>Confidence</span>
-                      <div style={{ flex: 1, height: 4, borderRadius: 2, background: '#00000008' }}>
-                        <div style={{ width: `${confScore * 100}%`, height: '100%', borderRadius: 2, background: confColor, transition: 'width 0.4s ease' }} />
+                        <span style={{ fontSize: '0.65rem', fontWeight: 800, color: confColor }}>{(confScore * 100).toFixed(0)}%</span>
                       </div>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: confColor, minWidth: 55, textAlign: 'right' }}>{(confScore * 100).toFixed(0)}% {confLabel}</span>
                     </div>
                   </div>
-
-                  {/* ═══ All Candidates — visual comparison ═══ */}
-                  {candidates.length > 1 && (
-                    <div>
-                      <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
-                        Compared {candidates.length} Routes
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {candidates.map((c, i) => {
-                          const isWinner = i === 0 && c.feasible;
-                          const liqPct = Math.max(4, (c.available_liquidity / maxLiq) * 100);
-                          const hasEnough = c.available_liquidity >= Number(simAmount);
-                          return (
-                            <div key={i} style={{
-                              padding: '10px 14px', borderRadius: 12,
-                              background: isWinner ? '#29C1A206' : 'var(--bg)',
-                              border: isWinner ? '1.5px solid #29C1A225' : '1px solid transparent',
-                            }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                  {isWinner && <span style={{ color: '#29C1A2', fontWeight: 900, fontSize: '0.75rem' }}>★</span>}
-                                  <span style={{ fontWeight: 700, fontSize: '0.8rem' }}>{c.protocol.replace(/_/g, ' ')}</span>
-                                  {c.strategy_type === 'multi_source' && (
-                                    <span style={{ fontSize: '0.55rem', fontWeight: 700, background: '#823FFF15', color: '#823FFF', padding: '1px 6px', borderRadius: 6 }}>SPLIT</span>
-                                  )}
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                  {c.total_cost_bps !== (br?.breakdown?.total_bps ?? 0) && (
-                                    <span style={{ fontWeight: 800, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums', color: 'var(--text-2)' }}>
-                                      {c.total_cost_bps} bps
-                                    </span>
-                                  )}
-                                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: c.feasible ? '#29C1A2' : '#FF718F' }}>
-                                    {c.feasible ? '✓' : '✗'}
-                                  </span>
-                                </div>
-                              </div>
-                              {/* Liquidity bar */}
-                              <div style={{ height: 3, borderRadius: 2, background: '#00000006', marginBottom: 3 }}>
-                                <div style={{
-                                  height: '100%', borderRadius: 2, width: `${liqPct}%`,
-                                  background: isWinner ? '#29C1A2' : hasEnough ? '#823FFF60' : '#FF718F40',
-                                  transition: 'width 0.3s ease',
-                                }} />
-                              </div>
-                              <div style={{ fontSize: '0.62rem', color: 'var(--text-3)' }}>
-                                {formatAmount(c.available_liquidity)} {simToken} available
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
 
                 </div>
                 );
