@@ -375,9 +375,9 @@ export default function FlashDashboard() {
                           const isUsed = isMulti
                             ? selectedLegs?.some(l => l.protocol === proto)
                             : selectedProto === proto;
-                          const barW = Math.max(3, (liq / maxLiq) * 100);
-                          const hasEnough = liq >= Number(simAmount);
                           const legAmt = isMulti ? selectedLegs?.find(l => l.protocol === proto)?.amount : (isUsed ? Number(simAmount) : undefined);
+                          const barW = legAmt !== undefined && liq > 0 ? Math.max(3, (legAmt / liq) * 100) : (isUsed ? 100 : 3);
+                          const hasEnough = liq >= Number(simAmount);
 
                           return (
                             <div key={proto} style={{ opacity: isUsed ? 1 : 0.55 }}>
@@ -434,7 +434,11 @@ export default function FlashDashboard() {
                           <div key={f.label}>
                             <div style={{ fontSize: '0.5rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{f.label}</div>
                             <div style={{ fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }}>
-                              {f.val === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{f.val} bps</>}
+                              {f.label === 'Gas' ? (
+                                f.val === 0 ? <span style={{ color: 'var(--text-3)' }}>&lt; 1 bps</span> : <>{f.val} bps</>
+                              ) : (
+                                f.val === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{f.val} bps</>
+                              )}
                             </div>
                           </div>
                         ))}

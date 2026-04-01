@@ -364,9 +364,9 @@ export default function TokenPage() {
                             const isUsed = isMulti
                               ? selectedLegs?.some(l => l.protocol === proto)
                               : selectedProto === proto;
-                            const barW = Math.max(3, (liq / maxLiq) * 100);
-                            const hasEnough = liq >= Number(amount);
                             const legAmt = isMulti ? selectedLegs?.find(l => l.protocol === proto)?.amount : (isUsed ? Number(amount) : undefined);
+                            const barW = legAmt !== undefined && liq > 0 ? Math.max(3, (legAmt / liq) * 100) : (isUsed ? 100 : 3);
+                            const hasEnough = liq >= Number(amount);
 
                             return (
                               <div key={proto} style={{ opacity: isUsed ? 1 : 0.55 }}>
@@ -405,7 +405,11 @@ export default function TokenPage() {
                             <div key={f.label}>
                               <div style={{ fontSize: '0.45rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>{f.label}</div>
                               <div style={{ fontWeight: 800, fontSize: '0.72rem', fontVariantNumeric: 'tabular-nums' }}>
-                                {f.val === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{f.val} bps</>}
+                                {f.label === 'Gas' ? (
+                                  f.val === 0 ? <span style={{ color: 'var(--text-3)' }}>&lt; 1 bps</span> : <>{f.val} bps</>
+                                ) : (
+                                  f.val === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{f.val} bps</>
+                                )}
                               </div>
                             </div>
                           ))}
