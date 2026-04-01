@@ -286,7 +286,7 @@ export default function FlashDashboard() {
                     Top Routes
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {simRoute.candidates.slice(0, 5).map((c, i) => {
+                    {(simRoute.candidates || []).slice(0, 5).map((c, i) => {
                       const isWinner = i === 0 && c.feasible;
                       return (
                         <div key={i} style={{

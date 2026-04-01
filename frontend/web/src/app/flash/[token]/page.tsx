@@ -271,10 +271,10 @@ export default function TokenPage() {
 
                   {/* All candidates */}
                   <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
-                    {route.candidates.length} Candidates Evaluated
+                    {(route.candidates || []).length} Candidates Evaluated
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 320, overflowY: 'auto' }}>
-                    {route.candidates.map((c, i) => {
+                    {(route.candidates || []).map((c, i) => {
                       const isWinner = i === 0 && c.feasible;
                       const barWidth = Math.max(4, Math.min(100, (c.available_liquidity / (route.candidates[0]?.available_liquidity || 1)) * 100));
                       return (
