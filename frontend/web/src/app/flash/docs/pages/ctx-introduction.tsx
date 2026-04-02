@@ -69,6 +69,6 @@ export default function CtxIntroduction() {
       ['crates.io publication', <Tag color="orange">Post-mainnet</Tag>],
     ]} />
 
-    <Callout type="tip">Program ID (devnet): <code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code>. The crate source is available in the <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>VAEA monorepo</a>.</Callout>
+    <Callout type="tip">Program ID (devnet): <code>VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b</code>. The crate source is available in the <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>VAEA monorepo</a>.</Callout>
   </>);
 }

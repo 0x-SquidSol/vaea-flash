@@ -69,7 +69,7 @@ export default function RestApi() {
 {
   "prefix_instructions": [
     {
-      "program_id": "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E",
+      "program_id": "VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b",
       "data": "BASE64_ENCODED...",
       "accounts": [
         { "pubkey": "...", "is_signer": true, "is_writable": true }
@@ -106,7 +106,7 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
   "components": {
     "redis": { "status": "ok" },
     "scanner": { "status": "ok", "cache_age_ms": 1200 },
-    "program": { "status": "ok", "program_id": "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E" }
+    "program": { "status": "ok", "program_id": "VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b" }
   },
   "sources": {
     "marginfi": { "status": "ok" },

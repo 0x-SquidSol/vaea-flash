@@ -209,7 +209,7 @@ With CPI flash loan verification:         With VAEA CTX (No-CPI):
 | 97 | 1 | bump | PDA bump seed |
 | 98 | 1 | version | Schema version (currently 1) |
 
-PDA seeds: `["flash", payer, token_mint]`. Only the VAEA program (`HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E`) can create this account.
+PDA seeds: `["flash", payer, token_mint]`. Only the VAEA program (`VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b`) can create this account.
 
 ### Why Only VAEA Creates This PDA
 
@@ -458,7 +458,7 @@ main();
 ## Devnet
 
 ```
-Program ID:  HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E
+Program ID:  VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
 ALT:         DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH3XpR2XEuXNJr
 Mainnet:     April 2026
 ```

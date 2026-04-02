@@ -52,7 +52,7 @@ export default function CtxReference() {
 
     <h2 id="constants" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Constants</h2>
     <Code code={`// VAEA Program ID
-pub const VAEA_PROGRAM_ID: Pubkey = pubkey!("HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E");
+pub const VAEA_PROGRAM_ID: Pubkey = pubkey!("VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b");
 
 // FlashState PDA seeds prefix
 pub const FLASH_SEED: &[u8] = b"flash";

@@ -100,7 +100,7 @@ print(f"Flash loan executed: {ixs.signature}")`}
 
     <h2 id="devnet" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Devnet Testing</h2>
     <Callout type="warn">VAEA Flash is currently deployed on <strong>Solana Devnet</strong>. Mainnet launch is planned for <strong>April 2026</strong>.</Callout>
-    <Code code={`// Program ID (devnet): HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E
+    <Code code={`// Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
 // Program ID (mainnet): Coming April 2026
 
 // Get devnet SOL from faucet first:

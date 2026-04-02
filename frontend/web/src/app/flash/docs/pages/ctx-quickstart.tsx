@@ -117,7 +117,7 @@ await flash.executeLocal({
     </p>
 
     <Callout type="info">
-      <strong>Program ID (devnet):</strong> <code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code><br />
+      <strong>Program ID (devnet):</strong> <code>VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b</code><br />
       <strong>ALT:</strong> <code>DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH3XpR2XEuXNJr</code>
     </Callout>
   </>);

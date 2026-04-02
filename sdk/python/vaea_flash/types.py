@@ -11,7 +11,7 @@ from pydantic import BaseModel
 # ═══════════════════════════════════════════════════════════
 
 VAEA_API_URL = "https://api.vaea.fi"
-VAEA_PROGRAM_ID = "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E"
+VAEA_PROGRAM_ID = "VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b"
 
 SUPPORTED_TOKENS = [
     # Direct routes

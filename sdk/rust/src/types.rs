@@ -222,7 +222,7 @@ pub struct BorrowParams {
 // ═══════════════════════════════════════════════════════════
 
 pub const VAEA_API_URL: &str = "https://api.vaea.fi";
-pub const VAEA_PROGRAM_ID: &str = "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E";
+pub const VAEA_PROGRAM_ID: &str = "VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b";
 
 /// Pre-loaded Address Lookup Table with VAEA fixed accounts.
 /// Saves ~124 bytes per transaction by compressing 4 account addresses.

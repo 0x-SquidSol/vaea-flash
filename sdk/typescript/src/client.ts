@@ -610,7 +610,7 @@ export class VaeaFlash {
       throw new VaeaError('API_ERROR', 'Connection is required for readFlashState().');
     }
 
-    const PROGRAM = new PublicKey('HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E');
+    const PROGRAM = new PublicKey('VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b');
 
     const [flashStatePda] = PublicKey.findProgramAddressSync(
       [Buffer.from('flash'), payer.toBuffer(), tokenMint.toBuffer()],

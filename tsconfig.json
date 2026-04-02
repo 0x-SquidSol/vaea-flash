@@ -11,6 +11,13 @@
     "outDir": "./dist"
   },
   "include": [
+    "sdk/**/*.ts",
+    "examples/**/*.ts",
     "tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "frontend"
   ]
 }

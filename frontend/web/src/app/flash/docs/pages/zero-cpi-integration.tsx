@@ -169,7 +169,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
       <strong>PDA seeds:</strong> <code>[&quot;flash&quot;, payer.key(), token_mint.key()]</code>
     </p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.88rem' }}>
-      <strong>Program ID:</strong> <code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code> (devnet). Only this program can create the FlashState PDA.
+      <strong>Program ID:</strong> <code>VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b</code> (devnet). Only this program can create the FlashState PDA.
     </p>
 
     {/* ── Why only VAEA ── */}
@@ -244,7 +244,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
     </p>
 
     <Callout type="tip">
-      Ready to integrate? The <code>vaea-flash-ctx</code> crate is available in the <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>VAEA monorepo</a>. Mainnet deployment: April 2026. Program ID (devnet): <code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code>.
+      Ready to integrate? The <code>vaea-flash-ctx</code> crate is available in the <a href="https://github.com/vaea-protocol/vaea-flash" style={{color:'var(--emerald)'}}>VAEA monorepo</a>. Mainnet deployment: April 2026. Program ID (devnet): <code>VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b</code>.
     </Callout>
   </>);
 }

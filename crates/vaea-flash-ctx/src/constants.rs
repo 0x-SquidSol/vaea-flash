@@ -1,7 +1,7 @@
 use solana_program::pubkey::Pubkey;
 
 /// VAEA Flash program ID (devnet + mainnet)
-pub const VAEA_PROGRAM_ID: Pubkey = solana_program::pubkey!("HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E");
+pub const VAEA_PROGRAM_ID: Pubkey = solana_program::pubkey!("VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b");
 
 /// PDA seed prefix for FlashState accounts
 pub const FLASH_STATE_SEED: &[u8] = b"flash";

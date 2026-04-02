@@ -244,7 +244,7 @@ export interface BorrowParams {
 // ═══════════════════════════════════════════════════════════
 
 export const VAEA_API_URL = 'https://api.vaea.fi';
-export const VAEA_PROGRAM_ID = new PublicKey('HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E');
+export const VAEA_PROGRAM_ID = new PublicKey('VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b');
 
 /**
  * Pre-loaded Address Lookup Table with VAEA fixed accounts:

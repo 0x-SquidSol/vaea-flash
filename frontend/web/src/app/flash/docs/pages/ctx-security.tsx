@@ -21,7 +21,7 @@ export default function CtxSecurity() {
 
     <h2 id="forgery" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Can the FlashState PDA Be Forged?</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      <strong>No.</strong> On Solana, only a program can modify accounts it owns. The FlashState PDA is owned by the VAEA program (<code>HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E</code>). A malicious program cannot:
+      <strong>No.</strong> On Solana, only a program can modify accounts it owns. The FlashState PDA is owned by the VAEA program (<code>VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b</code>). A malicious program cannot:
     </p>
     <div style={{ paddingLeft: 24, marginBottom: 24 }}>
       <p style={{ color: 'var(--text-2)', lineHeight: 1.8, fontSize: '0.88rem' }}>

@@ -26,7 +26,7 @@ export default function FAQ() {
 
     <h2 id="devnet" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Can I use devnet?</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Yes! VAEA Flash is deployed on Solana Devnet.</p>
-    <Code code={`Program ID (devnet): HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E
+    <Code code={`Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
 Program ID (mainnet): Coming April 2026
 
 // Connect to devnet:
