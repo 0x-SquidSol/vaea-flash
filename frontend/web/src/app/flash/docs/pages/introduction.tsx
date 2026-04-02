@@ -4,12 +4,12 @@ import { DocTable, Tag } from '../components/DocTable';
 
 export default function Introduction() {
   return (<>
-    <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em', lineHeight: 1.15 }}>VAEA Flash — Zero-CPI Flash Loans</h1>
+    <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em', lineHeight: 1.15 }}>VAEA Flash — Flash Loan SDK</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>
-      VAEA Flash is the <strong>lightest flash loan aggregator on Solana</strong>. Borrow any SPL token in a <strong>single atomic transaction</strong>, with the lightest footprint possible: <Tag>99 bytes</Tag> of state, <Tag color="purple">5 accounts</Tag> per IX, <Tag color="coral">~25K CU</Tag>.
+      VAEA Flash is a <strong>Smart Router SDK</strong> that aggregates <strong>Marginfi, Kamino and Jupiter Lend</strong> into a single flash loan interface. One line of code, 60+ tokens, automatic protocol selection.
     </p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>
-      One SDK call. Any token. From <Tag>0.02%</Tag> fee (SDK tier). ~<Tag color="purple">100ms</Tag> latency. Zero CPI consumed.
+      The SDK builds transactions locally in <Tag color="purple">~91µs</Tag> (Turbo Mode), picks the cheapest protocol, handles retries, and supports Jito bundles. Fee: <Tag>0.02%</Tag> flat on top of protocol fees.
     </p>
 
     <Code code={`const sig = await flash.executeLocal({
@@ -21,40 +21,44 @@ export default function Introduction() {
   },
 });`} lang="typescript" />
 
-    <h2 id="why" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Why VAEA Flash</h2>
+    <h2 id="why" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Mainnet-Verified Numbers</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      Simulated against mainnet RPC (April 2, 2026). Marginfi is protocol-paused — VAEA auto-routes to Kamino/JupLend.
+    </p>
     <DocTable
-      headers={['Metric', 'VAEA Flash', 'Others']}
+      headers={['Configuration', 'TX Size', 'CU Cost', 'Accounts', 'IX', 'Protocol Fee', 'Status']}
       rows={[
-        ['State size', <Tag>99 B</Tag>, '1,500 — 4,000 B'],
-        ['Accounts / IX', <Tag>5</Tag>, '11'],
-        ['CU per IX', <Tag>~25K</Tag>, '50K — 80K'],
-        ['CPI consumed', <Tag color="coral">0 ✨</Tag>, '1-2 levels'],
-        ['Multi-source', <Tag>✅</Tag>, '❌'],
-        ['SDK features', <Tag color="purple">11</Tag>, '1'],
-        ['Fee', <Tag>2 bps (SDK)</Tag>, '0'],
+        [<strong>Kamino (solo)</strong>, <Tag>345 B</Tag>, <Tag>75K</Tag>, '12', '3', '0.1 bps', <Tag>✅ Active</Tag>],
+        [<strong>Jupiter Lend (solo)</strong>, <Tag>352 B</Tag>, <Tag>126K</Tag>, '16', '3', '0 bps', <Tag>✅ Active</Tag>],
+        [<strong>Marginfi (solo)</strong>, '406 B', '—', '13', '5', '0 bps', <Tag color="coral">⏸ Paused</Tag>],
+        [<strong>Kamino + JupLend</strong>, <Tag>452 B</Tag>, <Tag>206K</Tag>, '22', '5', '0.1 bps', <Tag>✅ Active</Tag>],
+        ['Marginfi + Kamino', '507 B', '—', '20', '7', '0 bps', <Tag color="coral">⏸ Paused</Tag>],
+        ['Marginfi + JupLend', '514 B', '—', '24', '7', '0 bps', <Tag color="coral">⏸ Paused</Tag>],
+        [<strong>Triple (all 3)</strong>, '614 B', '—', '30', '9', '0.1 bps', <Tag color="coral">⏸ Paused</Tag>],
       ]}
     />
+    <Callout type="info">VAEA adds <strong>2 bps flat</strong> on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and 11 built-in SDK features. CU shown is the total TX cost including the underlying protocol.</Callout>
 
     <h2 id="features" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>11 SDK Features</h2>
     <DocTable
       headers={['Feature', 'Description']}
       rows={[
-        [<strong>60+ Direct Tokens</strong>, 'Dynamically discovered from Marginfi + Kamino + Jupiter Lend. Smart Router picks cheapest path across all 3 protocols'],
-        [<strong>Zero-CPI</strong>, 'FlashState PDA readable by any program — zero CPI depth consumed (~2K CU)'],
-        [<strong>Turbo Mode</strong>, 'Build instructions locally in 0.1ms — zero HTTP, zero API'],
-        [<strong>executeSmart()</strong>, 'Smart Router evaluates ALL paths — direct across 3 protocols — picks cheapest source or splits liquidity'],
-        [<strong>readFlashState()</strong>, 'Read FlashState PDA on-chain for composability'],
-        [<strong>Jito Bundles</strong>, 'Private bundles via Block Engine — invisible to MEV bots'],
+        [<strong>Smart Router</strong>, 'Compares all 3 protocols, picks the cheapest path. Splits across sources when needed'],
+        [<strong>60+ Tokens</strong>, 'Dynamically discovered from Marginfi + Kamino + Jupiter Lend'],
+        [<strong>Turbo Mode</strong>, 'Build instructions locally in ~91µs — zero HTTP, zero API dependency'],
+        [<strong>executeSmart()</strong>, 'Auto-routed execution — evaluates all paths, picks cheapest or splits'],
+        [<strong>Jito Bundles</strong>, 'Private MEV-protected execution via Block Engine'],
         [<strong>Smart Retry</strong>, 'Automatic retry with escalating priority fees — only retries transient errors'],
-        [<strong>Simulation</strong>, 'Dry-run against live state — no SOL spent, zero risk'],
-        [<strong>Multi-Token Flash</strong>, 'Borrow 2-4 different tokens in a single atomic transaction'],
-        [<strong>Fee Guard</strong>, 'Set max fee limit — SDK auto-rejects if cost exceeds threshold'],
-        [<strong>Warm Cache</strong>, 'Pre-compute PDAs and ALT at boot for instant calls'],
+        [<strong>Simulation</strong>, 'Dry-run via simulateTransaction — zero cost on failure'],
+        [<strong>Multi-Token Flash</strong>, 'Borrow 2-4 different tokens atomically in one TX (nested sandwich)'],
+        [<strong>Profitability Check</strong>, 'isProfitable() — factors VAEA fee, gas, Jito tip, priority fee'],
+        [<strong>Fee Guard</strong>, 'maxFeeBps — auto-rejects if total cost exceeds your threshold'],
+        [<strong>Warm Cache</strong>, 'Pre-warm capacity data at boot — getCapacity() returns instantly'],
       ]}
     />
 
     <h2 id="packages" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Packages</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA ships <strong>3 client SDKs</strong> (for bots, apps, scripts) + <strong>1 on-chain crate</strong> (for Solana programs that want to verify flash loan context without CPI).</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA ships <strong>3 client SDKs</strong> for building and sending flash loan transactions:</p>
     <DocTable
       headers={['Package', 'Registry', 'Install', 'Usage']}
       rows={[
@@ -63,14 +67,7 @@ export default function Introduction() {
         [<strong>vaea-flash</strong>, <Tag color="purple">PyPI</Tag>, <code>pip install vaea-flash</code>, 'Python SDK — scripts, data science'],
       ]}
     />
-    <p style={{ color: 'var(--text-3)', fontSize: '0.78rem', fontWeight: 600, marginTop: 16, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>On-Chain Integration</p>
-    <DocTable
-      headers={['Crate', 'Registry', 'Install', 'Usage']}
-      rows={[
-        [<strong>vaea-flash-ctx</strong>, <Tag color="coral">crates.io</Tag>, <code>vaea-flash-ctx = "0.1"</code>, 'Zero-CPI verification — read FlashState PDA from your Solana program, 0 CPI consumed'],
-      ]}
-    />
-    <Callout type="info">The 3 SDKs are <strong>client-side</strong> — they build and send transactions. The <code>vaea-flash-ctx</code> crate is <strong>on-chain</strong> — it lets your Solana program verify a VAEA flash loan is active without a CPI call. Different tools, complementary purposes.</Callout>
+    <Callout type="tip">If you{"'"} re a <strong>protocol developer</strong> building a Solana program that needs to verify flash loans, see the <a href="/flash/docs/ctx-introduction" style={{color:'var(--emerald)'}}>CTX No-CPI documentation</a> instead.</Callout>
 
     <h2 id="audiences" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Who Is It For</h2>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 24 }}>

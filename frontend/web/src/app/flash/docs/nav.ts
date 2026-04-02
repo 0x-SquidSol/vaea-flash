@@ -13,7 +13,10 @@ export interface NavGroup {
   pages: DocPage[];
 }
 
-export const NAV: NavGroup[] = [
+export type DocTrack = 'sdk' | 'ctx';
+
+/* ── SDK Track — Flash Loan Aggregator ── */
+export const SDK_NAV: NavGroup[] = [
   {
     title: 'Getting Started',
     pages: [
@@ -34,8 +37,6 @@ export const NAV: NavGroup[] = [
         headings: [{ id: 'how', label: 'How Routing Works', level: 2 }, { id: 'priority', label: 'Protocol Priority', level: 2 }, { id: 'fallback', label: 'Fallback Behavior', level: 2 }] },
       { slug: 'fees', title: 'Fees & Pricing', description: 'Flat 2 bps (0.02%) for all tiers — SDK, UI, Protocol', icon: '💰',
         headings: [{ id: 'tiers', label: 'Fee Tiers', level: 2 }, { id: 'on-chain', label: 'On-Chain Logic', level: 2 }, { id: 'calculator', label: 'Fee Calculator', level: 2 }, { id: 'direct-example', label: 'Direct Route Example', level: 2 }, { id: 'comparison', label: 'Fee Comparison', level: 2 }] },
-      { slug: 'zero-cpi-integration', title: 'Zero-CPI Integration', description: 'Protocol-level flash loan verification — 0 CPI consumed, ~2K CU', icon: '🔌',
-        headings: [{ id: 'overview', label: 'Overview', level: 2 }, { id: 'problem', label: 'The Problem', level: 2 }, { id: 'solution', label: 'Zero-CPI Pattern', level: 2 }, { id: 'cpi-budget', label: 'CPI Depth Comparison', level: 2 }, { id: 'usage', label: 'Integration Example', level: 2 }] },
     ],
   },
   {
@@ -87,5 +88,49 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/* ── CTX Track — Zero-CPI Protocol Verification ── */
+export const CTX_NAV: NavGroup[] = [
+  {
+    title: 'Getting Started',
+    pages: [
+      { slug: 'ctx-introduction', title: 'Introduction', description: 'What is CTX No-CPI — zero-CPI flash loan verification for Solana protocols', icon: '📖',
+        headings: [{ id: 'why', label: 'Why CTX Exists', level: 2 }, { id: 'how', label: 'How It Works', level: 2 }, { id: 'what-you-get', label: 'What verify() Returns', level: 2 }, { id: 'packages', label: 'Package', level: 2 }, { id: 'status', label: 'Status', level: 2 }] },
+      { slug: 'ctx-quickstart', title: 'Quick Start', description: 'Add flash loan verification to your program in 3 steps', icon: '🚀',
+        headings: [{ id: 'install', label: '1. Install', level: 2 }, { id: 'accounts', label: '2. Add Accounts', level: 2 }, { id: 'verify', label: '3. Call verify()', level: 2 }, { id: 'tx-layout', label: 'Transaction Layout', level: 2 }, { id: 'native', label: 'Native Program', level: 2 }, { id: 'test', label: 'Test on Devnet', level: 2 }] },
+    ],
+  },
+  {
+    title: 'Core Concepts',
+    pages: [
+      { slug: 'zero-cpi-integration', title: 'Integration Guide', description: 'Complete integration walkthrough — Anchor, native, CPI depth, use cases', icon: '🔌',
+        headings: [{ id: 'problem', label: 'The Problem: CPI Depth', level: 2 }, { id: 'how-it-works', label: 'How It Works', level: 2 }, { id: 'install', label: '1. Install', level: 2 }, { id: 'tx-structure', label: '2. TX Structure', level: 2 }, { id: 'anchor-example', label: '3. Anchor Integration', level: 2 }, { id: 'native-example', label: '4. Native Program', level: 2 }, { id: 'flash-state', label: '5. FlashState PDA', level: 2 }, { id: 'exclusivity', label: '6. Why Only VAEA', level: 2 }, { id: 'security', label: '7. Security Model', level: 2 }, { id: 'costs', label: '8. Cost Breakdown', level: 2 }, { id: 'use-cases', label: '9. Use Cases', level: 2 }, { id: 'faq', label: 'FAQ', level: 2 }] },
+      { slug: 'ctx-flash-state', title: 'FlashState PDA', description: '99-byte account layout, derivation, lifecycle, client-side reading', icon: '📦',
+        headings: [{ id: 'layout', label: 'Account Layout', level: 2 }, { id: 'derivation', label: 'PDA Derivation', level: 2 }, { id: 'lifecycle', label: 'Lifecycle', level: 2 }, { id: 'size', label: 'Why 99 Bytes?', level: 2 }, { id: 'derive-client', label: 'Derive from Client', level: 2 }, { id: 'read-client', label: 'Read from Client', level: 2 }] },
+    ],
+  },
+  {
+    title: 'Security',
+    pages: [
+      { slug: 'ctx-security', title: 'Security Model', description: 'Forgery prevention, replay protection, instruction introspection', icon: '🛡️',
+        headings: [{ id: 'guarantees', label: 'Guarantees', level: 2 }, { id: 'forgery', label: 'PDA Forgery', level: 2 }, { id: 'replay', label: 'Replay Prevention', level: 2 }, { id: 'introspection', label: 'Instruction Introspection', level: 2 }, { id: 'cpi-depth', label: 'CPI Depth Comparison', level: 2 }, { id: 'immutability', label: 'Program Immutability', level: 2 }] },
+    ],
+  },
+  {
+    title: 'Developer Reference',
+    pages: [
+      { slug: 'ctx-reference', title: 'API Reference', description: 'verify() API, FlashContext struct, error types, constants', icon: '🔧',
+        headings: [{ id: 'verify-api', label: 'verify()', level: 2 }, { id: 'flash-context', label: 'FlashContext', level: 2 }, { id: 'errors', label: 'Error Types', level: 2 }, { id: 'constants', label: 'Constants', level: 2 }, { id: 'costs', label: 'Cost Breakdown', level: 2 }, { id: 'use-cases', label: 'Use Cases', level: 2 }, { id: 'faq', label: 'FAQ', level: 2 }] },
+    ],
+  },
+];
+
+/* ── Combined for slug resolution ── */
+export const NAV = [...SDK_NAV, ...CTX_NAV];
 export const ALL_PAGES = NAV.flatMap(g => g.pages);
 export const SLUGS = ALL_PAGES.map(p => p.slug);
+
+/* ── Track detection from slug ── */
+const CTX_SLUGS = new Set(CTX_NAV.flatMap(g => g.pages.map(p => p.slug)));
+export function getTrackForSlug(slug: string): DocTrack {
+  return CTX_SLUGS.has(slug) ? 'ctx' : 'sdk';
+}

@@ -26,6 +26,11 @@ const PAGES: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   'error-codes':         () => import('../pages/error-codes'),
   'faq':                 () => import('../pages/faq'),
   'zero-cpi-integration':() => import('../pages/zero-cpi-integration'),
+  'ctx-introduction':    () => import('../pages/ctx-introduction'),
+  'ctx-quickstart':      () => import('../pages/ctx-quickstart'),
+  'ctx-flash-state':     () => import('../pages/ctx-flash-state'),
+  'ctx-security':        () => import('../pages/ctx-security'),
+  'ctx-reference':       () => import('../pages/ctx-reference'),
   'vsol-v2':             () => import('../pages/vsol-v2'),
 };
 

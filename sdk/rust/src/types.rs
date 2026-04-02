@@ -227,7 +227,7 @@ pub const VAEA_PROGRAM_ID: &str = "HoYiwkNB7a3gmZXEkTqLkborNDc976vKEUAzBm8YpK5E"
 /// Pre-loaded Address Lookup Table with VAEA fixed accounts.
 /// Saves ~124 bytes per transaction by compressing 4 account addresses.
 pub const VAEA_LOOKUP_TABLE: solana_sdk::pubkey::Pubkey =
-    solana_sdk::pubkey!("DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH3XpR2XEuXNJr");
+    solana_sdk::pubkey!("CsfmCd4gBs2VNsBQu37kjKttKJTMzePrQwYCDdLnuLDs");
 
 pub const SUPPORTED_TOKENS: &[&str] = &[
     // Direct routes

@@ -1,11 +1,24 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
-import { NAV } from '../nav';
+import { SDK_NAV, CTX_NAV, getTrackForSlug } from '../nav';
+import type { DocTrack, NavGroup } from '../nav';
 
 export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const current = pathname.split('/').pop() || 'introduction';
+  const activeTrack = getTrackForSlug(current);
+
+  const switchTrack = (track: DocTrack) => {
+    const nav = track === 'sdk' ? SDK_NAV : CTX_NAV;
+    const firstSlug = nav[0]?.pages[0]?.slug;
+    if (firstSlug) {
+      router.push(`/flash/docs/${firstSlug}`);
+      onNavigate?.();
+    }
+  };
+
+  const groups: NavGroup[] = activeTrack === 'sdk' ? SDK_NAV : CTX_NAV;
 
   return (
     <aside className="docs-no-scrollbar" style={{
@@ -14,19 +27,42 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       overflowY: 'auto', display: 'flex', flexDirection: 'column',
     }}>
 
-      {/* ── Status banner ── */}
-      <div style={{
-        margin: '16px 16px 16px', padding: '10px 14px', borderRadius: 12,
-        background: 'linear-gradient(135deg, rgba(41,193,162,0.07), rgba(130,63,255,0.04))',
-        border: '1px solid rgba(41,193,162,0.12)', fontSize: '0.7rem', color: 'var(--text-2)',
-      }}>
-        <strong style={{ color: 'var(--text)' }}>⚠️ Devnet Only</strong><br />
-        Mainnet — April 2026
+      {/* ── SDK / CTX Switcher ── */}
+      <div style={{ padding: '16px 16px 12px', display: 'flex', gap: 6 }}>
+        {([
+          { key: 'sdk' as DocTrack, label: 'SDK', desc: 'Flash Loan' },
+          { key: 'ctx' as DocTrack, label: 'CTX', desc: 'No-CPI' },
+        ]).map(t => {
+          const isActive = activeTrack === t.key;
+          return (
+            <button
+              key={t.key}
+              onClick={() => switchTrack(t.key)}
+              style={{
+                flex: 1, padding: '10px 8px', borderRadius: 12,
+                border: isActive ? '1.5px solid var(--emerald)' : '1.5px solid var(--border)',
+                background: isActive ? 'white' : 'transparent',
+                cursor: 'pointer', fontFamily: 'Outfit, sans-serif',
+                transition: 'all 0.15s ease', textAlign: 'center',
+              }}
+            >
+              <div style={{
+                fontWeight: 800, fontSize: '0.78rem',
+                color: isActive ? 'var(--emerald)' : 'var(--text-2)',
+              }}>{t.label}</div>
+              <div style={{
+                fontSize: '0.6rem', fontWeight: 600,
+                color: isActive ? 'var(--text-2)' : 'var(--text-3)',
+                marginTop: 1,
+              }}>{t.desc}</div>
+            </button>
+          );
+        })}
       </div>
 
       {/* ── Navigation ── */}
       <nav style={{ flex: 1, paddingBottom: 16 }}>
-        {NAV.map(group => (
+        {groups.map(group => (
           <div key={group.title} style={{ marginBottom: 18 }}>
             <div style={{
               fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em',

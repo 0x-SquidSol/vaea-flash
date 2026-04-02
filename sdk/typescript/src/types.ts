@@ -255,7 +255,7 @@ export const VAEA_PROGRAM_ID = new PublicKey('HoYiwkNB7a3gmZXEkTqLkborNDc976vKEU
  *
  * Using this ALT saves ~124 bytes per transaction (4 accounts × 31 bytes each).
  */
-export const VAEA_LOOKUP_TABLE = new PublicKey('DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH3XpR2XEuXNJr');
+export const VAEA_LOOKUP_TABLE = new PublicKey('CsfmCd4gBs2VNsBQu37kjKttKJTMzePrQwYCDdLnuLDs');
 
 export const SUPPORTED_TOKENS = [
   // Direct routes

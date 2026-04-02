@@ -99,6 +99,14 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
 
             {/* Right — Search + Table of Contents (desktop only) */}
             <div className="docs-toc-column">
+              <div style={{
+                padding: '10px 14px', borderRadius: 12, marginBottom: 16,
+                background: 'linear-gradient(135deg, rgba(41,193,162,0.07), rgba(130,63,255,0.04))',
+                border: '1px solid rgba(41,193,162,0.12)', fontSize: '0.7rem', color: 'var(--text-2)',
+              }}>
+                <strong style={{ color: 'var(--text)' }}>⚠️ Devnet Only</strong><br />
+                Mainnet — April 2026
+              </div>
               <SearchBar />
               {currentPage && (
                 <div style={{ marginTop: 24 }}>

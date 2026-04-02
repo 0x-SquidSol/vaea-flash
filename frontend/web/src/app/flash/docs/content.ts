@@ -738,7 +738,7 @@ export const API_ENDPOINTS = [
     response: `{
   "prefix_instructions": [{ "program_id": "...", "data": "...", "accounts": [...] }],
   "suffix_instructions": [{ "program_id": "...", "data": "...", "accounts": [...] }],
-  "lookup_tables": ["DjncKSi9KqtnFx6hFYa7ARmwJ7B4Y7UH3XpR2XEuXNJr"],
+  "lookup_tables": ["CsfmCd4gBs2VNsBQu37kjKttKJTMzePrQwYCDdLnuLDs"],
   "estimated_fee_lamports": 300000, "valid_for_slots": 150
 }`,
   },

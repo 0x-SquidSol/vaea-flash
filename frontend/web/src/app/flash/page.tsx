@@ -157,15 +157,13 @@ export default function FlashDashboard() {
       <section style={{ position: 'relative', overflow: 'hidden' }}>
         <div className="mx grid-hero" style={{ minHeight: 520, gap: 20 }}>
           <div className="fade-in">
-            <div className="tag tag-emerald" style={{ marginBottom: 16 }}>Zero-CPI Flash Loan Aggregator</div>
+            <div className="tag tag-emerald" style={{ marginBottom: 16 }}>Zero-CPI Flash Loan Infrastructure</div>
             <h1 style={{ fontSize: 'clamp(2.8rem, 5.5vw, 4rem)', marginBottom: 16 }}>
               The Lightest<br />Flash Loan
             </h1>
-            <p style={{ fontSize: '1.05rem', color: 'var(--text-2)', maxWidth: 420, marginBottom: 28, lineHeight: 1.7 }}>
-              <strong style={{ color: 'var(--text)' }}>99 bytes</strong> of state.{' '}
-              <strong style={{ color: 'var(--text)' }}>5 accounts</strong> per IX.{' '}
-              <strong style={{ color: 'var(--emerald)' }}>Zero CPI</strong> consumed.{' '}
-              Aggregates Marginfi, Kamino & Jupiter Lend in one atomic TX.
+            <p style={{ fontSize: '1rem', color: 'var(--text-2)', maxWidth: 460, marginBottom: 28, lineHeight: 1.8 }}>
+              A <strong style={{ color: 'var(--text)' }}>Smart Router SDK</strong> that aggregates Marginfi, Kamino and Jupiter Lend in one line of code.
+              An <strong style={{ color: 'var(--emerald)' }}>on-chain program</strong> that lets protocols verify a flash loan without consuming any CPI.
             </p>
             <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
               <Link href="/flash/docs" className="btn btn-dark">Get Started</Link>
@@ -637,9 +635,9 @@ export default function FlashDashboard() {
 
           <div className="grid-3" style={{ gap: 14, marginBottom: 24 }}>
             {[
-              { icon: '⚡', title: 'Lightest On-Chain', desc: '99 bytes state · 5 accounts · ~25K CU. The mathematical minimum.', color: '#FF9060' },
-              { icon: '🔓', title: 'Zero CPI', desc: 'Keeps all 4 CPI depth levels. Programs verify via PDA read (~2K CU).', color: '#29C1A2' },
-              { icon: '🏎️', title: '0.1ms Build', desc: 'Local instruction building. No HTTP. 2,000× faster than API calls.', color: '#823FFF' },
+              { icon: '⚡', title: 'Smart Router', desc: 'Aggregates Marginfi, Kamino & Jupiter Lend. Picks cheapest path. Auto-splits across protocols.', color: '#FF9060' },
+              { icon: '🔓', title: 'Zero CPI (CTX)', desc: 'Protocols verify flash loans via PDA read — 99 bytes, ~2K CU, zero cross-program invocation.', color: '#29C1A2' },
+              { icon: '🏎️', title: '~91µs Build', desc: 'TX built locally. No HTTP. No API call. 2,000× faster than RPC-based builders.', color: '#823FFF' },
             ].map((f, i) => (
               <div key={f.title} className="card fade-in" style={{ animationDelay: `${i * 0.08}s`, border: `1.5px solid ${f.color}20`, textAlign: 'center', padding: '24px 20px' }}>
                 <div style={{ fontSize: '1.6rem', marginBottom: 10 }}>{f.icon}</div>
@@ -649,26 +647,43 @@ export default function FlashDashboard() {
             ))}
           </div>
 
-          {/* Quick code */}
-          <div className="grid-2" style={{ gap: 20, alignItems: 'center' }}>
-            <div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 900, marginBottom: 10 }}>3 Lines. 3 SDKs.</h3>
-              <p style={{ color: 'var(--text-2)', fontSize: '0.85rem', lineHeight: 1.7, marginBottom: 14 }}>
-                TypeScript, Rust & Python. 11 features. Turbo Mode. Jito Bundles. Smart Retry.
+          {/* SDK + CTX side by side */}
+          <div className="grid-2" style={{ gap: 20, alignItems: 'stretch' }}>
+            {/* SDK */}
+            <div className="card fade-in" style={{ padding: '24px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                <span className="tag tag-purple" style={{ fontSize: '0.6rem' }}>SDK</span>
+                <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Flash Loan Aggregator</span>
+              </div>
+              <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.7, marginBottom: 14 }}>
+                3 SDKs. 11 features. Turbo Mode builds locally in ~91µs. Auto-routes to cheapest protocol.
               </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {['TypeScript', 'Rust', 'Python', '11 Features'].map(t => (
-                  <span key={t} className="tag tag-default">{t}</span>
-                ))}
+              <div className="code-block" style={{ fontSize: '0.78rem', lineHeight: 1.8 }}>
+                <div style={{ color: 'var(--text-3)' }}>{'// 3 lines — zero API call'}</div>
+                <div><span style={{ color: '#823FFF' }}>const</span> flash = <span style={{ color: '#823FFF' }}>new</span> <span style={{ color: '#29C1A2' }}>VaeaFlash</span>(connection, wallet);</div>
+                <div><span style={{ color: '#823FFF' }}>await</span> flash.<span style={{ color: '#29C1A2' }}>executeLocal</span>{'({'}</div>
+                <div>&nbsp;&nbsp;token: <span style={{ color: '#FF9060' }}>{"'SOL'"}</span>, amount: <span style={{ color: '#FF9060' }}>1000</span>,</div>
+                <div>&nbsp;&nbsp;onFunds: <span style={{ color: '#823FFF' }}>async</span> () {'=> ['}<span style={{ color: 'var(--text-3)' }}>myArbIx</span>{']'}</div>
+                <div>{'}'});</div>
               </div>
             </div>
-            <div className="code-block" style={{ fontSize: '0.82rem', lineHeight: 1.8 }}>
-              <div style={{ color: 'var(--text-3)', marginBottom: 4 }}>{'// Flash loan — 3 lines'}</div>
-              <div><span style={{ color: '#823FFF' }}>const</span> flash = <span style={{ color: '#823FFF' }}>new</span> <span style={{ color: '#29C1A2' }}>VaeaFlash</span>(connection, wallet);</div>
-              <div><span style={{ color: '#823FFF' }}>await</span> flash.<span style={{ color: '#29C1A2' }}>execute</span>{'({'}</div>
-              <div>&nbsp;&nbsp;token: <span style={{ color: '#FF9060' }}>{"'SOL'"}</span>, amount: <span style={{ color: '#FF9060' }}>1000</span>,</div>
-              <div>&nbsp;&nbsp;onFunds: <span style={{ color: '#823FFF' }}>async</span> () {'=> ['}<span style={{ color: 'var(--text-3)' }}>myArbIx</span>{']'}</div>
-              <div>{'}'});</div>
+            {/* CTX */}
+            <div className="card fade-in fade-in-2" style={{ padding: '24px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                <span className="tag tag-emerald" style={{ fontSize: '0.6rem' }}>CTX No-CPI</span>
+                <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>On-Chain Verification</span>
+              </div>
+              <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.7, marginBottom: 14 }}>
+                Verify a flash loan from your Solana program. Read a 99-byte PDA. Zero CPI consumed.
+              </p>
+              <div className="code-block" style={{ fontSize: '0.78rem', lineHeight: 1.8 }}>
+                <div style={{ color: 'var(--text-3)' }}>{'// Anchor — zero CPI to VAEA'}</div>
+                <div><span style={{ color: '#823FFF' }}>let</span> flash = vaea_flash_ctx::<span style={{ color: '#29C1A2' }}>verify</span>(</div>
+                <div>&nbsp;&nbsp;&ctx.accounts.flash_state,</div>
+                <div>&nbsp;&nbsp;&ctx.accounts.sysvar_ix,</div>
+                <div>)?;</div>
+                <div style={{ color: 'var(--text-3)' }}>{'// flash.amount, flash.token_mint — verified'}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -698,11 +713,11 @@ export default function FlashDashboard() {
         <div className="mx" style={{ textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Start Building with Zero-CPI</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 18px' }}>
-            99 bytes. 5 accounts. 2 bps. 3 SDKs. Start building.
+            3 protocols. 60+ tokens. 11 features. 2 bps. Start building.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/flash/docs" className="btn btn-dark">Read the Docs</Link>
-            <Link href="/flash/docs/zero-cpi-integration" className="btn btn-ghost">Zero-CPI Guide</Link>
+            <Link href="/flash/docs/zero-cpi-integration" className="btn btn-ghost">Zero-CPI Integration Guide</Link>
           </div>
         </div>
       </section>
