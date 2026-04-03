@@ -590,4 +590,182 @@ h1, h2, h3, h4 {
   .docs-main > div > div:last-child {
     flex-direction: column !important;
   }
+
+  /* Playground — stack on mobile */
+  .playground-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  .playground-grid > div {
+    min-width: 0 !important;
+  }
 }
+
+/* ═══════════════════════════════════════════════════ */
+/* ═══ STRATEGY PLAYGROUND                        ═══ */
+/* ═══════════════════════════════════════════════════ */
+
+.playground-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* Tablet: 2 columns */
+@media (max-width: 1024px) {
+  .playground-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .playground-grid > div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Playground panels */
+.pg-panel {
+  background: white;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+.pg-panel-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pg-panel-body {
+  padding: 18px;
+}
+
+/* Use case radio */
+.pg-usecase {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pg-usecase label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.pg-usecase label:hover {
+  border-color: var(--text-3);
+}
+.pg-usecase label.active {
+  border-color: var(--emerald);
+  background: var(--vaea-accent-light);
+  color: var(--text);
+}
+.pg-usecase input[type="radio"] {
+  display: none;
+}
+
+/* Code tabs in playground */
+.pg-code-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #2A2A3E;
+  border-radius: 10px;
+  margin-bottom: 0;
+}
+.pg-code-tab {
+  padding: 5px 14px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #8888AA;
+  border: none;
+  background: none;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.15s var(--ease);
+}
+.pg-code-tab.active {
+  background: #3A3A52;
+  color: #CDD6F4;
+}
+.pg-code-tab:hover:not(.active) {
+  color: #AAAACC;
+}
+
+/* Copy button */
+.pg-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #3A3A52;
+  color: #8888AA;
+  border: none;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pg-copy-btn:hover {
+  background: #4A4A62;
+  color: #CDD6F4;
+}
+
+/* Profitability badge */
+.pg-profit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.pg-profit-badge.profitable {
+  background: #29C1A212;
+  color: #29C1A2;
+  border: 1.5px solid #29C1A225;
+}
+.pg-profit-badge.not-profitable {
+  background: #FF718F12;
+  color: #FF718F;
+  border: 1.5px solid #FF718F25;
+}
+
+/* Stat row in results */
+.pg-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+.pg-stat-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pg-stat-value {
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mini divider */
+.pg-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 0;
+}
+

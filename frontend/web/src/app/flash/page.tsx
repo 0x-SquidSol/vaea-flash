@@ -1,13 +1,13 @@
 'use client';
-import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import TokenIcon from '@/components/TokenIcon';
+
 import TokenSelector from '@/components/TokenSelector';
 import Navbar from '@/components/layout/Navbar';
 import type { TokenCapacity, ResolvedRoute, MatrixTokenEntry } from '@/lib/api';
 import { API_URL } from '@/lib/api';
-import { SUPPORTED_TOKENS, formatAmount, formatPct, formatUsd } from '@/lib/constants';
+import { SUPPORTED_TOKENS, formatAmount, formatUsd } from '@/lib/constants';
 
 const HeroScene = dynamic(() => import('@/components/three/HeroOrb'), { ssr: false });
 
@@ -24,9 +24,7 @@ const FALLBACK_TOKENS: TokenCapacity[] = SUPPORTED_TOKENS.map(t => ({
   status: 'available' as const, updated_at: Date.now() / 1000,
 }));
 
-type FilterMode = 'all' | 'direct' | 'lst' | 'stablecoin';
-const LST_SYMBOLS = ['mSOL', 'JitoSOL', 'JupSOL', 'bSOL', 'BNSOL'];
-const STABLE_SYMBOLS = ['USDC', 'USDT'];
+
 
 // Protocol health state from /v1/health
 interface ProtocolStatus {
@@ -43,16 +41,15 @@ interface HealthData {
 export default function FlashDashboard() {
   const [tokens, setTokens] = useState<TokenCapacity[]>(FALLBACK_TOKENS);
   const [matrix, setMatrix] = useState<MatrixTokenEntry[]>([]);
-  const [search, setSearch] = useState('');
-  const [showCount, setShowCount] = useState(24);
-  const [sortKey, setSortKey] = useState<'symbol' | 'fee' | 'capacity' | 'price'>('capacity');
-  const [filter, setFilter] = useState<FilterMode>('all');
+
   const [simToken, setSimToken] = useState('SOL');
   const [simAmount, setSimAmount] = useState('1000');
   const [simRoute, setSimRoute] = useState<ResolvedRoute | null>(null);
   const [simLoading, setSimLoading] = useState(false);
   const [responseMs, setResponseMs] = useState<number>(0);
   const [health, setHealth] = useState<HealthData | null>(null);
+  const [codeLang, setCodeLang] = useState<'ts' | 'rust' | 'python'>('ts');
+  const [copied, setCopied] = useState(false);
 
 
   // Fetch capacity
@@ -146,37 +143,80 @@ export default function FlashDashboard() {
   }, [simToken, simAmount]);
 
 
-
   // Computed stats
   const totalLiq = useMemo(() => tokens.reduce((s, t) => s + t.max_amount_usd, 0), [tokens]);
   const activeCount = tokens.filter(t => t.max_amount > 0).length;
 
-  // Compute price per token from capacity
-  const priceMap = useMemo(() => {
-    const m: Record<string, number> = {};
-    for (const t of tokens) {
-      if (t.max_amount > 0 && t.max_amount_usd > 0) m[t.symbol] = t.max_amount_usd / t.max_amount;
-    }
-    return m;
-  }, [tokens]);
+  // CU estimates per protocol
+  const CU_MAP: Record<string, number> = { kamino: 78_000, marginfi: 97_000, jupiter_lend: 126_000 };
+  const getCU = (proto?: string) => proto ? (CU_MAP[proto] || 100_000) : 100_000;
 
-  // Filter & sort
-  const filtered = useMemo(() => {
-    return tokens
-      .filter(t => {
-        if (filter === 'direct') return true; // All tokens are direct now
-        if (filter === 'lst') return LST_SYMBOLS.includes(t.symbol);
-        if (filter === 'stablecoin') return STABLE_SYMBOLS.includes(t.symbol);
-        return true;
-      })
-      .filter(t => !search || t.symbol.toLowerCase().includes(search.toLowerCase()) || (t.name || '').toLowerCase().includes(search.toLowerCase()))
-      .sort((a, b) => {
-        if (sortKey === 'fee') return a.fee_sdk.total_pct - b.fee_sdk.total_pct;
-        if (sortKey === 'capacity') return b.max_amount_usd - a.max_amount_usd;
-        if (sortKey === 'price') return (priceMap[b.symbol] || 0) - (priceMap[a.symbol] || 0);
-        return a.symbol.localeCompare(b.symbol);
-      });
-  }, [tokens, filter, search, sortKey, priceMap]);
+
+  // Code generation — generic flash loan SDK examples
+  const generateCodeTS = () => `import { VaeaFlash } from '@vaea/flash';
+
+const flash = new VaeaFlash(connection, wallet);
+
+// Borrow ${formatAmount(Number(simAmount || '1000'))} ${simToken} via flash loan
+await flash.executeLocal({
+  token: '${simToken}',
+  amount: ${simAmount || '1000'},
+  onFunds: async (amount) => [
+    // Your instructions here — the funds are yours
+    // for the duration of this callback.
+    // Return the instructions to execute atomically.
+    myInstruction1(amount),
+    myInstruction2(),
+  ],
+  // Repayment is handled automatically ✓
+});`;
+
+  const generateCodeRust = () => `use vaea_flash::Client;
+
+let flash = Client::new(rpc_url, keypair);
+
+// Borrow ${formatAmount(Number(simAmount || '1000'))} ${simToken} via flash loan
+flash.execute_local(
+    "${simToken}",
+    ${simAmount || '1000'},
+    |amount| vec![
+        // Your instructions here — the funds are yours
+        // for the duration of this closure.
+        my_instruction_1(amount),
+        my_instruction_2(),
+    ],
+    // Repayment is handled automatically ✓
+).await?;`;
+
+  const generateCodePython = () => `from vaea_flash import VaeaFlash
+
+flash = VaeaFlash(rpc_url, wallet)
+
+# Borrow ${formatAmount(Number(simAmount || '1000'))} ${simToken} via flash loan
+await flash.execute(
+    token="${simToken}",
+    amount=${simAmount || '1000'},
+    instructions=[
+        # Your instructions here — the funds are yours
+        # for the duration of this transaction.
+        my_instruction_1(amount),
+        my_instruction_2(),
+    ],
+    # Repayment is handled automatically ✓
+)`;
+
+  const getCode = () => {
+    if (codeLang === 'rust') return generateCodeRust();
+    if (codeLang === 'python') return generateCodePython();
+    return generateCodeTS();
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(getCode());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -239,9 +279,9 @@ export default function FlashDashboard() {
         <div className="mx">
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
             {[
-              { id: 'marginfi', name: 'Marginfi', icon: '🏦', desc: 'Lending protocol' },
-              { id: 'kamino', name: 'Kamino', icon: '🔬', desc: 'KLend' },
-              { id: 'jupiter_lend', name: 'Jupiter Lend', icon: '🪐', desc: 'Fluid architecture' },
+              { id: 'marginfi', name: 'Marginfi', logo: '/protocols/marginfi.png', desc: 'Lending protocol' },
+              { id: 'kamino', name: 'Kamino', logo: '/protocols/kamino.webp', desc: 'KLend' },
+              { id: 'jupiter_lend', name: 'Jupiter Lend', logo: '/protocols/jupiter.png', desc: 'Fluid architecture' },
             ].map(p => {
               const status = health?.protocols?.[p.id];
               const isPaused = status?.paused ?? false;
@@ -249,13 +289,15 @@ export default function FlashDashboard() {
               const tokenCount = status?.token_count ?? 0;
               return (
                 <div key={p.id} className="fade-in" style={{
-                  background: 'white', borderRadius: 16, padding: '16px 20px',
-                  border: `1.5px solid ${isPaused ? '#FF718F25' : isActive ? '#29C1A215' : 'var(--border)'}`,
+                  background: isPaused ? 'linear-gradient(135deg, #FF718F08, #FF718F12)' : 'white',
+                  borderRadius: 16, padding: '16px 20px',
+                  border: `1.5px solid ${isPaused ? '#FF718F30' : isActive ? '#29C1A215' : 'var(--border)'}`,
                   transition: 'all 0.3s ease',
+                  opacity: isPaused ? 0.75 : 1,
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '1.2rem' }}>{p.icon}</span>
+                      <img src={p.logo} alt={p.name} style={{ width: 24, height: 24, borderRadius: 6, objectFit: 'contain' }} />
                       <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>{p.name}</span>
                     </div>
                     <div style={{
@@ -286,13 +328,7 @@ export default function FlashDashboard() {
                       </span>
                     )}
                   </div>
-                  {isPaused && (
-                    <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, background: '#FF718F08', border: '1px solid #FF718F15' }}>
-                      <span style={{ fontSize: '0.62rem', color: '#FF718F', fontWeight: 700 }}>
-                        ⏸ Protocol paused — Smart Router auto-routes to alternatives
-                      </span>
-                    </div>
-                  )}
+
                 </div>
               );
             })}
@@ -300,23 +336,30 @@ export default function FlashDashboard() {
         </div>
       </section>
 
-      {/* ═══ Smart Simulator ═══ */}
-      <section id="simulator" style={{ paddingBottom: 40 }}>
+      {/* ═══ Strategy Playground ═══ */}
+      <section id="playground" style={{ paddingTop: 48, paddingBottom: 48 }}>
         <div className="mx">
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div className="tag tag-emerald" style={{ marginBottom: 12 }}>Smart Router</div>
-            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Flash Loan Simulator</h2>
-            <p style={{ color: 'var(--text-2)', fontSize: '0.9rem', maxWidth: 520, margin: '0 auto' }}>
-              The Smart Router evaluates every path across <strong>Marginfi, Kamino & Jupiter Lend</strong> and picks the cheapest route.
+            <div className="tag tag-purple" style={{ marginBottom: 12 }}>Strategy Playground</div>
+            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Configure. Simulate. Ship.</h2>
+            <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', maxWidth: 560, margin: '0 auto' }}>
+              Pick a token, configure your strategy, and get production-ready code — all powered by the <strong>Truth Engine</strong> in real-time.
             </p>
           </div>
 
-          <div style={{ maxWidth: 720, margin: '0 auto' }}>
-            <div style={{ background: 'white', borderRadius: 24, border: '1.5px solid var(--border)', padding: '28px', boxShadow: 'var(--shadow-sm)' }}>
-              {/* Token + Amount */}
-              <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 14, marginBottom: 16 }}>
+          <div className="playground-grid">
+
+            {/* ══ Panel 1: Configure ══ */}
+            <div className="pg-panel">
+              <div className="pg-panel-header">
+                <span style={{ fontSize: '0.85rem' }}>⚙️</span>
+                <span style={{ fontWeight: 800, fontSize: '0.78rem' }}>Configure</span>
+              </div>
+              <div className="pg-panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+                {/* Token */}
                 <div>
-                  <label style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>Token</label>
+                  <label style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>Token</label>
                   <TokenSelector
                     tokens={tokens.filter((t, i, arr) => arr.findIndex(x => x.symbol === t.symbol) === i).map(t => ({
                       symbol: t.symbol,
@@ -329,405 +372,351 @@ export default function FlashDashboard() {
                     onChange={setSimToken}
                   />
                 </div>
+
+                {/* Amount */}
                 <div>
-                  <label style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>Amount</label>
+                  <label style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'block' }}>Amount</label>
                   <input className="input" type="number" value={simAmount} onChange={e => setSimAmount(e.target.value)}
-                    style={{ fontSize: '1.2rem', fontWeight: 900, height: 52, borderRadius: 14 }} />
+                    style={{ fontSize: '1rem', fontWeight: 900, height: 44, borderRadius: 12 }} />
                 </div>
-              </div>
 
-              {/* Capacity-aware quick amounts */}
-              {(() => {
-                // Use matrix total liquidity (all protocols combined) - the VTE handles multi-source splits
-                const mEntry = matrix.find(m => m.symbol.toLowerCase() === simToken.toLowerCase());
-                const cap = mEntry?.total_liquidity ?? 0;
-                const amt = parseFloat(simAmount) || 0;
-                const pct = cap > 0 ? Math.min(100, (amt / cap) * 100) : 0;
-                const overCap = amt > cap && cap > 0;
-                const presets = cap > 0
-                  ? [
-                      { label: '10%', value: Math.floor(cap * 0.1) },
-                      { label: '25%', value: Math.floor(cap * 0.25) },
-                      { label: '50%', value: Math.floor(cap * 0.5) },
-                      { label: 'MAX', value: Math.floor(cap * 0.995) },
-                    ]
-                  : [
-                      { label: '100', value: 100 },
-                      { label: '1K', value: 1000 },
-                      { label: '10K', value: 10000 },
-                      { label: '100K', value: 100000 },
-                    ];
-                return (
-                  <>
-                    <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-                      {presets.map(p => (
-                        <button key={p.label} onClick={() => setSimAmount(String(p.value))} style={{
-                          flex: 1, padding: '7px 0', borderRadius: 10,
-                          border: Number(simAmount) === p.value ? '1.5px solid var(--emerald)' : '1px solid var(--border)',
-                          background: Number(simAmount) === p.value ? 'var(--vaea-accent-light)' : 'transparent',
-                          color: Number(simAmount) === p.value ? 'var(--emerald)' : 'var(--text-2)',
-                          fontWeight: 700, fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.15s',
-                        }}>
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                    {/* Capacity usage bar */}
-                    {cap > 0 && (
-                      <div style={{ marginBottom: 16 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                          <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Capacity Usage</span>
-                          <span style={{ fontSize: '0.65rem', fontWeight: 700, color: overCap ? '#FF718F' : 'var(--text-2)' }}>
-                            {formatAmount(amt)} / {formatAmount(cap)} {simToken}
-                          </span>
-                        </div>
-                        <div style={{ height: 4, borderRadius: 2, background: 'var(--border)', overflow: 'hidden' }}>
-                          <div style={{
-                            width: `${Math.min(pct, 100)}%`, height: '100%', borderRadius: 2,
-                            background: overCap ? '#FF718F' : pct > 80 ? '#FF9060' : '#29C1A2',
-                            transition: 'width 0.3s ease, background 0.3s ease',
-                          }} />
-                        </div>
-                        {overCap && (
-                          <div style={{ fontSize: '0.62rem', color: '#FF718F', fontWeight: 700, marginTop: 3 }}>
-                            ⚠ Amount exceeds total available liquidity ({formatAmount(cap)} {simToken})
+                {/* Quick amounts */}
+                {(() => {
+                  const mEntry = matrix.find(m => m.symbol.toLowerCase() === simToken.toLowerCase());
+                  const cap = mEntry?.total_liquidity ?? 0;
+                  const amt = parseFloat(simAmount) || 0;
+                  const pct = cap > 0 ? Math.min(100, (amt / cap) * 100) : 0;
+                  const overCap = amt > cap && cap > 0;
+                  const presets = cap > 0
+                    ? [
+                        { label: '10%', value: Math.floor(cap * 0.1) },
+                        { label: '25%', value: Math.floor(cap * 0.25) },
+                        { label: '50%', value: Math.floor(cap * 0.5) },
+                        { label: 'MAX', value: Math.floor(cap * 0.995) },
+                      ]
+                    : [
+                        { label: '100', value: 100 },
+                        { label: '1K', value: 1000 },
+                        { label: '10K', value: 10000 },
+                        { label: '100K', value: 100000 },
+                      ];
+                  return (
+                    <>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        {presets.map(p => (
+                          <button key={p.label} onClick={() => setSimAmount(String(p.value))} style={{
+                            flex: 1, padding: '5px 0', borderRadius: 8,
+                            border: Number(simAmount) === p.value ? '1.5px solid var(--emerald)' : '1px solid var(--border)',
+                            background: Number(simAmount) === p.value ? 'var(--vaea-accent-light)' : 'transparent',
+                            color: Number(simAmount) === p.value ? 'var(--emerald)' : 'var(--text-2)',
+                            fontWeight: 700, fontSize: '0.65rem', cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.15s',
+                          }}>
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                      {cap > 0 && (
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                            <span style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Capacity</span>
+                            <span style={{ fontSize: '0.6rem', fontWeight: 700, color: overCap ? '#FF718F' : 'var(--text-2)' }}>
+                              {pct.toFixed(0)}%
+                            </span>
                           </div>
-                        )}
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
+                          <div style={{ height: 3, borderRadius: 2, background: 'var(--border)', overflow: 'hidden' }}>
+                            <div style={{
+                              width: `${Math.min(pct, 100)}%`, height: '100%', borderRadius: 2,
+                              background: overCap ? '#FF718F' : pct > 80 ? '#FF9060' : '#29C1A2',
+                              transition: 'width 0.3s ease',
+                            }} />
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
-              {/* ═══ Route Result ═══ */}
-              {simLoading ? (
-                <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-3)' }}>
-                  <div style={{ width: 28, height: 28, border: '3px solid var(--border)', borderTopColor: 'var(--emerald)', borderRadius: '50%', margin: '0 auto 10px', animation: 'spin 0.6s linear infinite' }} />
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>Truth Engine analyzing 3 protocols…</div>
-                </div>
-              ) : simRoute ? (() => {
-                const br = simRoute.best_route;
-                const conf = br?.confidence?.score ?? 0;
-                const isMulti = br?.strategy?.type === 'multi_source';
-                const totalBps = br?.breakdown?.total_bps ?? 0;
-                // Build protocol liquidity from matrix data (always available)
-                const mEntry = matrix.find(m => m.symbol.toLowerCase() === simToken.toLowerCase());
-                const protocols = mEntry?.liquidity
-                  ? Object.entries(mEntry.liquidity).sort(([,a], [,b]) => b - a)
-                  : [];
-                const maxLiq = protocols.length > 0 ? Math.max(...protocols.map(([,v]) => v)) : 1;
-                const selectedProto = br?.strategy?.protocol;
-                const selectedLegs = br?.strategy?.legs as { protocol: string; amount: number }[] | undefined;
+                {/* Protocol Liquidity */}
+                {(() => {
+                  const mEntry = matrix.find(m => m.symbol.toLowerCase() === simToken.toLowerCase());
+                  const protocols = mEntry?.liquidity
+                    ? Object.entries(mEntry.liquidity).sort(([,a], [,b]) => b - a)
+                    : [];
+                  const maxLiq = protocols.length > 0 ? Math.max(...protocols.map(([,v]) => v)) : 1;
+                  const br = simRoute?.best_route;
+                  const isMulti = br?.strategy?.type === 'multi_source';
+                  const selectedProto = br?.strategy?.protocol;
+                  const selectedLegs = br?.strategy?.legs as { protocol: string; amount: number }[] | undefined;
 
-                return (
-                <div style={{ borderRadius: 18, border: '1px solid var(--border)', overflow: 'hidden' }}>
-
-                  {/* ── Header ── */}
-                  <div style={{ padding: '12px 18px', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '0.85rem' }}>🧠</span>
-                      <span style={{ fontWeight: 800, fontSize: '0.78rem', letterSpacing: '-0.01em' }}>Truth Engine</span>
-                      <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)' }}>
-                        {simRoute.candidates_evaluated} routes compared
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', background: 'white', padding: '2px 8px', borderRadius: 6, border: '1px solid var(--border)' }}>
-                        ⚡ {responseMs}ms
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* ── Main result ── */}
-                  <div style={{ padding: '20px 18px' }}>
-
-                    {/* Amount + cost summary */}
-                    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 20 }}>
+                  if (protocols.length === 0) return null;
+                  return (
+                    <>
+                      <div className="pg-divider" />
                       <div>
-                        <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
-                          {isMulti ? 'Multi-Source' : 'Flash Loan'} — {simToken}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                          <span style={{ fontWeight: 900, fontSize: '1.6rem', letterSpacing: '-0.02em', lineHeight: 1 }}>{formatAmount(Number(simAmount))}</span>
-                          <span style={{ fontWeight: 700, fontSize: '0.82rem', color: 'var(--text-2)' }}>{simToken}</span>
-                          <span style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>≈ {formatUsd(simRoute.amount_usd)}</span>
-                        </div>
-                      </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '0.52rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Total Cost</div>
-                        <div style={{ fontWeight: 900, fontSize: '1.8rem', color: '#29C1A2', lineHeight: 1, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>
-                          {totalBps}<span style={{ fontSize: '0.7rem', fontWeight: 700, marginLeft: 2 }}>bps</span>
-                        </div>
-                      </div>
-                    </div>
+                        <div className="pg-stat-label" style={{ marginBottom: 8 }}>Protocol Liquidity</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {protocols.map(([proto, liq]) => {
+                            const isUsed = isMulti
+                              ? selectedLegs?.some(l => l.protocol === proto)
+                              : selectedProto === proto;
+                            const isPaused = health?.protocols?.[proto]?.paused ?? false;
+                            const barW = maxLiq > 0 ? Math.max(3, (liq / maxLiq) * 100) : 3;
 
-                    {/* ── Protocol comparison from matrix ── */}
-                    {protocols.length > 0 && (
-                    <div style={{ marginBottom: 16 }}>
-                      <div style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
-                        Protocol Liquidity
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        {protocols.map(([proto, liq]) => {
-                          const isUsed = isMulti
-                            ? selectedLegs?.some(l => l.protocol === proto)
-                            : selectedProto === proto;
-                          const legAmt = isMulti ? selectedLegs?.find(l => l.protocol === proto)?.amount : (isUsed ? Number(simAmount) : undefined);
-                          const barW = legAmt !== undefined && liq > 0 ? Math.max(3, (legAmt / liq) * 100) : (isUsed ? 100 : 3);
-                          const hasEnough = liq >= Number(simAmount);
-                          const isPaused = health?.protocols?.[proto]?.paused ?? false;
-
-                          return (
-                            <div key={proto} style={{ opacity: isPaused ? 0.35 : isUsed ? 1 : 0.55 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                  <div style={{
-                                    width: 8, height: 8, borderRadius: 3,
-                                    background: isPaused ? '#FF718F' : isUsed ? '#29C1A2' : hasEnough ? 'var(--border)' : '#FF718F40',
-                                  }} />
-                                  <span style={{ fontWeight: 700, fontSize: '0.82rem', textDecoration: isPaused ? 'line-through' : 'none' }}>
-                                    {proto.replace(/_/g, ' ')}
-                                  </span>
-                                  {isPaused && (
-                                    <span style={{ fontSize: '0.55rem', fontWeight: 800, color: '#FF718F', textTransform: 'uppercase', background: '#FF718F12', padding: '1px 6px', borderRadius: 4, border: '1px solid #FF718F25' }}>⏸ Paused</span>
-                                  )}
-                                  {!isPaused && isUsed && (
-                                    <span style={{ fontSize: '0.55rem', fontWeight: 800, color: '#29C1A2', textTransform: 'uppercase' }}>Selected</span>
-                                  )}
-                                  {!isPaused && !hasEnough && !isMulti && (
-                                    <span style={{ fontSize: '0.55rem', fontWeight: 700, color: '#FF718F' }}>Insufficient</span>
-                                  )}
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                  {!isPaused && isUsed && legAmt !== undefined && (
-                                    <span style={{ fontWeight: 800, fontSize: '0.75rem', color: '#29C1A2', fontVariantNumeric: 'tabular-nums' }}>
-                                      {formatAmount(legAmt)}
+                            return (
+                              <div key={proto} style={{ opacity: isPaused ? 0.35 : isUsed ? 1 : 0.55 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                                    <div style={{
+                                      width: 6, height: 6, borderRadius: 2,
+                                      background: isPaused ? '#FF718F' : isUsed ? '#29C1A2' : 'var(--border)',
+                                    }} />
+                                    <span style={{ fontWeight: 700, fontSize: '0.72rem', textDecoration: isPaused ? 'line-through' : 'none' }}>
+                                      {proto.replace(/_/g, ' ')}
                                     </span>
-                                  )}
-                                  <span style={{ fontWeight: 700, fontSize: '0.72rem', color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>
+                                    {isPaused && (
+                                      <span style={{ fontSize: '0.5rem', fontWeight: 800, color: '#FF718F', textTransform: 'uppercase', background: '#FF718F12', padding: '1px 5px', borderRadius: 3 }}>⏸ Paused</span>
+                                    )}
+                                    {!isPaused && isUsed && (
+                                      <span style={{ fontSize: '0.5rem', fontWeight: 800, color: '#29C1A2', textTransform: 'uppercase' }}>Selected</span>
+                                    )}
+                                  </div>
+                                  <span style={{ fontWeight: 700, fontSize: '0.62rem', color: 'var(--text-3)' }}>
                                     {isPaused ? '—' : `${formatAmount(liq)} ${simToken}`}
                                   </span>
                                 </div>
+                                <div style={{ height: 4, borderRadius: 2, background: 'var(--bg)' }}>
+                                  <div style={{
+                                    height: '100%', borderRadius: 2,
+                                    width: isPaused ? '0%' : `${barW}%`,
+                                    background: isUsed ? '#29C1A2' : '#E0E0E4',
+                                    transition: 'width 0.4s ease',
+                                  }} />
+                                </div>
                               </div>
-                              <div style={{ height: 6, borderRadius: 3, background: 'var(--bg)' }}>
-                                <div style={{
-                                  height: '100%', borderRadius: 3, width: isPaused ? '0%' : `${barW}%`,
-                                  background: isUsed ? '#29C1A2' : hasEnough ? '#E0E0E4' : '#FF718F30',
-                                  transition: 'width 0.4s ease',
-                                }} />
-                              </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                    )}
+                    </>
+                  );
+                })()}
 
-                    {/* ── Footer: fees + confidence ── */}
-                    <div style={{ display: 'flex', gap: 10, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-                      {/* Fees */}
-                      <div style={{ display: 'flex', gap: 16, flex: 1 }}>
-                        {[
-                          { label: 'Protocol Fee', val: br?.breakdown?.protocol_fee_bps ?? 0 },
-                          { label: 'VAEA Fee', val: br?.breakdown?.vaea_fee_bps ?? 0 },
-                          { label: 'Gas', val: br?.breakdown?.gas_bps ?? 0 },
-                        ].map(f => (
-                          <div key={f.label}>
-                            <div style={{ fontSize: '0.5rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{f.label}</div>
-                            <div style={{ fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }}>
-                              {f.label === 'Gas' ? (
-                                f.val === 0 ? <span style={{ color: 'var(--text-3)' }}>&lt; 1 bps</span> : <>{f.val} bps</>
-                              ) : (
-                                f.val === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : <>{f.val} bps</>
-                              )}
+              </div>
+            </div>
+
+            {/* ══ Panel 2: Results ══ */}
+            <div className="pg-panel">
+              <div className="pg-panel-header">
+                <span style={{ fontSize: '0.85rem' }}>🧠</span>
+                <span style={{ fontWeight: 800, fontSize: '0.78rem' }}>Truth Engine Results</span>
+                {simRoute && (
+                  <span style={{ marginLeft: 'auto', fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', background: 'var(--bg)', padding: '2px 8px', borderRadius: 6, border: '1px solid var(--border)' }}>
+                    ⚡ {responseMs}ms • {simRoute.candidates_evaluated} routes
+                  </span>
+                )}
+              </div>
+              <div className="pg-panel-body">
+                {simLoading ? (
+                  <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-3)' }}>
+                    <div style={{ width: 24, height: 24, border: '3px solid var(--border)', borderTopColor: 'var(--emerald)', borderRadius: '50%', margin: '0 auto 10px', animation: 'spin 0.6s linear infinite' }} />
+                    <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>Analyzing 3 protocols…</div>
+                  </div>
+                ) : simRoute ? (() => {
+                  const br = simRoute.best_route;
+                  const conf = br?.confidence?.score ?? 0;
+                  const isMulti = br?.strategy?.type === 'multi_source';
+                  const totalBps = br?.breakdown?.total_bps ?? 0;
+                  const mEntry = matrix.find(m => m.symbol.toLowerCase() === simToken.toLowerCase());
+                  const protocols = mEntry?.liquidity
+                    ? Object.entries(mEntry.liquidity).sort(([,a], [,b]) => b - a)
+                    : [];
+                  const maxLiq = protocols.length > 0 ? Math.max(...protocols.map(([,v]) => v)) : 1;
+                  const selectedProto = br?.strategy?.protocol;
+                  const selectedLegs = br?.strategy?.legs as { protocol: string; amount: number }[] | undefined;
+                  const cuEstimate = getCU(selectedProto);
+
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+                      {/* Route badge + total cost */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span className="tag tag-emerald" style={{ fontSize: '0.62rem', fontWeight: 800 }}>
+                            {isMulti ? '⚡ MULTI-SOURCE' : `✓ ${(selectedProto || '').replace(/_/g, ' ').toUpperCase()}`}
+                          </span>
+                          {br?.strategy?.protocol && (
+                            <span style={{ fontSize: '0.6rem', color: 'var(--text-3)', fontWeight: 600 }}>
+                              {br?.confidence?.score >= 0.8 ? 'Best route' : 'Best available'}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontWeight: 900, fontSize: '1.4rem', color: '#29C1A2', lineHeight: 1, letterSpacing: '-0.02em' }}>
+                            {totalBps}<span style={{ fontSize: '0.6rem', fontWeight: 700, marginLeft: 2 }}>bps</span>
+                          </div>
+                          {simRoute.amount_usd > 0 && (
+                            <div style={{ fontSize: '0.58rem', color: 'var(--text-3)', fontWeight: 600 }}>
+                              ≈ ${(simRoute.amount_usd * totalBps / 10000).toFixed(2)} USD
                             </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="pg-divider" />
+
+                      {/* Fee Breakdown */}
+                      <div>
+                        <div className="pg-stat-label" style={{ marginBottom: 8 }}>Fee Breakdown</div>
+                        {[
+                          { label: 'VAEA Fee', val: br?.breakdown?.vaea_fee_bps ?? 2, color: 'var(--text)' },
+                          { label: 'Protocol Fee', val: br?.breakdown?.protocol_fee_bps ?? 0, color: 'var(--text)' },
+                          { label: 'Gas Estimate', val: br?.breakdown?.gas_bps ?? 0, isGas: true, color: 'var(--text-3)' },
+                        ].map(f => (
+                          <div key={f.label} className="pg-stat-row">
+                            <span className="pg-stat-label">{f.label}</span>
+                            <span className="pg-stat-value" style={{ color: f.color }}>
+                              {f.isGas ? (f.val === 0 ? '< 1 bps' : `${f.val} bps`) : (f.val === 0 ? <span style={{ color: '#29C1A2' }}>Free</span> : `${f.val} bps`)}
+                            </span>
                           </div>
                         ))}
                       </div>
-                      {/* Confidence */}
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '0.5rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Confidence</div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>
-                          <div style={{ width: 48, height: 4, borderRadius: 2, background: 'var(--bg)' }}>
-                            <div style={{
-                              width: `${conf * 100}%`, height: '100%', borderRadius: 2,
-                              background: conf >= 0.8 ? '#29C1A2' : conf >= 0.5 ? '#FF9060' : '#FF718F',
-                            }} />
+
+
+
+                      <div className="pg-divider" />
+
+                      {/* Performance */}
+                      <div>
+                        <div className="pg-stat-label" style={{ marginBottom: 8 }}>Performance</div>
+                        <div className="pg-stat-row">
+                          <span className="pg-stat-label">CU Estimate</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <div style={{ width: 48, height: 4, borderRadius: 2, background: 'var(--bg)' }}>
+                              <div style={{ width: `${(cuEstimate / 400_000) * 100}%`, height: '100%', borderRadius: 2, background: cuEstimate > 200_000 ? '#FF9060' : '#29C1A2' }} />
+                            </div>
+                            <span className="pg-stat-value">{(cuEstimate / 1000).toFixed(0)}K<span style={{ color: 'var(--text-3)', fontWeight: 600, fontSize: '0.6rem' }}> / 400K</span></span>
                           </div>
-                          <span style={{ fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums', color: conf >= 0.8 ? '#29C1A2' : conf >= 0.5 ? '#FF9060' : '#FF718F' }}>
-                            {(conf * 100).toFixed(0)}%
-                          </span>
+                        </div>
+                        <div className="pg-stat-row">
+                          <span className="pg-stat-label">Build Latency</span>
+                          <span className="pg-stat-value" style={{ color: '#29C1A2' }}>~91µs <span style={{ color: 'var(--text-3)', fontWeight: 600, fontSize: '0.6rem' }}>local</span></span>
+                        </div>
+                        <div className="pg-stat-row">
+                          <span className="pg-stat-label">Confidence</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <div style={{ width: 48, height: 4, borderRadius: 2, background: 'var(--bg)' }}>
+                              <div style={{
+                                width: `${conf * 100}%`, height: '100%', borderRadius: 2,
+                                background: conf >= 0.8 ? '#29C1A2' : conf >= 0.5 ? '#FF9060' : '#FF718F',
+                              }} />
+                            </div>
+                            <span className="pg-stat-value" style={{ color: conf >= 0.8 ? '#29C1A2' : conf >= 0.5 ? '#FF9060' : '#FF718F' }}>
+                              {(conf * 100).toFixed(0)}%
+                            </span>
+                          </div>
                         </div>
                       </div>
+
+
                     </div>
+                  );
+                })() : (
+                  <div style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)', fontSize: '0.82rem', background: 'var(--bg)', borderRadius: 14 }}>
+                    Enter an amount to see the Truth Engine in action
                   </div>
-                </div>
-                );
-              })() : (
-                <div style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)', fontSize: '0.85rem', background: 'var(--bg)', borderRadius: 14 }}>
-                  Enter an amount to simulate the Smart Router
-                </div>
-              )}
+                )}
+              </div>
             </div>
+
+            {/* ══ Panel 3: Code ══ */}
+            <div className="pg-panel" style={{ overflow: 'hidden' }}>
+              <div style={{ background: '#1E1E2E', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #2A2A3E' }}>
+                <div className="pg-code-tabs">
+                  {([['ts', 'TypeScript'], ['rust', 'Rust'], ['python', 'Python']] as const).map(([key, label]) => (
+                    <button key={key} className={`pg-code-tab ${codeLang === key ? 'active' : ''}`} onClick={() => setCodeLang(key as any)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <button className="pg-copy-btn" onClick={handleCopy}>
+                  {copied ? '✓ Copied!' : '📋 Copy'}
+                </button>
+              </div>
+              <div style={{
+                background: '#1E1E2E', padding: '16px 18px',
+                fontFamily: "'JetBrains Mono', 'SF Mono', 'Fira Code', monospace",
+                fontSize: '0.72rem', lineHeight: 1.9, color: '#CDD6F4',
+                overflow: 'auto', minHeight: 280,
+              }}>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                  {getCode().split('\n').map((line, i) => {
+                    // Simple syntax colorization
+                    let colored = line;
+                    // Comments
+                    if (line.trimStart().startsWith('//') || line.trimStart().startsWith('#')) {
+                      return <div key={i} style={{ color: '#6C7086' }}>{line}</div>;
+                    }
+                    return (
+                      <div key={i}>
+                        {line.split(/('[^']*'|"[^"]*"|\b\d+\b|import|from|const|let|await|async|use|vec!|pub|fn|mut)/).map((part, j) => {
+                          // Strings
+                          if (/^['"]/.test(part)) return <span key={j} style={{ color: '#A6E3A1' }}>{part}</span>;
+                          // Numbers
+                          if (/^\d+$/.test(part)) return <span key={j} style={{ color: '#FAB387' }}>{part}</span>;
+                          // Keywords
+                          if (/^(import|from|const|let|await|async|use|pub|fn|mut)$/.test(part)) return <span key={j} style={{ color: '#CBA6F7' }}>{part}</span>;
+                          // Macros
+                          if (part === 'vec!') return <span key={j} style={{ color: '#89B4FA' }}>{part}</span>;
+                          return <span key={j}>{part}</span>;
+                        })}
+                      </div>
+                    );
+                  })}
+                </pre>
+              </div>
+              <div style={{
+                background: '#16161E', padding: '10px 16px',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                borderTop: '1px solid #2A2A3E',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontSize: '0.6rem', color: '#8888AA', fontWeight: 600 }}>
+                    ⚡ Flash Loan • {simToken} • {formatAmount(Number(simAmount || '0'))}
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.55rem', color: '#555577', fontWeight: 600 }}>
+                  {codeLang === 'ts' ? '@vaea/flash' : codeLang === 'rust' ? 'vaea_flash' : 'vaea_flash'} SDK
+                </span>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
 
-      {/* ═══ Token Grid ═══ */}
+
+
+      {/* ═══ Pool Loan CTA ═══ */}
       <section id="tokens" style={{ paddingBottom: 48 }}>
         <div className="mx">
-          <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div className="tag tag-purple" style={{ marginBottom: 12 }}>Live Data — {filtered.length} Tokens</div>
-            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', marginBottom: 8 }}>Flash Loan Tokens</h2>
-            <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', maxWidth: 500, margin: '0 auto' }}>
-              Tokens available from <strong>Marginfi, Kamino & Jupiter Lend</strong>. Real-time liquidity & pricing.
-            </p>
-          </div>
-
-          {/* Filters + Search */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 20, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {([
-                { key: 'all', label: 'All' },
-                { key: 'lst', label: 'LSTs' },
-                { key: 'stablecoin', label: 'Stables' },
-              ] as { key: FilterMode; label: string }[]).map(f => (
-                <button key={f.key} onClick={() => setFilter(f.key)} style={{
-                  padding: '6px 14px', borderRadius: 20,
-                  border: filter === f.key ? '1.5px solid var(--emerald)' : '1px solid var(--border)',
-                  background: filter === f.key ? 'var(--vaea-accent-light)' : 'white',
-                  color: filter === f.key ? 'var(--emerald)' : 'var(--text-2)',
-                  fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.15s',
-                }}>
-                  {f.label}
-                </button>
-              ))}
+          <div style={{
+            background: 'linear-gradient(135deg, #29C1A206, #823FFF04)',
+            borderRadius: 24, padding: '36px 32px',
+            border: '1.5px solid var(--border)',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: 24, flexWrap: 'wrap',
+          }}>
+            <div style={{ flex: 1, minWidth: 280 }}>
+              <div className="tag tag-purple" style={{ marginBottom: 12 }}>Live Data — {activeCount} Tokens</div>
+              <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 8 }}>Explore All Flash Loan Pools</h2>
+              <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 480 }}>
+                Browse <strong>{activeCount}</strong> tokens across <strong>Marginfi, Kamino & Jupiter Lend</strong>. Real-time liquidity, pricing, and protocol distribution.
+              </p>
             </div>
-
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <select value={sortKey} onChange={e => setSortKey(e.target.value as any)} style={{
-                padding: '6px 12px', borderRadius: 10, border: '1px solid var(--border)',
-                fontFamily: 'Outfit', fontWeight: 600, fontSize: '0.75rem', color: 'var(--text-2)', cursor: 'pointer', background: 'white',
-              }}>
-                <option value="capacity">↓ Liquidity</option>
-                <option value="fee">↓ Fee</option>
-                <option value="price">↓ Price</option>
-                <option value="symbol">A → Z</option>
-              </select>
-              <div style={{ position: 'relative' }}>
-                <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)}
-                  style={{ width: 160, height: 32, borderRadius: 10, border: '1px solid var(--border)', paddingLeft: 32, fontSize: '0.78rem', fontFamily: 'Outfit', background: 'white' }} />
-              </div>
-            </div>
+            <Link href="/flash/pool-loan" className="btn btn-dark" style={{ fontSize: '0.9rem', padding: '14px 32px', flexShrink: 0 }}>
+              View All Pools →
+            </Link>
           </div>
-
-          {/* Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
-            {filtered.slice(0, showCount).map((t, i) => {
-              const price = priceMap[t.symbol];
-              const matrixEntry = matrix.find(m => m.symbol === t.symbol);
-              const protocols = matrixEntry ? Object.entries(matrixEntry.liquidity).filter(([, v]) => v > 0) : [];
-
-              return (
-                <Link key={`${t.symbol}-${t.mint || i}`} href={`/flash/${t.symbol}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <div className="fade-in" style={{
-                    animationDelay: `${Math.min(i * 0.03, 0.6)}s`,
-                    background: 'white', borderRadius: 18, padding: '18px 20px',
-                    border: '1.5px solid var(--border)', cursor: 'pointer',
-                    transition: 'all 0.2s var(--ease)', height: '100%',
-                  }}
-                    onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--emerald)'; e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-                    onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <TokenIcon symbol={t.symbol} size={36} index={i} mint={t.mint} logoUrl={t.logo_uri} />
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>{t.symbol}</div>
-                          <div style={{ fontSize: '0.68rem', color: 'var(--text-3)' }}>{t.name || 'Token'}</div>
-                        </div>
-                      </div>
-                      <span className="tag tag-emerald" style={{ fontSize: '0.6rem' }}>
-                        Flash Loan
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                      <div>
-                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Fee</div>
-                        <div style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--emerald)' }}>
-                          0.02%
-                        </div>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Liquidity</div>
-                        <div style={{ fontWeight: 800, fontSize: '0.85rem' }}>
-                          {t.max_amount_usd > 0 ? formatUsd(t.max_amount_usd) : '—'}
-                        </div>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Price</div>
-                        <div style={{ fontWeight: 800, fontSize: '0.85rem' }}>
-                          {price ? `$${price >= 1 ? price.toFixed(2) : price >= 0.001 ? price.toFixed(4) : price.toExponential(2)}` : '—'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {protocols.length > 0 && (
-                      <div style={{ marginTop: 10, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                        {protocols.slice(0, 4).map(([proto]) => {
-                          const isPaused = health?.protocols?.[proto]?.paused ?? false;
-                          return (
-                            <span key={proto} style={{
-                              padding: '2px 8px', borderRadius: 6,
-                              background: isPaused ? '#FF718F10' : 'var(--bg)',
-                              border: isPaused ? '1px solid #FF718F20' : '1px solid transparent',
-                              fontSize: '0.58rem', fontWeight: 700,
-                              color: isPaused ? '#FF718F' : 'var(--text-3)',
-                              textTransform: 'capitalize',
-                              textDecoration: isPaused ? 'line-through' : 'none',
-                              opacity: isPaused ? 0.6 : 1,
-                            }}>
-                              {isPaused ? `⏸ ${proto.replace('_', ' ')}` : proto.replace('_', ' ')}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Show More / Show Less */}
-          {filtered.length > 24 && (
-            <div style={{ textAlign: 'center', marginTop: 20 }}>
-              {showCount < filtered.length ? (
-                <button onClick={() => setShowCount(c => Math.min(c + 24, filtered.length))} style={{
-                  padding: '10px 32px', borderRadius: 14,
-                  border: '1.5px solid var(--emerald)', background: 'var(--vaea-accent-light)',
-                  color: 'var(--emerald)', fontWeight: 800, fontSize: '0.85rem',
-                  cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.2s',
-                }}>
-                  Show More ({filtered.length - showCount} remaining)
-                </button>
-              ) : (
-                <button onClick={() => setShowCount(24)} style={{
-                  padding: '10px 32px', borderRadius: 14,
-                  border: '1px solid var(--border)', background: 'white',
-                  color: 'var(--text-2)', fontWeight: 700, fontSize: '0.82rem',
-                  cursor: 'pointer', fontFamily: 'Outfit', transition: 'all 0.2s',
-                }}>
-                  Show Less
-                </button>
-              )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-3)', marginTop: 6 }}>
-                Showing {Math.min(showCount, filtered.length)} of {filtered.length} tokens
-              </div>
-            </div>
-          )}
         </div>
       </section>
 
@@ -837,6 +826,7 @@ export default function FlashDashboard() {
             {[
               { label: 'Docs', href: '/flash/docs' },
               { label: 'Tools', href: '/flash/tools' },
+              { label: 'Learn', href: '/flash/learn' },
               { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' },
             ].map(l => (
               <a key={l.label} href={l.href} style={{ color: 'var(--text-3)', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>
