@@ -239,9 +239,9 @@ export default function FlashDashboard() {
         <div className="mx">
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
             {[
-              { id: 'marginfi', name: 'Marginfi', icon: '🏦', desc: 'Lending protocol — 143 banks' },
-              { id: 'kamino', name: 'Kamino', icon: '🔬', desc: 'KLend — 51 reserves' },
-              { id: 'jupiter_lend', name: 'Jupiter Lend', icon: '🪐', desc: 'Fluid architecture — 39 reserves' },
+              { id: 'marginfi', name: 'Marginfi', icon: '🏦', desc: 'Lending protocol' },
+              { id: 'kamino', name: 'Kamino', icon: '🔬', desc: 'KLend' },
+              { id: 'jupiter_lend', name: 'Jupiter Lend', icon: '🪐', desc: 'Fluid architecture' },
             ].map(p => {
               const status = health?.protocols?.[p.id];
               const isPaused = status?.paused ?? false;
@@ -675,16 +675,24 @@ export default function FlashDashboard() {
                     </div>
 
                     {protocols.length > 0 && (
-                      <div style={{ marginTop: 10, display: 'flex', gap: 4 }}>
-                        {protocols.slice(0, 4).map(([proto]) => (
-                          <span key={proto} style={{
-                            padding: '2px 8px', borderRadius: 6, background: 'var(--bg)',
-                            fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-3)',
-                            textTransform: 'capitalize',
-                          }}>
-                            {proto.replace('_', ' ')}
-                          </span>
-                        ))}
+                      <div style={{ marginTop: 10, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                        {protocols.slice(0, 4).map(([proto]) => {
+                          const isPaused = health?.protocols?.[proto]?.paused ?? false;
+                          return (
+                            <span key={proto} style={{
+                              padding: '2px 8px', borderRadius: 6,
+                              background: isPaused ? '#FF718F10' : 'var(--bg)',
+                              border: isPaused ? '1px solid #FF718F20' : '1px solid transparent',
+                              fontSize: '0.58rem', fontWeight: 700,
+                              color: isPaused ? '#FF718F' : 'var(--text-3)',
+                              textTransform: 'capitalize',
+                              textDecoration: isPaused ? 'line-through' : 'none',
+                              opacity: isPaused ? 0.6 : 1,
+                            }}>
+                              {isPaused ? `⏸ ${proto.replace('_', ' ')}` : proto.replace('_', ' ')}
+                            </span>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
