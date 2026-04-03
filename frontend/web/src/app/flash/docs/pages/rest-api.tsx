@@ -96,7 +96,7 @@ const suffixIxs = data.suffix_instructions.map(parseApiInstruction);
 const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
 
     <h2 id="health" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/health</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Check the health of all VAEA Flash components — scanner, Redis cache, and lending protocol sources.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Check the health of all VAEA Flash components — scanner, Redis cache, and <strong>per-protocol pause status</strong>. Uses on-chain data to detect Marginfi PanicStateCache and Kamino emergency_mode.</p>
     <Code code={`curl https://api.vaea.fi/v1/health
 
 // Response:
@@ -108,11 +108,13 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
     "scanner": { "status": "ok", "cache_age_ms": 1200 },
     "program": { "status": "ok", "program_id": "VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b" }
   },
-  "sources": {
-    "marginfi": { "status": "ok" },
-    "kamino": { "status": "ok" },
-    "jupiter_lend": { "status": "ok" }
-  }
+  "protocols": {
+    "marginfi": { "status": "paused", "paused": true, "token_count": 85 },
+    "kamino": { "status": "active", "paused": false, "token_count": 45 },
+    "jupiter_lend": { "status": "active", "paused": false, "token_count": 33 }
+  },
+  "active_protocols": 2,
+  "total_protocols": 3
 }`} lang="bash" />
 
     <h2 id="matrix" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/matrix</h2>

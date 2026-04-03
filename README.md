@@ -312,13 +312,21 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
 |:--|:--|:--|
 | `GET` | `/v1/capacity` | Real-time borrowing capacity for all tokens (~2s refresh) |
 | `GET` | `/v1/capacity/aggregated` | Per-source breakdown (Marginfi / Kamino / JupLend) |
-| `GET` | `/v1/route?token=SOL&amount=1000` | Smart Router — best route with cost analysis |
+| `GET` | `/v1/vte?token=SOL&amount=1000` | **Truth Engine** — best route with cost analysis + alternatives |
 | `GET` | `/v1/quote?token=SOL&amount=1000&source=sdk` | Fee quote with full breakdown |
 | `POST` | `/v1/build` | Build flash loan instructions (prefix + suffix) |
+| `POST` | `/v1/flash/build` | Build optimized flash TX with VAEA program wrapping |
 | `GET` | `/v1/matrix` | Liquidity matrix — all tokens × all protocols |
 | `GET` | `/v1/sources` | Protocol list with token counts and fee tiers |
 | `GET` | `/v1/discovery` | Dynamic token discovery summary |
-| `GET` | `/v1/health` | System health and protocol status |
+| `GET` | `/v1/health` | System health + **protocol pause status** (Marginfi/Kamino/JupLend) |
+| `GET` | `/v1/stats` | API usage statistics (endpoint hit counts, uptime) |
+
+> **`/v1/health` response includes per-protocol pause detection:**
+> - `protocols.marginfi.paused` — `true` if Marginfi `PanicStateCache` is active
+> - `protocols.kamino.paused` — `true` if Kamino `emergency_mode` or `borrow_disabled`
+> - `protocols.jupiter_lend.paused` — always `false` (no on-chain pause flag)
+> - `active_protocols` / `total_protocols` — count of usable sources
 
 ---
 

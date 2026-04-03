@@ -74,6 +74,11 @@ export default function TokenPage() {
   const [responseMs, setResponseMs] = useState<number>(0);
   const [copied, setCopied] = useState(false);
 
+  // Protocol health state
+  interface ProtocolStatus { status: string; paused: boolean; token_count: number; }
+  interface HealthData { protocols: Record<string, ProtocolStatus>; active_protocols: number; total_protocols: number; }
+  const [health, setHealth] = useState<HealthData | null>(null);
+
   const price = useMemo(() => {
     if (capacity && capacity.max_amount > 0 && capacity.max_amount_usd > 0) {
       return capacity.max_amount_usd / capacity.max_amount;
@@ -109,6 +114,22 @@ export default function TokenPage() {
       } catch {}
     })();
   }, [symbol]);
+
+  // Fetch protocol health
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const r = await fetch(`${API_URL}/v1/health`);
+        if (r.ok) {
+          const d = await r.json();
+          if (d.protocols) setHealth(d);
+        }
+      } catch {}
+    };
+    load();
+    const iv = setInterval(load, 30_000);
+    return () => clearInterval(iv);
+  }, []);
 
   // Fetch route when amount changes
   useEffect(() => {
@@ -458,26 +479,38 @@ export default function TokenPage() {
                     const pColor = PROTO_COLORS[proto] || PROTO_COLORS.default;
                     const pct = (liq / maxProtoLiq) * 100;
                     const usdVal = price ? liq * price : null;
+                    const isPaused = health?.protocols?.[proto]?.paused ?? false;
                     return (
-                      <div key={proto}>
+                      <div key={proto} style={{ opacity: isPaused ? 0.4 : 1, transition: 'opacity 0.3s' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
-                          <span style={{ fontWeight: 700, fontSize: '0.82rem', textTransform: 'capitalize' }}>
-                            {proto.replace('_', ' ')}
-                          </span>
-                          <div style={{ textAlign: 'right' }}>
-                            <span style={{ fontWeight: 800, fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>
-                              {formatAmount(liq)}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ fontWeight: 700, fontSize: '0.82rem', textTransform: 'capitalize', textDecoration: isPaused ? 'line-through' : 'none' }}>
+                              {proto.replace('_', ' ')}
                             </span>
-                            {usdVal && (
-                              <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', marginLeft: 6 }}>
-                                {formatUsd(usdVal)}
-                              </span>
+                            {isPaused && (
+                              <span style={{ fontSize: '0.52rem', fontWeight: 800, color: '#FF718F', textTransform: 'uppercase', background: '#FF718F12', padding: '1px 5px', borderRadius: 4, border: '1px solid #FF718F25' }}>⏸ Paused</span>
+                            )}
+                          </div>
+                          <div style={{ textAlign: 'right' }}>
+                            {isPaused ? (
+                              <span style={{ fontWeight: 700, fontSize: '0.78rem', color: '#FF718F' }}>—</span>
+                            ) : (
+                              <>
+                                <span style={{ fontWeight: 800, fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>
+                                  {formatAmount(liq)}
+                                </span>
+                                {usdVal && (
+                                  <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', marginLeft: 6 }}>
+                                    {formatUsd(usdVal)}
+                                  </span>
+                                )}
+                              </>
                             )}
                           </div>
                         </div>
                         <div style={{ height: 8, borderRadius: 4, background: `${pColor}15`, overflow: 'hidden' }}>
                           <div style={{
-                            height: '100%', borderRadius: 4, width: `${pct}%`,
+                            height: '100%', borderRadius: 4, width: isPaused ? '0%' : `${pct}%`,
                             background: `linear-gradient(90deg, ${pColor}, ${pColor}90)`,
                             transition: 'width 0.5s var(--ease)',
                           }} />

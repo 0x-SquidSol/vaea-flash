@@ -28,6 +28,18 @@ type FilterMode = 'all' | 'direct' | 'lst' | 'stablecoin';
 const LST_SYMBOLS = ['mSOL', 'JitoSOL', 'JupSOL', 'bSOL', 'BNSOL'];
 const STABLE_SYMBOLS = ['USDC', 'USDT'];
 
+// Protocol health state from /v1/health
+interface ProtocolStatus {
+  status: string;
+  paused: boolean;
+  token_count: number;
+}
+interface HealthData {
+  protocols: Record<string, ProtocolStatus>;
+  active_protocols: number;
+  total_protocols: number;
+}
+
 export default function FlashDashboard() {
   const [tokens, setTokens] = useState<TokenCapacity[]>(FALLBACK_TOKENS);
   const [matrix, setMatrix] = useState<MatrixTokenEntry[]>([]);
@@ -40,6 +52,7 @@ export default function FlashDashboard() {
   const [simRoute, setSimRoute] = useState<ResolvedRoute | null>(null);
   const [simLoading, setSimLoading] = useState(false);
   const [responseMs, setResponseMs] = useState<number>(0);
+  const [health, setHealth] = useState<HealthData | null>(null);
 
 
   // Fetch capacity
@@ -93,6 +106,22 @@ export default function FlashDashboard() {
         if (res.ok) { const d = await res.json(); if (d.tokens?.length) setMatrix(d.tokens); }
       } catch {}
     })();
+  }, []);
+
+  // Fetch protocol health
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch(`${API_URL}/v1/health`);
+        if (res.ok) {
+          const d = await res.json();
+          if (d.protocols) setHealth(d);
+        }
+      } catch {}
+    };
+    load();
+    const iv = setInterval(load, 30_000); // Refresh health every 30s
+    return () => clearInterval(iv);
   }, []);
 
   // Simulator — fetch route
@@ -193,7 +222,7 @@ export default function FlashDashboard() {
                 { value: totalLiq > 0 ? formatUsd(totalLiq) : '—', label: 'Total Liquidity', color: 'var(--emerald)' },
                 { value: `${activeCount}/${tokens.length}`, label: 'Active Tokens', color: 'var(--text)' },
                 { value: '0 CPI', label: 'CPI Consumed', color: 'var(--emerald)' },
-                { value: 'Marginfi · Kamino · Jupiter Lend', label: 'Aggregated Protocols', color: 'var(--text)', small: true },
+                { value: health ? `${health.active_protocols}/${health.total_protocols}` : '3/3', label: 'Active Protocols', color: health && health.active_protocols < 3 ? '#FF9060' : 'var(--emerald)' },
               ].map((s: any) => (
                 <div key={s.label}>
                   <div style={{ fontSize: s.small ? '0.82rem' : '1.4rem', fontWeight: 900, color: s.color }}>{s.value}</div>
@@ -201,6 +230,72 @@ export default function FlashDashboard() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ Protocol Health ═══ */}
+      <section style={{ paddingBottom: 12 }}>
+        <div className="mx">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+            {[
+              { id: 'marginfi', name: 'Marginfi', icon: '🏦', desc: 'Lending protocol — 143 banks' },
+              { id: 'kamino', name: 'Kamino', icon: '🔬', desc: 'KLend — 51 reserves' },
+              { id: 'jupiter_lend', name: 'Jupiter Lend', icon: '🪐', desc: 'Fluid architecture — 39 reserves' },
+            ].map(p => {
+              const status = health?.protocols?.[p.id];
+              const isPaused = status?.paused ?? false;
+              const isActive = status?.status === 'active';
+              const tokenCount = status?.token_count ?? 0;
+              return (
+                <div key={p.id} className="fade-in" style={{
+                  background: 'white', borderRadius: 16, padding: '16px 20px',
+                  border: `1.5px solid ${isPaused ? '#FF718F25' : isActive ? '#29C1A215' : 'var(--border)'}`,
+                  transition: 'all 0.3s ease',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: '1.2rem' }}>{p.icon}</span>
+                      <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>{p.name}</span>
+                    </div>
+                    <div style={{
+                      display: 'flex', alignItems: 'center', gap: 5,
+                      padding: '3px 10px', borderRadius: 20,
+                      background: isPaused ? '#FF718F12' : isActive ? '#29C1A212' : '#FF906012',
+                      border: `1px solid ${isPaused ? '#FF718F30' : isActive ? '#29C1A230' : '#FF906030'}`,
+                    }}>
+                      <div style={{
+                        width: 6, height: 6, borderRadius: '50%',
+                        background: isPaused ? '#FF718F' : isActive ? '#29C1A2' : '#FF9060',
+                        boxShadow: isPaused ? '0 0 6px #FF718F60' : isActive ? '0 0 6px #29C1A260' : 'none',
+                        animation: isActive ? 'pulse 2s ease-in-out infinite' : 'none',
+                      }} />
+                      <span style={{
+                        fontSize: '0.62rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em',
+                        color: isPaused ? '#FF718F' : isActive ? '#29C1A2' : '#FF9060',
+                      }}>
+                        {isPaused ? 'Paused' : isActive ? 'Active' : 'Degraded'}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-3)' }}>{p.desc}</span>
+                    {tokenCount > 0 && (
+                      <span style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-3)' }}>
+                        {tokenCount} tokens
+                      </span>
+                    )}
+                  </div>
+                  {isPaused && (
+                    <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, background: '#FF718F08', border: '1px solid #FF718F15' }}>
+                      <span style={{ fontSize: '0.62rem', color: '#FF718F', fontWeight: 700 }}>
+                        ⏸ Protocol paused — Smart Router auto-routes to alternatives
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -380,39 +475,43 @@ export default function FlashDashboard() {
                           const legAmt = isMulti ? selectedLegs?.find(l => l.protocol === proto)?.amount : (isUsed ? Number(simAmount) : undefined);
                           const barW = legAmt !== undefined && liq > 0 ? Math.max(3, (legAmt / liq) * 100) : (isUsed ? 100 : 3);
                           const hasEnough = liq >= Number(simAmount);
+                          const isPaused = health?.protocols?.[proto]?.paused ?? false;
 
                           return (
-                            <div key={proto} style={{ opacity: isUsed ? 1 : 0.55 }}>
+                            <div key={proto} style={{ opacity: isPaused ? 0.35 : isUsed ? 1 : 0.55 }}>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                   <div style={{
                                     width: 8, height: 8, borderRadius: 3,
-                                    background: isUsed ? '#29C1A2' : hasEnough ? 'var(--border)' : '#FF718F40',
+                                    background: isPaused ? '#FF718F' : isUsed ? '#29C1A2' : hasEnough ? 'var(--border)' : '#FF718F40',
                                   }} />
-                                  <span style={{ fontWeight: 700, fontSize: '0.82rem' }}>
+                                  <span style={{ fontWeight: 700, fontSize: '0.82rem', textDecoration: isPaused ? 'line-through' : 'none' }}>
                                     {proto.replace(/_/g, ' ')}
                                   </span>
-                                  {isUsed && (
+                                  {isPaused && (
+                                    <span style={{ fontSize: '0.55rem', fontWeight: 800, color: '#FF718F', textTransform: 'uppercase', background: '#FF718F12', padding: '1px 6px', borderRadius: 4, border: '1px solid #FF718F25' }}>⏸ Paused</span>
+                                  )}
+                                  {!isPaused && isUsed && (
                                     <span style={{ fontSize: '0.55rem', fontWeight: 800, color: '#29C1A2', textTransform: 'uppercase' }}>Selected</span>
                                   )}
-                                  {!hasEnough && !isMulti && (
+                                  {!isPaused && !hasEnough && !isMulti && (
                                     <span style={{ fontSize: '0.55rem', fontWeight: 700, color: '#FF718F' }}>Insufficient</span>
                                   )}
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                  {isUsed && legAmt !== undefined && (
+                                  {!isPaused && isUsed && legAmt !== undefined && (
                                     <span style={{ fontWeight: 800, fontSize: '0.75rem', color: '#29C1A2', fontVariantNumeric: 'tabular-nums' }}>
                                       {formatAmount(legAmt)}
                                     </span>
                                   )}
                                   <span style={{ fontWeight: 700, fontSize: '0.72rem', color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>
-                                    {formatAmount(liq)} {simToken}
+                                    {isPaused ? '—' : `${formatAmount(liq)} ${simToken}`}
                                   </span>
                                 </div>
                               </div>
                               <div style={{ height: 6, borderRadius: 3, background: 'var(--bg)' }}>
                                 <div style={{
-                                  height: '100%', borderRadius: 3, width: `${barW}%`,
+                                  height: '100%', borderRadius: 3, width: isPaused ? '0%' : `${barW}%`,
                                   background: isUsed ? '#29C1A2' : hasEnough ? '#E0E0E4' : '#FF718F30',
                                   transition: 'width 0.4s ease',
                                 }} />
@@ -738,7 +837,10 @@ export default function FlashDashboard() {
         </div>
       </footer>
 
-      <style jsx>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style jsx>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+      `}</style>
     </div>
   );
 }
