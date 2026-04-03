@@ -1,12 +1,12 @@
 use solana_program::pubkey::Pubkey;
 use crate::constants::FLASH_STATE_DISCRIMINATOR;
 
-/// FlashState v2 — mirror of the on-chain struct (99 bytes total with discriminator).
+/// FlashState v2 — mirror of the on-chain struct.
 ///
 /// Seeds: [b"flash", payer, token_mint]
 /// Owner: VAEA Flash program
 ///
-/// Layout (99 bytes):
+/// Layout v2 (102 bytes):
 /// - [0..8]   discriminator (Anchor)
 /// - [8..40]  payer (Pubkey)
 /// - [40..72] token_mint (Pubkey)
@@ -15,7 +15,10 @@ use crate::constants::FLASH_STATE_DISCRIMINATOR;
 /// - [88]     source_tier (u8: 0=SDK, 1=UI, 2=Protocol)
 /// - [89..97] slot_created (u64 LE)
 /// - [97]     bump (u8)
-/// - [98]     version (u8: 1=current)
+/// - [98]     version (u8: 2=current)
+/// - [99]     ix_index (u8) — position of begin_flash in the TX
+/// - [100]    gap (u8) — number of IX between begin_flash and end_flash
+/// - [101]    num_ix (u8) — total instructions in the TX
 #[derive(Debug, Clone, Copy)]
 pub struct FlashState {
     pub payer: Pubkey,       // 32
@@ -25,7 +28,11 @@ pub struct FlashState {
     pub source_tier: u8,     // 1  — 0=SDK, 1=UI, 2=Protocol
     pub slot_created: u64,   // 8  — anti-replay
     pub bump: u8,            // 1
-    pub version: u8,         // 1  — v1 = current
+    pub version: u8,         // 1  — v2 = current
+    // CTX v2 Security Fields (unfakeable — derived from sysvar)
+    pub ix_index: u8,        // 1  — position of begin_flash in the TX
+    pub gap: u8,             // 1  — IX between begin_flash and end_flash
+    pub num_ix: u8,          // 1  — total instructions in the TX
 }
 
 /// Source tier enum for better ergonomics
@@ -40,18 +47,25 @@ pub enum FlashTier {
 }
 
 impl FlashState {
-    /// Account data size (without discriminator): 91 bytes
-    pub const DATA_LEN: usize = 32 + 32 + 8 + 8 + 1 + 8 + 1 + 1;
-    /// Account total size (with 8-byte Anchor discriminator): 99 bytes
+    /// Account data size v1 (without discriminator): 91 bytes
+    pub const DATA_LEN_V1: usize = 32 + 32 + 8 + 8 + 1 + 8 + 1 + 1;
+    /// Account total size v1: 99 bytes
+    pub const ACCOUNT_LEN_V1: usize = 8 + Self::DATA_LEN_V1;
+
+    /// Account data size v2 (without discriminator): 94 bytes
+    pub const DATA_LEN: usize = 32 + 32 + 8 + 8 + 1 + 8 + 1 + 1 + 1 + 1 + 1;
+    /// Account total size v2 (with 8-byte Anchor discriminator): 102 bytes
     pub const ACCOUNT_LEN: usize = 8 + Self::DATA_LEN;
     /// Current version
-    pub const CURRENT_VERSION: u8 = 1;
+    pub const CURRENT_VERSION: u8 = 2;
 
     /// Deserialize FlashState from raw account data (includes 8-byte discriminator).
     ///
     /// Performs discriminator validation to prevent spoofed accounts.
+    /// Backward compatible: accepts both v1 (99 bytes) and v2 (102 bytes) accounts.
     pub fn try_from_slice(data: &[u8]) -> Result<Self, &'static str> {
-        if data.len() < Self::ACCOUNT_LEN {
+        // Accept both v1 (99 bytes) and v2 (102 bytes)
+        if data.len() < Self::ACCOUNT_LEN_V1 {
             return Err("FlashState data too short");
         }
 
@@ -71,7 +85,14 @@ impl FlashState {
         let source_tier = d[80];
         let slot_created = u64::from_le_bytes(d[81..89].try_into().map_err(|_| "bad slot")?);
         let bump = d[89];
-        let version = if d.len() > 90 { d[90] } else { 0 }; // Backward compat with 98-byte v1
+        let version = if d.len() > 90 { d[90] } else { 0 };
+
+        // CTX v2 fields — default to 0 for v1 accounts
+        let (ix_index, gap, num_ix) = if d.len() >= 94 {
+            (d[91], d[92], d[93])
+        } else {
+            (0, 0, 0) // v1 account — security fields not available
+        };
 
         Ok(Self {
             payer,
@@ -82,6 +103,9 @@ impl FlashState {
             slot_created,
             bump,
             version,
+            ix_index,
+            gap,
+            num_ix,
         })
     }
 
@@ -93,5 +117,11 @@ impl FlashState {
             2 => Some(FlashTier::Protocol),
             _ => None,
         }
+    }
+
+    /// Check if this FlashState has v2 security fields.
+    /// Returns false for v1 accounts (pre-upgrade).
+    pub fn has_security_fields(&self) -> bool {
+        self.version >= 2
     }
 }

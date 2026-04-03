@@ -311,7 +311,7 @@ impl FlashTier {
     }
 }
 
-/// On-chain FlashState v2 (99 bytes)
+/// On-chain FlashState v2 (102 bytes)
 #[derive(Debug, Clone)]
 pub struct FlashStateInfo {
     /// Borrower pubkey

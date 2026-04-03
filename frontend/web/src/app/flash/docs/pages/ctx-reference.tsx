@@ -13,31 +13,64 @@ export default function CtxReference() {
     <Code code={`pub fn verify(
     flash_state: &AccountInfo,
     sysvar_instructions: &AccountInfo,
-) -> Result<FlashContext, ProgramError>`} lang="rust" />
+) -> Result<FlashLoan, ProgramError>`} lang="rust" />
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      Validates the flash loan context. Returns <code>FlashContext</code> on success, or a <code>ProgramError</code> if any check fails.
+      Validates the flash loan context. Returns <code>FlashLoan</code> on success, or a <code>ProgramError</code> if any check fails.
     </p>
     <DocTable headers={['Parameter', 'Type', 'Description']} rows={[
       ['flash_state', <code>{'&AccountInfo'}</code>, 'The VAEA FlashState PDA — must be owned by the VAEA program'],
       ['sysvar_instructions', <code>{'&AccountInfo'}</code>, 'The instructions sysvar (Sysvar1nstructions...)'],
     ]} />
 
-    <h2 id="flash-context" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>FlashContext</h2>
-    <Code code={`pub struct FlashContext {
-    pub amount: u64,           // Borrowed amount (native units)
-    pub token_mint: Pubkey,    // Token mint address
-    pub fee: u64,              // VAEA fee (native units)
+    <h2 id="flash-context" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>FlashLoan</h2>
+    <Code code={`pub struct FlashLoan {
     pub payer: Pubkey,         // Borrower's public key
-    pub source_tier: u8,       // 0=SDK, 1=UI, 2=Protocol
+    pub token_mint: Pubkey,    // Token mint address
+    pub amount: u64,           // Borrowed amount (native units)
+    pub fee_lamports: u64,     // VAEA fee (native units)
+    pub tier: FlashTier,       // SDK, UI, or Protocol
     pub slot_created: u64,     // Slot when loan began
+    pub version: u8,           // 2 = current (with security fields)
+    // v2 Security Fields:
+    pub ix_index: u8,          // Position of begin_flash in TX
+    pub gap: u8,               // IX between begin_flash and end_flash
+    pub num_ix: u8,            // Total instructions in TX
 }`} lang="rust" />
     <DocTable headers={['Field', 'Type', 'Notes']} rows={[
-      ['amount', 'u64', 'In native token units (e.g. lamports for SOL, 1e6 for USDC)'],
-      ['token_mint', 'Pubkey', 'Use this to confirm which token was borrowed'],
-      ['fee', 'u64', 'The VAEA fee, already calculated. 2 bps of borrowed amount'],
       ['payer', 'Pubkey', 'The user who initiated the flash loan'],
-      ['source_tier', 'u8', '0 = SDK bot, 1 = web UI, 2 = protocol-level CPI'],
+      ['token_mint', 'Pubkey', 'Use this to confirm which token was borrowed'],
+      ['amount', 'u64', 'In native token units (e.g. lamports for SOL, 1e6 for USDC)'],
+      ['fee_lamports', 'u64', 'The VAEA fee, already calculated. 2 bps of borrowed amount'],
+      ['tier', 'FlashTier', 'SDK = bot, UI = web frontend, Protocol = CPI integration'],
       ['slot_created', 'u64', 'Should match the current slot — used for freshness check'],
+      ['version', 'u8', '2 = v2 with security fields, 1 = legacy'],
+      [<><Tag>v2</Tag> ix_index</>, 'u8', 'Where begin_flash sits in the TX (0-indexed)'],
+      [<><Tag>v2</Tag> gap</>, 'u8', 'Number of IX between begin and end flash'],
+      [<><Tag>v2</Tag> num_ix</>, 'u8', 'Total instruction count in the transaction'],
+    ]} />
+
+    <h2 id="verify-policy" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>verify_with_policy()</h2>
+    <Code code={`pub fn verify_with_policy(
+    flash_state: &AccountInfo,
+    sysvar_instructions: &AccountInfo,
+    policy: &FlashPolicy,
+) -> Result<FlashLoan, ProgramError>`} lang="rust" />
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      Same as <code>verify()</code> but additionally enforces a <code>FlashPolicy</code>. Rejects the loan if <code>gap</code>, <code>num_ix</code>, or <code>ix_index</code> exceed the policy limits.
+    </p>
+
+    <h2 id="flash-policy" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>FlashPolicy</h2>
+    <Code code={`pub struct FlashPolicy {
+    pub max_gap: Option<u8>,       // None = no limit
+    pub max_ix: Option<u8>,        // None = no limit
+    pub max_ix_index: Option<u8>,  // None = no limit
+}`} lang="rust" />
+
+    <h2 id="helpers" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Security Helpers</h2>
+    <DocTable headers={['Method', 'Returns', 'Description']} rows={[
+      [<code>loan.has_security_fields()</code>, 'bool', 'True if version >= 2 (v2 fields available)'],
+      [<code>loan.is_simple()</code>, 'bool', 'True if ix_index <= 1 && gap <= 5'],
+      [<code>loan.is_suspicious()</code>, 'bool', 'True if num_ix > 15 || gap > 10'],
     ]} />
 
     <h2 id="errors" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Error Types</h2>
@@ -57,8 +90,9 @@ pub const VAEA_PROGRAM_ID: Pubkey = pubkey!("VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS
 // FlashState PDA seeds prefix
 pub const FLASH_SEED: &[u8] = b"flash";
 
-// Account size
-pub const FLASH_STATE_SIZE: usize = 99;
+// Account sizes
+pub const FLASH_STATE_SIZE_V1: usize = 99;   // Legacy
+pub const FLASH_STATE_SIZE: usize = 102;     // v2 with security fields
 
 // Source tiers
 pub const SOURCE_SDK: u8 = 0;

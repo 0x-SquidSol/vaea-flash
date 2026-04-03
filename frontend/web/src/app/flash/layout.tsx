@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'VAEA Flash — Zero-CPI Flash Loan Aggregator for Solana',
-  description: 'Lightest flash loan on Solana. 99-byte state, 5 accounts, Zero CPI. Smart Router across Marginfi, Kamino & Jupiter Lend. 60+ tokens.',
+  description: 'Lightest flash loan on Solana. 102-byte state, 5 accounts, Zero CPI. Smart Router across Marginfi, Kamino & Jupiter Lend. 60+ tokens.',
   keywords: [
     'zero-cpi flash loan', 'Solana flash loan aggregator', 'flash loan aggregator',
     'VAEA Flash', 'lightest flash loan', 'zero CPI',
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'VAEA Flash — Zero-CPI Flash Loan Aggregator',
-    description: '99 bytes. 5 accounts. 2 bps. 11 SDK features. The lightest flash loan aggregator on Solana.',
+    description: '102 bytes. 5 accounts. 2 bps. 11 SDK features. The lightest flash loan aggregator on Solana.',
     type: 'website',
     url: 'https://vaea.fi/flash',
   },

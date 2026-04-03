@@ -42,27 +42,47 @@ pub struct MyFlashAction<'info> {
 
     <h2 id="verify" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>3. Call verify()</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      In your instruction handler, call <code>verify()</code> with the two accounts. It returns a <code>FlashContext</code> with the loan details:
+      In your instruction handler, call <code>verify()</code> with the two accounts. It returns a <code>FlashLoan</code> with the loan details:
     </p>
     <Code code={`pub fn my_flash_handler(ctx: Context<MyFlashAction>) -> Result<()> {
     // Verify flash loan — 0 CPI, ~2K CU
-    let flash = vaea_flash_ctx::verify(
+    let loan = vaea_flash_ctx::FlashLoan::verify(
         &ctx.accounts.flash_state,
         &ctx.accounts.sysvar_instructions,
     )?;
 
     // Use the verified loan context
-    msg!("Borrower: {}", flash.payer);
-    msg!("Amount: {} native of {}", flash.amount, flash.token_mint);
-    msg!("Fee: {} native", flash.fee);
+    msg!("Borrower: {}", loan.payer);
+    msg!("Amount: {} native of {}", loan.amount, loan.token_mint);
+    msg!("Fee: {} native", loan.fee_lamports);
+
+    // v2 Security fields (unfakeable)
+    msg!("TX structure: ix={} gap={} total={}", loan.ix_index, loan.gap, loan.num_ix);
 
     // Your protocol logic — full 4-level CPI budget available
-    // e.g. withdraw, swap, repay, rebalance...
-
     Ok(())
 }`} lang="rust" />
 
-    <Callout type="tip">That{"'"}s it. Your program can now detect and verify flash loans. The <code>flash</code> variable contains everything you need — amount, token, borrower, fee.</Callout>
+    <Callout type="tip">That{"'"}s it. Your program can now detect and verify flash loans. The <code>loan</code> variable contains everything you need — amount, token, borrower, fee, and security metadata.</Callout>
+
+    <h2 id="security-policy" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>4. Add Security Policy (Optional)</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      Use <code>FlashPolicy</code> to automatically reject flash loans with suspicious transaction structures. This makes your protocol accept <strong>only VAEA flash loans</strong> with safe patterns:
+    </p>
+    <Code code={`use vaea_flash_ctx::{FlashLoan, FlashPolicy};
+
+let policy = FlashPolicy {
+    max_gap: Some(5),        // Max 5 IX between begin/end
+    max_ix: Some(10),        // Max 10 total IX in TX
+    max_ix_index: Some(2),   // begin_flash in first 3 positions
+};
+
+let loan = FlashLoan::verify_with_policy(
+    &ctx.accounts.flash_state,
+    &ctx.accounts.sysvar_instructions,
+    &policy,
+)?;
+// If we reach here, the loan is verified AND safe`} lang="rust" />
 
     <h2 id="tx-layout" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Transaction Layout</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>

@@ -73,8 +73,43 @@ pub struct FlashLoan {
     pub tier: FlashTier,
     /// Slot when the flash loan was created
     pub slot_created: u64,
-    /// FlashState version (1 = current)
+    /// FlashState version (2 = current with security fields)
     pub version: u8,
+    // ── CTX v2 Security Fields ──
+    /// Position of begin_flash in the transaction (0-indexed)
+    pub ix_index: u8,
+    /// Number of instructions between begin_flash and end_flash
+    pub gap: u8,
+    /// Total instructions in the transaction
+    pub num_ix: u8,
+}
+
+/// Security policy for flash loan validation.
+///
+/// Use this to define acceptable transaction structures for your protocol.
+/// Rejects transactions that don't match the policy.
+///
+/// # Example
+///
+/// ```rust,ignore
+/// let policy = FlashPolicy {
+///     max_gap: Some(5),      // Max 5 IX between begin/end
+///     max_ix: Some(10),      // Max 10 total IX in TX
+///     max_ix_index: Some(2), // begin_flash must be in first 3 positions
+/// };
+/// let loan = guard.verify_with_policy(&policy)?;
+/// ```
+#[derive(Debug, Clone, Default)]
+pub struct FlashPolicy {
+    /// Maximum allowed gap between begin_flash and end_flash.
+    /// None = no limit.
+    pub max_gap: Option<u8>,
+    /// Maximum total instructions in the transaction.
+    /// None = no limit.
+    pub max_ix: Option<u8>,
+    /// Maximum position index for begin_flash.
+    /// None = no limit.
+    pub max_ix_index: Option<u8>,
 }
 
 impl FlashLoan {
@@ -83,7 +118,7 @@ impl FlashLoan {
     /// ## Checks performed:
     /// 1. Account owner == VAEA_PROGRAM_ID
     /// 2. Anchor discriminator matches FlashState
-    /// 3. Account data is valid FlashState (99 bytes)
+    /// 3. Account data is valid FlashState (102 bytes v2, 99 bytes v1)
     /// 4. PDA seeds match: [b"flash", payer, token_mint]
     /// 5. Slot freshness: created within last 2 slots
     /// 6. TX contains both begin_flash AND end_flash instructions (sysvar introspection)
@@ -145,6 +180,9 @@ impl FlashLoan {
             tier,
             slot_created: state.slot_created,
             version: state.version,
+            ix_index: state.ix_index,
+            gap: state.gap,
+            num_ix: state.num_ix,
         })
     }
 
@@ -194,6 +232,65 @@ impl FlashLoan {
             return Err(ProgramError::InvalidArgument);
         }
         Ok(loan)
+    }
+
+    /// Verify + enforce a security policy on transaction structure.
+    ///
+    /// Uses the v2 security fields (ix_index, gap, num_ix) to validate
+    /// that the transaction matches the protocol's expected structure.
+    pub fn verify_with_policy<'a>(
+        flash_state: &AccountInfo<'a>,
+        sysvar_ix: &AccountInfo<'a>,
+        policy: &FlashPolicy,
+    ) -> Result<Self, ProgramError> {
+        let loan = Self::verify(flash_state, sysvar_ix)?;
+
+        if !loan.has_security_fields() {
+            msg!("FlashState v1 — security fields not available");
+            return Err(ProgramError::InvalidAccountData);
+        }
+
+        if let Some(max_gap) = policy.max_gap {
+            if loan.gap > max_gap {
+                msg!("Gap {} exceeds max {}", loan.gap, max_gap);
+                return Err(ProgramError::InvalidArgument);
+            }
+        }
+
+        if let Some(max_ix) = policy.max_ix {
+            if loan.num_ix > max_ix {
+                msg!("TX has {} IX, max allowed {}", loan.num_ix, max_ix);
+                return Err(ProgramError::InvalidArgument);
+            }
+        }
+
+        if let Some(max_idx) = policy.max_ix_index {
+            if loan.ix_index > max_idx {
+                msg!("begin_flash at index {}, max allowed {}", loan.ix_index, max_idx);
+                return Err(ProgramError::InvalidArgument);
+            }
+        }
+
+        Ok(loan)
+    }
+
+    // ── Security helpers ──
+
+    /// Check if this loan has v2 security fields.
+    pub fn has_security_fields(&self) -> bool {
+        self.version >= 2
+    }
+
+    /// Quick check: is this a "simple" flash loan?
+    /// Simple = begin_flash at index 0 or 1, and gap ≤ 5.
+    pub fn is_simple(&self) -> bool {
+        self.ix_index <= 1 && self.gap <= 5
+    }
+
+    /// Quick check: does this transaction structure look abnormal?
+    /// Abnormal = extreme instruction count or large gap between borrow and repay.
+    pub fn is_suspicious(&self) -> bool {
+        self.num_ix > 15 || self.gap > 10
     }
 
     // --- P6: Internal TX structure verification ---
@@ -316,6 +413,9 @@ fn verify_single_no_tx_check<'a>(
         tier,
         slot_created: state.slot_created,
         version: state.version,
+        ix_index: state.ix_index,
+        gap: state.gap,
+        num_ix: state.num_ix,
     })
 }
 
@@ -383,6 +483,11 @@ impl<'a, 'info> FlashGuard<'a, 'info> {
         FlashLoan::verify(self.flash_state, self.sysvar_ix)
     }
 
+    /// Verify + enforce a security policy.
+    pub fn verify_with_policy(&self, policy: &FlashPolicy) -> Result<FlashLoan, ProgramError> {
+        FlashLoan::verify_with_policy(self.flash_state, self.sysvar_ix, policy)
+    }
+
     /// Verify + require specific token mint.
     pub fn verify_mint(&self, expected_mint: &Pubkey) -> Result<FlashLoan, ProgramError> {
         FlashLoan::verify_mint(self.flash_state, self.sysvar_ix, expected_mint)
@@ -422,46 +527,67 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_flash_state_deserialize_with_discriminator() {
+    fn test_flash_state_v2_deserialize() {
         let mut data = vec![0u8; FlashState::ACCOUNT_LEN];
-        // Set correct discriminator
         data[0..8].copy_from_slice(&FLASH_STATE_DISCRIMINATOR);
 
         let payer = Pubkey::new_unique();
         let mint = Pubkey::new_unique();
-        let amount: u64 = 1_000_000_000;
-        let fee: u64 = 200_000;
-        let tier: u8 = 0;
-        let slot: u64 = 42;
-        let bump: u8 = 255;
-        let version: u8 = 1;
 
         data[8..40].copy_from_slice(payer.as_ref());
         data[40..72].copy_from_slice(mint.as_ref());
-        data[72..80].copy_from_slice(&amount.to_le_bytes());
-        data[80..88].copy_from_slice(&fee.to_le_bytes());
-        data[88] = tier;
-        data[89..97].copy_from_slice(&slot.to_le_bytes());
-        data[97] = bump;
-        data[98] = version;
+        data[72..80].copy_from_slice(&1_000_000_000u64.to_le_bytes());
+        data[80..88].copy_from_slice(&200_000u64.to_le_bytes());
+        data[88] = 0;
+        data[89..97].copy_from_slice(&42u64.to_le_bytes());
+        data[97] = 255;
+        data[98] = 2; // v2
+        data[99] = 1;  // ix_index
+        data[100] = 3; // gap
+        data[101] = 5; // num_ix
 
         let state = FlashState::try_from_slice(&data).unwrap();
         assert_eq!(state.payer, payer);
         assert_eq!(state.token_mint, mint);
-        assert_eq!(state.amount, amount);
-        assert_eq!(state.fee_lamports, fee);
-        assert_eq!(state.source_tier, 0);
-        assert_eq!(state.slot_created, 42);
+        assert_eq!(state.amount, 1_000_000_000);
+        assert_eq!(state.fee_lamports, 200_000);
+        assert_eq!(state.version, 2);
+        assert_eq!(state.ix_index, 1);
+        assert_eq!(state.gap, 3);
+        assert_eq!(state.num_ix, 5);
+        assert!(state.has_security_fields());
+    }
+
+    #[test]
+    fn test_flash_state_v1_backward_compat() {
+        // v1 account: 99 bytes (no security fields)
+        let mut data = vec![0u8; FlashState::ACCOUNT_LEN_V1];
+        data[0..8].copy_from_slice(&FLASH_STATE_DISCRIMINATOR);
+
+        let payer = Pubkey::new_unique();
+        let mint = Pubkey::new_unique();
+
+        data[8..40].copy_from_slice(payer.as_ref());
+        data[40..72].copy_from_slice(mint.as_ref());
+        data[72..80].copy_from_slice(&500_000u64.to_le_bytes());
+        data[80..88].copy_from_slice(&10u64.to_le_bytes());
+        data[88] = 1; // UI tier
+        data[89..97].copy_from_slice(&100u64.to_le_bytes());
+        data[97] = 254;
+        data[98] = 1; // v1
+
+        let state = FlashState::try_from_slice(&data).unwrap();
         assert_eq!(state.version, 1);
-        assert_eq!(state.tier(), Some(FlashTier::SDK));
+        assert_eq!(state.ix_index, 0); // Default for v1
+        assert_eq!(state.gap, 0);
+        assert_eq!(state.num_ix, 0);
+        assert!(!state.has_security_fields());
     }
 
     #[test]
     fn test_bad_discriminator_rejected() {
         let mut data = vec![0u8; FlashState::ACCOUNT_LEN];
-        // Wrong discriminator
         data[0..8].copy_from_slice(&[0, 0, 0, 0, 0, 0, 0, 0]);
-
         assert!(FlashState::try_from_slice(&data).is_err());
     }
 
@@ -483,28 +609,22 @@ mod tests {
         let payer = Pubkey::new_unique();
         let mint = Pubkey::new_unique();
         let (pda, bump) = derive_flash_state(&payer, &mint);
-        assert_ne!(bump, 0); // Bump should be found
+        assert_ne!(bump, 0);
         assert_ne!(pda, Pubkey::default());
     }
 
     #[test]
-    fn test_backward_compat_98_bytes() {
-        // Simulate old 98-byte FlashState (no version field)
-        let mut data = vec![0u8; 98];
-        data[0..8].copy_from_slice(&FLASH_STATE_DISCRIMINATOR);
-        let payer = Pubkey::new_unique();
-        let mint = Pubkey::new_unique();
-        data[8..40].copy_from_slice(payer.as_ref());
-        data[40..72].copy_from_slice(mint.as_ref());
-        data[72..80].copy_from_slice(&1000u64.to_le_bytes());
-        data[80..88].copy_from_slice(&20u64.to_le_bytes());
-        data[88] = 0; // SDK tier
-        data[89..97].copy_from_slice(&100u64.to_le_bytes());
-        data[97] = 254; // bump
+    fn test_flash_policy_default() {
+        let policy = FlashPolicy::default();
+        assert!(policy.max_gap.is_none());
+        assert!(policy.max_ix.is_none());
+        assert!(policy.max_ix_index.is_none());
+    }
 
-        // Should still parse — version defaults to 0
-        let state = FlashState::try_from_slice(&data);
-        // This will fail because ACCOUNT_LEN is now 99
-        assert!(state.is_err()); // Expected: old accounts rejected
+    #[test]
+    fn test_account_len_constants() {
+        assert_eq!(FlashState::ACCOUNT_LEN_V1, 99);
+        assert_eq!(FlashState::ACCOUNT_LEN, 102);
+        assert_eq!(FlashState::CURRENT_VERSION, 2);
     }
 }

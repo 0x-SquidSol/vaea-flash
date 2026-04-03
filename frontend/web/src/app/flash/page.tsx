@@ -636,7 +636,7 @@ export default function FlashDashboard() {
           <div className="grid-3" style={{ gap: 14, marginBottom: 24 }}>
             {[
               { icon: '⚡', title: 'Smart Router', desc: 'Aggregates Marginfi, Kamino & Jupiter Lend. Picks cheapest path. Auto-splits across protocols.', color: '#FF9060' },
-              { icon: '🔓', title: 'Zero CPI (CTX)', desc: 'Protocols verify flash loans via PDA read — 99 bytes, ~2K CU, zero cross-program invocation.', color: '#29C1A2' },
+              { icon: '🔓', title: 'Zero CPI (CTX)', desc: 'Protocols verify flash loans via PDA read — 102 bytes, ~2K CU, zero cross-program invocation.', color: '#29C1A2' },
               { icon: '🏎️', title: '~91µs Build', desc: 'TX built locally. No HTTP. No API call. 2,000× faster than RPC-based builders.', color: '#823FFF' },
             ].map((f, i) => (
               <div key={f.title} className="card fade-in" style={{ animationDelay: `${i * 0.08}s`, border: `1.5px solid ${f.color}20`, textAlign: 'center', padding: '24px 20px' }}>
@@ -674,7 +674,7 @@ export default function FlashDashboard() {
                 <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>On-Chain Verification</span>
               </div>
               <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.7, marginBottom: 14 }}>
-                Verify a flash loan from your Solana program. Read a 99-byte PDA. Zero CPI consumed.
+              Verify a flash loan from your Solana program. Read a 102-byte PDA. Zero CPI consumed.
               </p>
               <div className="code-block" style={{ fontSize: '0.78rem', lineHeight: 1.8 }}>
                 <div style={{ color: 'var(--text-3)' }}>{'// Anchor — zero CPI to VAEA'}</div>

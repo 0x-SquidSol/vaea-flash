@@ -107,5 +107,52 @@ YourProtocol.execute()
     </div>
 
     <Callout type="info">The VAEA backend (Smart Router, API) is separate from the on-chain program. The <code>verify()</code> flow is <strong>fully decentralized</strong> — it reads on-chain data only, with no dependency on VAEA servers.</Callout>
+
+    <h2 id="v2-security" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>v2 Security Fields</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      FlashState v2 includes <strong>3 unfakeable security fields</strong> derived from the Solana sysvar instructions. These fields are written by the on-chain program and <strong>cannot be spoofed</strong> by borrowers.
+    </p>
+    <DocTable headers={['Field', 'What It Measures', 'Normal Range', 'Suspicious']} rows={[
+      [<><code>ix_index</code></>, 'Position of begin_flash in the TX', '0–2', '> 5'],
+      [<><code>gap</code></>, 'Instructions between begin_flash and end_flash', '1–5', '> 10'],
+      [<><code>num_ix</code></>, 'Total instructions in the transaction', '3–8', '> 15'],
+    ]} />
+
+    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 10, marginTop: 24 }}>What Can These Detect?</h3>
+    <DocTable headers={['Pattern', 'Detection Signal', 'Why It Matters']} rows={[
+      ['Exploit setup', <><code>ix_index</code> {'>'} 3</>, 'Many instructions before begin_flash = setup phase (oracle manipulation, account creation)'],
+      ['Complex operations between borrow/repay', <><code>gap</code> {'>'} 5</>, 'Large gap means more operations between borrow and repay — increases surface for price manipulation'],
+      ['Abnormally large TX', <><code>num_ix</code> {'>'} 15</>, 'Extreme instruction count — unusual for normal flash loan usage, may indicate multi-step exploit'],
+      ['Normal flash loan', <><code>gap</code> {'<='} 3 and <code>ix_index</code> {'<='} 1</>, 'Standard pattern: ComputeBudget → begin_flash → swap → end_flash'],
+    ]} />
+
+    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 10, marginTop: 24 }}>Enforcing Security Policies (FlashPolicy)</h3>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      Use <code>FlashPolicy</code> to automatically reject flash loans that don{"'"}t match your expected transaction structure. This lets you accept only VAEA flash loans while blocking suspicious patterns:
+    </p>
+    <Code code={`use vaea_flash_ctx::{FlashGuard, FlashPolicy};
+
+// Define your protocol's security policy
+let policy = FlashPolicy {
+    max_gap: Some(5),        // Max 5 IX between begin/end
+    max_ix: Some(10),        // Max 10 total IX in TX
+    max_ix_index: Some(2),   // begin_flash must be in first 3 positions
+};
+
+// verify_with_policy() = verify() + policy enforcement
+let loan = guard.verify_with_policy(&policy)?;
+
+// Quick helpers (no policy needed):
+if loan.is_suspicious() {
+    // num_ix > 15 || gap > 10 → abnormal TX structure
+    return Err(ProgramError::InvalidArgument);
+}
+
+if loan.is_simple() {
+    // ix_index <= 1 && gap <= 5 → standard flash loan
+    msg!("Normal flash loan pattern");
+}`} lang="rust" />
+
+    <Callout type="warn">FlashPolicy requires FlashState v2. If the account is v1 (pre-upgrade), <code>verify_with_policy()</code> will return an error. Use <code>loan.has_security_fields()</code> to check.</Callout>
   </>);
 }

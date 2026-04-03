@@ -9,7 +9,7 @@ export default function ZeroCpiIntegration() {
     </div>
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>Zero-CPI Integration Guide</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>
-      Verify that your program is executing inside a flash loan <strong>without consuming any CPI depth</strong>. Read a 99-byte PDA. Keep your full 4-level CPI budget.
+      Verify that your program is executing inside a flash loan <strong>without consuming any CPI depth</strong>. Read a 102-byte PDA. Keep your full 4-level CPI budget.
     </p>
 
     <Callout type="info">
@@ -34,7 +34,7 @@ export default function ZeroCpiIntegration() {
     {/* ── Solution ── */}
     <h2 id="how-it-works" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How It Works</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      When a user borrows via <code>VAEA.begin_flash</code>, the on-chain program creates a <strong>FlashState PDA</strong> (99 bytes). This PDA exists only for the duration of the transaction. Your program reads this account as a standard Solana account — no CPI, no cross-program invocation.
+      When a user borrows via <code>VAEA.begin_flash</code>, the on-chain program creates a <strong>FlashState PDA</strong> (102 bytes). This PDA exists only for the duration of the transaction. Your program reads this account as a standard Solana account — no CPI, no cross-program invocation.
     </p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
       The <code>vaea-flash-ctx</code> crate provides a single function — <code>verify()</code> — that validates:
@@ -80,7 +80,7 @@ IX 3:  VAEA.end_flash()                         ← closes FlashState PDA, colle
       Full Anchor example — a self-liquidation handler that verifies the flash loan context:
     </p>
     <Code code={`use anchor_lang::prelude::*;
-use vaea_flash_ctx;
+use vaea_flash_ctx::FlashLoan;
 
 #[program]
 pub mod my_protocol {
@@ -88,18 +88,21 @@ pub mod my_protocol {
 
     pub fn flash_liquidate(ctx: Context<FlashLiquidate>) -> Result<()> {
         // ─── Step 1: Verify flash loan (0 CPI, ~2K CU) ───
-        let flash = vaea_flash_ctx::verify(
+        let loan = FlashLoan::verify(
             &ctx.accounts.flash_state,
             &ctx.accounts.sysvar_instructions,
         )?;
 
-        // flash.amount      → u64 — borrowed amount in native units
-        // flash.token_mint  → Pubkey — which token was borrowed
-        // flash.fee         → u64 — VAEA fee in native units
-        // flash.payer       → Pubkey — who initiated the flash loan
-        // flash.source_tier → u8 — 0=SDK, 1=UI, 2=Protocol
+        // loan.amount       → u64 — borrowed amount in native units
+        // loan.token_mint   → Pubkey — which token was borrowed
+        // loan.fee_lamports → u64 — VAEA fee in native units
+        // loan.payer        → Pubkey — who initiated the flash loan
+        // loan.tier         → FlashTier — SDK, UI, or Protocol
+        // loan.ix_index     → u8 — v2 security: position of begin_flash
+        // loan.gap          → u8 — v2 security: IX between begin/end
+        // loan.num_ix       → u8 — v2 security: total IX in TX
 
-        msg!("Verified: {} native of {}", flash.amount, flash.token_mint);
+        msg!("Verified: {} native of {}", loan.amount, loan.token_mint);
 
         // ─── Step 2: Your logic — full 4-level CPI budget ───
         // Withdraw collateral, repay debt, swap, etc.
@@ -139,7 +142,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
     let flash_state = &accounts[0];
     let sysvar_ix = &accounts[1];
 
-    // Verify — returns FlashContext or error
+    // Verify — returns FlashLoan or error
     let flash = vaea_flash_ctx::verify(flash_state, sysvar_ix)?;
 
     // Use flash.amount, flash.token_mint, etc.
@@ -152,7 +155,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
     {/* ── FlashState PDA ── */}
     <h2 id="flash-state" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>5. FlashState PDA Layout</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      The FlashState account is 99 bytes. It{"'"}s created by <code>begin_flash</code> and closed by <code>end_flash</code> within the same transaction.
+      The FlashState account is 102 bytes (v2). It{"'"}s created by <code>begin_flash</code> and closed by <code>end_flash</code> within the same transaction.
     </p>
     <DocTable headers={['Offset', 'Size', 'Field', 'Type', 'Description']} rows={[
       ['0', '8', 'discriminator', 'u8[8]', 'Anchor account discriminator'],
@@ -163,7 +166,10 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
       ['88', '1', 'source_tier', 'u8', '0 = SDK, 1 = UI, 2 = Protocol'],
       ['89', '8', 'slot_created', 'u64', 'Slot when begin_flash executed'],
       ['97', '1', 'bump', 'u8', 'PDA bump seed'],
-      ['98', '1', 'version', 'u8', 'Schema version (currently 1)'],
+      ['98', '1', 'version', 'u8', 'Schema version (currently 2)'],
+      ['99', '1', 'ix_index', 'u8', <><Tag>v2</Tag> Position of begin_flash in the TX</>],
+      ['100', '1', 'gap', 'u8', <><Tag>v2</Tag> IX between begin_flash and end_flash</>],
+      ['101', '1', 'num_ix', 'u8', <><Tag>v2</Tag> Total instructions in the TX</>],
     ]} />
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
       <strong>PDA seeds:</strong> <code>[&quot;flash&quot;, payer.key(), token_mint.key()]</code>
@@ -200,7 +206,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
     <DocTable headers={['Metric', 'Value', 'Notes']} rows={[
       ['CPI consumed', <Tag>0</Tag>, 'PDA read, not a cross-program call'],
       ['Compute Units', '~2,000 CU', 'Owner check + deserialization + sysvar scan'],
-      ['Account size', '99 bytes', 'Rent: ~0.001 SOL (reclaimed at end_flash)'],
+      ['Account size', '102 bytes', 'Rent: ~0.001 SOL (reclaimed at end_flash)'],
       ['VAEA fee', '2 bps (0.02%)', 'Flat rate, same for SDK/UI/Protocol tiers'],
       ['Protocol fee', '0–0.1 bps', 'Depends on source: Marginfi 0, Kamino ~0.1, JupLend 0'],
     ]} />
@@ -230,7 +236,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
 
     <h3 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: 6, marginTop: 20 }}>Does this work with native (non-Anchor) programs?</h3>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      Yes. The <code>vaea-flash-ctx</code> crate has no Anchor dependency. It takes two <code>AccountInfo</code> references and returns a <code>FlashContext</code> struct. See the <a href="#native-example" style={{ color: 'var(--emerald)' }}>native example</a> above.
+      Yes. The <code>vaea-flash-ctx</code> crate has no Anchor dependency. It takes two <code>AccountInfo</code> references and returns a <code>FlashLoan</code> struct. See the <a href="#native-example" style={{ color: 'var(--emerald)' }}>native example</a> above.
     </p>
 
     <h3 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: 6, marginTop: 20 }}>What if VAEA is down?</h3>

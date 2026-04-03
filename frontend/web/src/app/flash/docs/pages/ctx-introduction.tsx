@@ -22,19 +22,20 @@ export default function CtxIntroduction() {
       The naive approach — calling the flash loan program via CPI to ask "is there an active loan?" — <strong>consumes one CPI level</strong>. On Solana, the limit is 4 levels. In complex call chains (Protocol → Jupiter → AMM → Token Program), one lost level can make the transaction impossible.
     </p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.88rem' }}>
-      CTX solves this by reading a 99-byte PDA instead. Account read. Not a CPI. Zero depth consumed.
+      CTX solves this by reading a 102-byte PDA instead. Account read. Not a CPI. Zero depth consumed.
     </p>
 
     <h2 id="how" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How It Works</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      When a user borrows via VAEA{"'"}s <code>begin_flash</code> instruction, the on-chain program creates a <strong>FlashState PDA</strong> (99 bytes). This account exists only for the duration of the transaction. Your program receives this account as a read-only input and calls <code>vaea_flash_ctx::verify()</code>, which:
+      When a user borrows via VAEA{"'"}s <code>begin_flash</code> instruction, the on-chain program creates a <strong>FlashState PDA</strong> (102 bytes). This account exists only for the duration of the transaction. Your program receives this account as a read-only input and calls <code>vaea_flash_ctx::FlashLoan::verify()</code>, which:
     </p>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 24 }}>
       {[
         { title: 'Checks owner', desc: 'flash_state.owner must be the VAEA program ID' },
         { title: 'Validates PDA', desc: 'Seeds match ["flash", payer, token_mint]' },
         { title: 'Scans sysvar', desc: 'Confirms begin_flash before and end_flash after' },
-        { title: 'Returns context', desc: 'amount, token_mint, fee, payer, source_tier' },
+        { title: 'Returns context', desc: 'amount, token, fee, payer, tier + security metadata' },
+        { title: 'Security fields', desc: 'ix_index, gap, num_ix — anti-exploit detection' },
       ].map(c => (
         <div key={c.title} style={{ background: 'white', borderRadius: 16, padding: '14px 16px', border: '1px solid var(--border)' }}>
           <div style={{ fontWeight: 800, fontSize: '0.82rem', marginBottom: 4, color: 'var(--emerald)' }}>✅ {c.title}</div>
@@ -45,15 +46,19 @@ export default function CtxIntroduction() {
 
     <h2 id="what-you-get" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>What verify() Returns</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      On success, <code>verify()</code> returns a <code>FlashContext</code> struct with all the loan details your program needs:
+      On success, <code>verify()</code> returns a <code>FlashLoan</code> struct with all the loan details your program needs:
     </p>
     <DocTable headers={['Field', 'Type', 'Description']} rows={[
       ['amount', 'u64', 'Borrowed amount in native token units'],
       ['token_mint', 'Pubkey', 'Mint address of the borrowed token'],
-      ['fee', 'u64', 'VAEA fee in native units'],
+      ['fee_lamports', 'u64', 'VAEA fee in native units'],
       ['payer', 'Pubkey', 'Public key of the borrower'],
-      ['source_tier', 'u8', '0 = SDK, 1 = UI, 2 = Protocol CPI'],
+      ['tier', 'FlashTier', 'SDK, UI, or Protocol'],
       ['slot_created', 'u64', 'Slot when the flash loan began'],
+      ['version', 'u8', 'Schema version (2 = current with security fields)'],
+      [<><Tag>v2</Tag> ix_index</>, 'u8', 'Position of begin_flash in the TX'],
+      [<><Tag>v2</Tag> gap</>, 'u8', 'Instructions between begin and end flash'],
+      [<><Tag>v2</Tag> num_ix</>, 'u8', 'Total instructions in the transaction'],
     ]} />
 
     <h2 id="packages" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Package</h2>
@@ -64,7 +69,9 @@ export default function CtxIntroduction() {
     <h2 id="status" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Status</h2>
     <DocTable headers={['Milestone', 'Status']} rows={[
       ['Devnet deployment', <Tag>✅ Live</Tag>],
-      ['vaea-flash-ctx crate', <Tag>✅ Ready</Tag>],
+      ['vaea-flash-ctx crate', <Tag>✅ v2 Ready</Tag>],
+      ['v2 Security Fields (ix_index, gap, num_ix)', <Tag>✅ Deployed</Tag>],
+      ['FlashPolicy enforcement', <Tag>✅ Available</Tag>],
       ['Mainnet launch', <Tag color="orange">April 2026</Tag>],
       ['crates.io publication', <Tag color="orange">Post-mainnet</Tag>],
     ]} />

@@ -37,7 +37,7 @@ VAEA Flash is two layers that solve two different problems for two different aud
 
 **Layer 1 — SDK:** You build bots, liquidators, or arbitrage scripts. You need capital. The SDK aggregates Marginfi, Kamino and Jupiter Lend, picks the cheapest route, and builds the transaction locally in ~91µs. One line of code, 60+ tokens, zero API call required.
 
-**Layer 2 — CTX No-CPI:** You build a Solana program (Anchor, native). You need to verify that a flash loan is active inside your instruction without burning a CPI level. `vaea-flash-ctx` reads a 99-byte PDA. Zero CPI consumed. Your program keeps its full 4-level depth for its own logic.
+**Layer 2 — CTX No-CPI:** You build a Solana program (Anchor, native). You need to verify that a flash loan is active inside your instruction without burning a CPI level. `vaea-flash-ctx` reads a 102-byte PDA. Zero CPI consumed. Your program keeps its full 4-level depth for its own logic. v2 adds 3 unfakeable security fields (`ix_index`, `gap`, `num_ix`) for anti-exploit detection.
 
 The two layers connect: a bot uses the SDK to borrow. The program it calls between borrow and repay uses CTX to verify the loan is legitimate. The bot must use VAEA because only the VAEA program creates the FlashState PDA that CTX reads.
 
@@ -165,19 +165,34 @@ async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi")) as flash:
 
 ### How It Works
 
-The VAEA on-chain program creates a **FlashState PDA** (99 bytes) when `begin_flash` executes. This PDA exists only for the duration of the transaction (same-slot enforcement via sysvar introspection). Your program reads this account — a standard Solana account read, not a cross-program invocation.
+The VAEA on-chain program creates a **FlashState PDA** (102 bytes) when `begin_flash` executes. This PDA exists only for the duration of the transaction (same-slot enforcement via sysvar introspection). Your program reads this account — a standard Solana account read, not a cross-program invocation.
 
 ```rust
 // In your Anchor program — zero CPI to VAEA
+use vaea_flash_ctx::{FlashLoan, FlashPolicy};
+
 pub fn my_handler(ctx: Context<MyAccounts>) -> Result<()> {
-    let flash = vaea_flash_ctx::verify(
-        &ctx.accounts.flash_state,   // 99-byte PDA
+    let loan = FlashLoan::verify(
+        &ctx.accounts.flash_state,   // 102-byte PDA
         &ctx.accounts.sysvar_ix,     // sysvar instructions
     )?;
 
-    // flash.amount     — how much was borrowed
-    // flash.token_mint — which token
-    // flash.fee        — VAEA fee in native units
+    // loan.amount     — how much was borrowed
+    // loan.token_mint — which token
+    // loan.fee_lamports — VAEA fee in native units
+
+    // v2 Security fields (unfakeable):
+    // loan.ix_index   — position of begin_flash in the TX
+    // loan.gap        — IX between begin_flash and end_flash
+    // loan.num_ix     — total instructions in the TX
+
+    // Optional: enforce security policy
+    let policy = FlashPolicy {
+        max_gap: Some(5), max_ix: Some(10), max_ix_index: Some(2),
+    };
+    let loan = FlashLoan::verify_with_policy(
+        &ctx.accounts.flash_state, &ctx.accounts.sysvar_ix, &policy,
+    )?;
 
     // Your program still has FULL CPI depth (4 levels):
     marginfi::cpi::repay(...)?;           // Level 1→2→3
@@ -195,7 +210,7 @@ With CPI flash loan verification:         With VAEA CTX (No-CPI):
   Proto_A → Proto_B → Jup → AMM = 5 ❌      Proto_A → Proto_B → Jup → AMM = 4 ✅
 ```
 
-### FlashState PDA Layout (99 bytes)
+### FlashState PDA Layout (102 bytes)
 
 | Offset | Size | Field | Description |
 |:--|:--|:--|:--|
@@ -207,7 +222,10 @@ With CPI flash loan verification:         With VAEA CTX (No-CPI):
 | 88 | 1 | source_tier | 0=SDK, 1=UI, 2=Protocol |
 | 89 | 8 | slot_created | Slot when loan was initiated |
 | 97 | 1 | bump | PDA bump seed |
-| 98 | 1 | version | Schema version (currently 1) |
+| 98 | 1 | version | Schema version (currently 2) |
+| 99 | 1 | **ix_index** | **v2** Position of begin_flash in the TX |
+| 100 | 1 | **gap** | **v2** IX count between begin_flash and end_flash |
+| 101 | 1 | **num_ix** | **v2** Total instructions in the transaction |
 
 PDA seeds: `["flash", payer, token_mint]`. Only the VAEA program (`VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b`) can create this account.
 
@@ -241,8 +259,8 @@ vaea-flash-ctx = "0.1"
 ┌─────────────────────────────────────────────────────────────┐
 │  Your Solana Program                                         │
 │  Uses: vaea-flash-ctx (Layer 2)                              │
-│  → Reads FlashState PDA (99 bytes, 0 CPI)                   │
-│  → Verifies: amount, token, fee, slot freshness             │
+│  → Reads FlashState PDA (102 bytes, 0 CPI)                  │
+│  → Verifies: amount, token, fee, slot + security fields     │
 │  → Executes its own logic with full 4-level CPI depth       │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -327,7 +345,7 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
         │  VAEA On-Chain Program           │
         │  begin_flash → [user logic]      │
         │    → end_flash                   │
-        │  FlashState PDA: 99 B            │
+        │  FlashState PDA: 102 B (v2)      │
         │  5 accounts per IX               │
         └──┬─────────┬──────────┬──────────┘
            │         │          │
@@ -338,9 +356,11 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
      └────────┘ └────────┘ └──────────────┘
 
         ┌────────────────────────────────────┐
-        │  Layer 2 — vaea-flash-ctx          │
+        │  Layer 2 — vaea-flash-ctx v2       │
         │  Reads FlashState PDA              │
-        │  0 CPI · ~2K CU · 99 bytes        │
+        │  0 CPI · ~2K CU · 102 bytes       │
+        │  Security: ix_index, gap, num_ix   │
+        │  FlashPolicy enforcement           │
         │  Used BY protocols, not BY bots    │
         └────────────────────────────────────┘
 ```
@@ -360,6 +380,9 @@ VAEA owns no liquidity. The Smart Router compares all three lending protocols, p
 | **PDA isolation** | Seeds include `token_mint` — prevents cross-token collisions |
 | **Fee floor** | Minimum 1 lamport per flash loan |
 | **Zero data retention** | No database. Pure on-chain state reads |
+| **v2 ix_index** | Position of `begin_flash` in the TX — detects exploit setup phases (many IX before borrow = unusual) |
+| **v2 gap** | IX count between begin and end — large gap increases attack surface for price manipulation |
+| **v2 num_ix** | Total instructions — abnormally high count (>15) indicates complex multi-step exploit pattern |
 
 ---
 
