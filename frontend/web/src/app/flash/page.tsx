@@ -802,13 +802,13 @@ await flash.execute(
       {/* ═══ CTA ═══ */}
       <section style={{ paddingBottom: 48 }}>
         <div className="mx" style={{ textAlign: 'center' }}>
-          <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Start Building with Zero-CPI</h2>
+          <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Start Building</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 18px' }}>
-            3 protocols. 60+ tokens. 11 features. 2 bps. Start building.
+            3 protocols. 60+ tokens. 11 features. One SDK.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/flash/docs" className="btn btn-dark">Read the Docs</Link>
-            <Link href="/flash/docs/zero-cpi-integration" className="btn btn-ghost">Zero-CPI Integration Guide</Link>
+            <Link href="/flash/docs" className="btn btn-dark">SDK Documentation</Link>
+            <Link href="/flash/docs/ctx-introduction" className="btn btn-ghost">CTX for Protocols</Link>
           </div>
         </div>
       </section>

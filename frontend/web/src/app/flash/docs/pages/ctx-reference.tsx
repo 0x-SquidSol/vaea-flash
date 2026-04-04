@@ -104,8 +104,12 @@ pub const SOURCE_PROTOCOL: u8 = 2;`} lang="rust" />
       ['CPI consumed', <Tag>0</Tag>, 'PDA read — not a cross-program call'],
       ['Compute Units', '~2,000 CU', 'Owner check + deserialization + sysvar scan'],
       ['Account rent', '~0.001 SOL', 'Reclaimed at end_flash'],
-      ['VAEA fee', '2 bps (0.02%)', 'Flat rate for all tiers'],
+      ['Integration cost', <Tag>Free</Tag>, 'Reading the PDA costs nothing — no fee for protocol developers'],
+      ['Flash loan fee (paid by borrower)', '2 bps (0.02%)', 'Charged to the user who borrows, not to the integrating protocol'],
     ]} />
+    <Callout type="info">
+      <strong>CTX is free for protocol developers.</strong> The 2 bps VAEA fee is paid by the end user who borrows via <code>begin_flash</code>. Your protocol pays nothing to call <code>verify()</code>.
+    </Callout>
 
     <h2 id="use-cases" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Protocol Use Cases</h2>
     <DocTable headers={['Use Case', 'How Your Program Uses CTX']} rows={[
