@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${base}/flash`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+    { url: `${base}/flash/vision`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/flash/docs`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/flash/learn`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/flash/pool-loan`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },

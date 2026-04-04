@@ -4,37 +4,59 @@
 
 ## What is VAEA Flash?
 
-VAEA Flash is a Zero-CPI flash loan aggregator on Solana. It aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow natively borrowable tokens in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
+VAEA Flash is a Zero-CPI flash loan infrastructure for Solana. It has two layers:
 
-VAEA Flash is not a lending platform. It is infrastructure for developers building MEV bots, arbitrage strategies, liquidation bots, and DeFi automation.
+**Layer 1 — SDK:** Aggregates liquidity from 3 lending protocols (Marginfi, Kamino, Jupiter Lend) and allows developers to borrow 60+ natively borrowable tokens in a single atomic transaction, with no collateral required. The borrowed tokens must be repaid within the same transaction — if repayment fails, the entire transaction reverts, ensuring zero risk of loss.
+
+**Layer 2 — CTX No-CPI:** An on-chain verification crate (`vaea-flash-ctx`) that lets Solana programs verify a flash loan is active without consuming a CPI level. Programs read a 102-byte FlashState PDA instead of making a cross-program invocation. This preserves the full 4-level CPI depth for the program's own logic.
+
+VAEA Flash is not a lending platform. It is infrastructure for developers building MEV bots, arbitrage strategies, liquidation bots, and DeFi protocols.
 
 ### Key Innovation: Zero-CPI
 
-Unlike Marginfi, Kamino, or Jupiter Lend flash loans (which consume 1-2 CPI levels and require 9-11 accounts), VAEA Flash uses a 99-byte FlashState PDA + sysvar introspection pattern that consumes **zero CPI depth** and only needs **5 accounts** per instruction. This means your protocol keeps its full 4-level CPI budget and can compose more deeply.
+Unlike Marginfi, Kamino, or Jupiter Lend flash loans (which consume 1-2 CPI levels), VAEA Flash uses a 102-byte FlashState PDA + sysvar introspection pattern that consumes **zero CPI depth**. This means your protocol keeps its full 4-level CPI budget and can compose more deeply.
+
+### Zero Downtime
+
+Protocols go down. Marginfi was paused in March 2026. Drift was exploited on April 1st 2026 for $285M. If your bot is hardcoded to a single protocol, it stops working until you manually update your code.
+
+With VAEA, the Smart Router detects when a protocol is unavailable and automatically reroutes to another source. Your bot keeps running. No code change. No redeployment. No missed opportunity.
 
 ## How Flash Loans Work
 
-1. **begin_flash()** — Register the loan on-chain (creates a 99-byte FlashState PDA)
+1. **begin_flash()** — Register the loan on-chain (creates a 102-byte FlashState PDA)
 2. **Borrow** — Tokens are transferred to your wallet from the best-priced lending protocol
 3. **Your logic** — Execute any strategy: arbitrage, liquidation, collateral swap, etc.
 4. **end_flash()** — Repay the borrowed amount plus fee. If this fails, the entire transaction reverts.
 
 All four steps happen in a single Solana transaction. This is called an "atomic transaction."
 
+## Mainnet-Verified Numbers (April 4, 2026)
+
+| Configuration | TX Size | CU Used | Accounts | IX | Fee | Status |
+|---|---|---|---|---|---|---|
+| Kamino (solo) | 345 B | 78K | 12 | 3 | 0.1 bps | ✅ Active |
+| Marginfi (solo) | 406 B | —* | 13 | 5 | 0 bps | ✅ Active |
+| Jupiter Lend (solo) | 352 B | 126K | 16 | 3 | 0 bps | ✅ Active |
+| Kamino + JupLend | 452 B | 209K | 22 | 5 | 0.1 bps | ✅ Active |
+| Marginfi + Kamino | 507 B | —* | 20 | 7 | 0 bps | ✅ Active |
+| Marginfi + JupLend | 514 B | —* | 24 | 7 | 0 bps | ✅ Active |
+| Triple (all 3) | 614 B | —* | 30 | 9 | 0.1 bps | ✅ Active |
+
+*CU marked — will be measured after mainnet deploy. VAEA fee: flat 2 bps (0.02%) on top of protocol fee.
+
 ## Fee Structure
 
-### 3-Tier Fee Model
 | Tier | Fee | Use Case |
 |---|---|---|
 | SDK | 0.02% (2 bps) | Bots, scripts, CLI tools |
 | UI | 0.02% (2 bps) | Frontend dApps, dashboards |
-| Protocol | 0.02% (2 bps) | On-chain CPI via vaea-flash-ctx crate |
+| Protocol | 0.02% (2 bps) | On-chain integration via vaea-flash-ctx crate |
+
+Flat. Same rate everywhere. Protocol fees (Kamino: ~0.1 bps, Marginfi/JupLend: 0) are added on top.
 
 ### Supported Tokens (Direct Route)
-- **Fee: 0.02% (2 basis points) via SDK**
-- Tokens: SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, INF, laineSOL
-- Dynamically discovered across Marginfi, Kamino, Jupiter Lend
-- No swap needed — cheapest possible fee
+SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, INF, laineSOL, scnSOL — dynamically discovered across Marginfi, Kamino, Jupiter Lend.
 
 ## SDKs
 
@@ -45,9 +67,8 @@ npm install @vaea/flash
 ```typescript
 import { VaeaFlash } from '@vaea/flash';
 
-const flash = new VaeaFlash({ connection, wallet, source: 'sdk' });
+const flash = new VaeaFlash({ connection, wallet });
 
-// Turbo mode (~100ms) — builds locally, zero API calls
 const sig = await flash.executeLocal({
   token: 'SOL',
   amount: 5000,
@@ -82,7 +103,7 @@ pip install vaea-flash
 ```python
 from vaea_flash import VaeaFlash, VaeaConfig
 
-async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi", source="sdk")) as flash:
+async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi")) as flash:
     sig = await flash.execute(token="SOL", amount=5000, user_instructions=[my_arb_ix])
 ```
 
@@ -91,51 +112,50 @@ async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi", source="sdk")) as
 Base URL: `https://api.vaea.fi`
 Rate Limits: 30 req/sec per-IP, 500 req/sec global
 
-### GET /v1/capacity
-Returns supported tokens with real-time liquidity, fees, and prices.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /v1/capacity | Real-time borrowing capacity for all tokens |
+| GET | /v1/capacity/aggregated | Per-source breakdown (Marginfi / Kamino / JupLend) |
+| GET | /v1/quote?token=SOL&amount=1000 | Fee quote with full breakdown |
+| POST | /v1/build | Build flash loan instructions (prefix + suffix) |
+| GET | /v1/vte?token=SOL&amount=1000 | Truth Engine — best route with cost analysis |
+| GET | /v1/matrix | Liquidity matrix — all tokens × all protocols |
+| GET | /v1/sources | Lending protocol list + fee tiers |
+| GET | /v1/discovery | Token discovery summary |
+| GET | /v1/health | System health + protocol pause status |
+| GET | /v1/stats | API usage statistics and uptime |
 
-### GET /v1/capacity/aggregated
-Returns per-source capacity breakdown (Marginfi / Kamino / Jupiter Lend) for each token.
+## FlashState PDA Layout (102 bytes, v2)
 
-### GET /v1/quote?token=SOL&amount=1000&source=sdk
-Returns exact fee breakdown for a specific loan.
+| Offset | Size | Field | Description |
+|---|---|---|---|
+| 0 | 8 | discriminator | Anchor account discriminator |
+| 8 | 32 | payer | Borrower's public key |
+| 40 | 32 | token_mint | Borrowed token mint |
+| 72 | 8 | amount | Amount in native units (u64) |
+| 80 | 8 | fee_lamports | VAEA fee in native units (u64) |
+| 88 | 1 | source_tier | 0=SDK, 1=UI, 2=Protocol |
+| 89 | 8 | slot_created | Slot when loan was initiated |
+| 97 | 1 | bump | PDA bump seed |
+| 98 | 1 | version | Schema version (currently 2) |
+| 99 | 1 | ix_index | v2: Position of begin_flash in the TX |
+| 100 | 1 | gap | v2: IX count between begin_flash and end_flash |
+| 101 | 1 | num_ix | v2: Total instructions in the transaction |
 
-Response includes:
-- `fee_breakdown.vaea_fee` — Protocol fee
-- `fee_breakdown.total_fee_pct` — Total fee percentage
-- `fee_breakdown.total_fee_usd` — Total fee in USD
+PDA seeds: `["flash", payer, token_mint]`. Only the VAEA program can create this account.
 
-### POST /v1/build
-Builds ready-to-sign flash loan instructions (prefix + suffix sandwich).
+## SDK Features
 
-### GET /v1/route?token=SOL&amount=1000&tier=sdk
-Smart Router — resolves the optimal path with cost analysis and reasoning.
-
-### GET /v1/matrix
-Full liquidity matrix — all tokens × all protocols with real-time available amounts.
-
-### GET /v1/sources
-Lists all lending protocols with program IDs, token counts, and fee tiers.
-
-### GET /v1/discovery
-Dynamic token discovery summary — how many tokens were found on each protocol.
-
-### GET /v1/health
-System health check — scanner, Redis, and lending protocol status.
-
-## 11 SDK Features
-
-1. **Turbo Mode** — Build instructions locally in ~91µs, zero API calls
-2. **Simulation** — Dry-run without spending SOL
-3. **Multi-Token Flash** — Borrow multiple tokens atomically
-4. **Profitability Check** — Know if profitable before sending
-5. **Smart Retry** — Auto-retry with priority fee escalation
-6. **Jito Bundles** — Private MEV-protected execution
-7. **Warm Cache** — Pre-warm capacity data
-8. **Fee Guard** — Auto-reject expensive transactions
-9. **Auto Slippage** — Dynamic slippage calculation
-10. **executeSmart()** — Smart Router multi-source splitting
-11. **readFlashState()** — On-chain composability via PDA
+1. **Smart Router** — Auto-routes across 3 protocols with zero-downtime failover
+2. **Turbo Mode** — Build instructions locally in ~91µs, zero API calls
+3. **Simulation** — Dry-run without spending SOL
+4. **Multi-Token Flash** — Borrow multiple tokens atomically
+5. **Profitability Check** — Know if profitable before sending
+6. **Smart Retry** — Auto-retry with priority fee escalation
+7. **Jito Bundles** — Private MEV-protected execution
+8. **Warm Cache** — Pre-warm capacity data
+9. **Fee Guard** — Auto-reject expensive transactions
+10. **readFlashState()** — On-chain composability via PDA
 
 ## Common Use Cases
 
@@ -144,23 +164,13 @@ System health check — scanner, Redis, and lending protocol status.
 3. **Collateral Swaps** — Swap collateral in a lending position without closing it
 4. **Self-Liquidation** — Use flash loan to close your own leveraged position safely
 
-## Comparison with Other Protocols
-
-| Feature | VAEA Flash | Marginfi Flash | Kamino Flash | Jupiter Lend Flash |
-|---|---|---|---|---|
-| SDK Fee | 0.02% | 0% | ~0.05% | 0% |
-| CPI Consumed | 0 | 1-2 | 1 | 1 |
-| Accounts/IX | 5 | 11 | 11 | 9 |
-| State Size | 99 B | ~4,000 B | ~2,000 B | ~1,200 B |
-| Multi-SDK | TS, Rust, Python | Rust | Rust | TS |
-| Smart Router | ✅ | ❌ | ❌ | ❌ |
-| SDK Features | 11 | 1 | 1 | 1 |
-
 ## Links
 
 - Website: https://vaea.fi
 - Dashboard: https://vaea.fi/flash
+- Vision: https://vaea.fi/flash/vision
 - Documentation: https://vaea.fi/flash/docs
+- Glossary: https://vaea.fi/flash/glossary
 - GitHub: https://github.com/vaea-protocol
 - Discord: https://discord.gg/Ttp3epNM
 - API: https://api.vaea.fi

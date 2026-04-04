@@ -1,19 +1,26 @@
 # VAEA Flash
 
-> Zero-CPI flash loan aggregator on Solana. Borrow natively borrowable tokens in a single atomic transaction. From 0.02% fee. No collateral required.
+> Zero-CPI flash loan infrastructure for Solana. Borrow 60+ tokens in a single atomic transaction. Smart Router across Marginfi, Kamino & Jupiter Lend. From 0.02% fee. No collateral required.
 
 ## Quick Links
 
-- [Dashboard](https://vaea.fi/flash): Real-time liquidity, fees, prices across Marginfi, Kamino & Jupiter Lend
-- [Documentation](https://vaea.fi/flash/docs): Full protocol docs, SDK reference, API
+- [Dashboard](https://vaea.fi/flash): Real-time liquidity, fees, prices across 3 protocols
+- [Vision](https://vaea.fi/flash/vision): Why VAEA exists — founder's essay
+- [Documentation](https://vaea.fi/flash/docs): Full protocol docs, SDK & API reference
 - [Quick Start Guide](https://vaea.fi/flash/docs/quickstart): Get started in 5 minutes
 - [Glossary](https://vaea.fi/flash/glossary): DeFi and flash loan terminology
 
 ## SDKs
 
-- TypeScript: `npm install @vaea/flash` — [SDK Docs](https://vaea.fi/flash/docs/sdk-utilities)
-- Rust: `cargo add vaea-flash-sdk` — [SDK Docs](https://vaea.fi/flash/docs/sdk-utilities)
-- Python: `pip install vaea-flash` — [SDK Docs](https://vaea.fi/flash/docs/sdk-utilities)
+- TypeScript: `npm install @vaea/flash` — [SDK Docs](https://vaea.fi/flash/docs/introduction)
+- Rust: `cargo add vaea-flash-sdk` — [SDK Docs](https://vaea.fi/flash/docs/introduction)
+- Python: `pip install vaea-flash` — [SDK Docs](https://vaea.fi/flash/docs/introduction)
+
+## For Protocol Developers
+
+- `cargo add vaea-flash-ctx` — Zero-CPI flash loan verification
+- [CTX Introduction](https://vaea.fi/flash/docs/ctx-introduction)
+- [Integration Guide](https://vaea.fi/flash/docs/zero-cpi-integration)
 
 ## API
 
@@ -24,16 +31,17 @@
 - `GET /v1/capacity/aggregated` — Per-source capacity breakdown
 - `GET /v1/quote?token=SOL&amount=1000` — Fee quote for a specific loan
 - `POST /v1/build` — Build flash loan instructions
-- `GET /v1/route?token=SOL&amount=1000` — Smart Router optimal path
+- `GET /v1/vte?token=SOL&amount=1000` — Truth Engine — best route + cost analysis
 - `GET /v1/matrix` — Liquidity matrix (all tokens × all protocols)
 - `GET /v1/sources` — Lending protocol list + fee tiers
 - `GET /v1/discovery` — Token discovery summary
-- `GET /v1/health` — System health check
+- `GET /v1/health` — System health + protocol pause detection
+- `GET /v1/stats` — API usage statistics and uptime
 
 ## Supported Tokens
 
 ### Direct Route (0.02% fee)
-SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, INF, laineSOL — dynamically discovered across Marginfi, Kamino, Jupiter Lend.
+SOL, USDC, USDT, mSOL, bSOL, JitoSOL, JupSOL, cbBTC, JUP, JLP, INF, laineSOL, scnSOL — dynamically discovered across Marginfi, Kamino, Jupiter Lend.
 
 ## Token Pages
 

@@ -1,16 +1,22 @@
 {
   "name": "VAEA Flash",
   "short_name": "VAEA",
-  "description": "Universal flash loans on Solana",
+  "description": "Zero-CPI flash loan infrastructure for Solana. Smart Router across Marginfi, Kamino & Jupiter Lend.",
   "start_url": "/flash",
   "display": "standalone",
   "background_color": "#FEF4EF",
   "theme_color": "#FEF4EF",
   "icons": [
     {
-      "src": "/Logo_noire.png",
+      "src": "/Logo_icon.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/favi.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
