@@ -55,12 +55,11 @@ if check.recommendation == "send":
   netProfit: 0.189,            // revenue - totalCost
   breakdown: {
     revenue: 0.5,              // your expectedRevenue
-    vaeFee: 0.2,               // VAEA fee (0.02% of 1000 SOL)
-    swapFees: 0,               // swap_in + swap_out (0 for direct)
+    vaeFee: 0.2,               // VAEA fee
     networkFee: 0.000005,      // ~5000 lamports base fee
     priorityFee: 0.001,        // your priority fee
     jitoTip: 0.01,             // your Jito tip
-    totalCost: 0.311005,       // sum of all costs
+    totalCost: 0.211005,       // sum of all costs
   },
   recommendation: 'send',     // 'send' | 'wait' | 'abort'
 }`} lang="typescript" />

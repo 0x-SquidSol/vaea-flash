@@ -101,7 +101,7 @@ YourProtocol.execute()
       <p style={{ color: 'var(--text-2)', lineHeight: 1.8, fontSize: '0.88rem' }}>
         • No admin key — nobody can pause or modify the program<br />
         • No upgrade authority — the bytecode is frozen<br />
-        • No fee changes — the 2 bps rate is hardcoded in the config PDA<br />
+        • No fee changes — the fee rate is set in the config PDA<br />
         • Fully permissionless — anyone can use it, no registration needed
       </p>
     </div>

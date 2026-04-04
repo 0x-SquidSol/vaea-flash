@@ -38,15 +38,17 @@ export default function MultiTokenFlash() {
   },
 });`}
       rust={`let sig = flash.borrow_multi(vec![
-    BorrowParams { token: "SOL".into(), amount: 1000.0, ..Default::default() },
-    BorrowParams { token: "USDC".into(), amount: 50000.0, ..Default::default() },
-], |ixs| { ixs.push(arb_sol_ix); Ok(ixs) }).await?;`}
+    BorrowParams { token: "SOL".into(), amount: 1000.0, 
+        user_instructions: vec![arb_sol_ix], ..Default::default() },
+    BorrowParams { token: "USDC".into(), amount: 50000.0,
+        user_instructions: vec![arb_usdc_ix], ..Default::default() },
+]).await?;`}
       python={`sig = await flash.borrow_multi(
     loans=[
-        {"token": "SOL", "amount": 1000},
-        {"token": "USDC", "amount": 50000},
+        {"token": "SOL", "amount": 1000, "user_instructions": [arb_sol_ix]},
+        {"token": "USDC", "amount": 50000, "user_instructions": [arb_usdc_ix]},
     ],
-    on_funds=lambda ixs: ixs + [arb_sol_ix, arb_usdc_ix],
+    wallet=wallet,
 )`}
     />
 

@@ -48,7 +48,7 @@ except FeeTooHighError as e:
 
     <h2 id="recommended" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Recommended Settings</h2>
     <DocTable headers={['Token Category', 'Suggested maxFeeBps', 'Reasoning']} rows={[
-      ['All direct tokens (SOL, USDC, mSOL, JitoSOL...)', <Tag>5 bps</Tag>, 'Only VAEA fee (0.02%), no additional costs'],
+      ['All direct tokens (SOL, USDC, mSOL, JitoSOL...)', <Tag>5 bps</Tag>, 'VAEA fee only, no additional costs'],
     ]} />
     <Callout type="warn">When using <code>executeLocal()</code> (Turbo Mode), fee guard is skipped because there{"'"}s no API call. Use <code>isProfitable()</code> instead for turbo-mode cost validation.</Callout>
   </>);

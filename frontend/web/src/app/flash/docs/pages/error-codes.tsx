@@ -12,7 +12,6 @@ export default function ErrorCodes() {
     <DocTable headers={['Code', 'Cause', 'Fix', 'Retried?']} rows={[
       [<code>INSUFFICIENT_LIQUIDITY</code>, 'No protocol has enough liquidity', 'Try smaller amount or different token', <Tag color="coral">❌</Tag>],
       [<code>TOKEN_NOT_SUPPORTED</code>, 'Token not in VAEA registry', 'Check supported tokens page', <Tag color="coral">❌</Tag>],
-      [<code>SLIPPAGE_EXCEEDED</code>, 'Swap price moved beyond tolerance', 'Increase slippageBps or retry later', <Tag>✅</Tag>],
       [<code>FEE_TOO_HIGH</code>, 'Fee exceeds your maxFeeBps', 'Increase limit or skip this opportunity', <Tag color="coral">❌</Tag>],
       [<code>REPAY_FAILED</code>, 'Token repay instruction failed', 'Ensure enough tokens to repay loan + fee', <Tag color="coral">❌</Tag>],
       [<code>TX_EXPIRED</code>, 'Blockhash expired before landing', 'Smart Retry handles this automatically', <Tag>✅</Tag>],
@@ -89,6 +88,6 @@ except VaeaError as e:
     else:
         print(f"VAEA Error [{e.code}]: {e.message}")`}
     />
-    <Callout type="tip">Enable <a href="/flash/docs/smart-retry" style={{color:'var(--emerald)'}}>Smart Retry</a> to automatically handle <code>TX_EXPIRED</code> and <code>SLIPPAGE_EXCEEDED</code> errors.</Callout>
+    <Callout type="tip">Enable <a href="/flash/docs/smart-retry" style={{color:'var(--emerald)'}}>Smart Retry</a> to automatically handle <code>TX_EXPIRED</code> errors.</Callout>
   </>);
 }

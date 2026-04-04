@@ -20,7 +20,7 @@ export default function Architecture() {
 │  IX 4:  ... (any number of instructions)          │
 │                                                   │
 │  IX N:  end_flash(SOL)                            │
-│         → Transfer SOL + fee (2 bps) back to vault  │
+│         → Transfer SOL + fee back to vault           │
 │         → If insufficient balance → TX REVERTS    │
 └──────────────────────────────────────────────────┘`} lang="text" />
     <Callout type="info">The <strong>atomicity guarantee</strong> means you can never end up in a state where you borrowed tokens but failed to repay. Either everything succeeds, or nothing happens. You only lose the base TX fee (~0.000005 SOL) on failure.</Callout>
@@ -29,7 +29,7 @@ export default function Architecture() {
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>The on-chain program uses Program Derived Addresses (PDAs) to manage state:</p>
     <DocTable headers={['Account', 'PDA Seeds', 'Purpose']} rows={[
       [<strong>Flash Vault</strong>, <code>[&quot;flash&quot;, token_mint]</code>, 'Holds borrowed tokens during the transaction'],
-      [<strong>User State</strong>, <code>[&quot;flash&quot;, payer, token_mint]</code>, 'Tracks the active loan for a specific user/token pair'],
+      [<strong>FlashState</strong>, <code>[&quot;flash&quot;, payer, token_mint]</code>, 'Tracks the active loan (102 B, ephemeral — created by begin_flash, closed by end_flash)'],
       [<strong>Config</strong>, <code>[&quot;config&quot;]</code>, 'Global protocol configuration (fee rates, authority)'],
     ]} />
     <Callout type="tip">The SDK derives all PDAs automatically. You never need to compute them manually — <code>executeLocal()</code> handles everything.</Callout>
@@ -43,7 +43,7 @@ VAEA Router:
   2. Check Kamino      → has mSOL?  → YES (8K available)
   3. Check Jupiter Lend → has mSOL? → YES (5K available)
   4. Compare total cost (protocol_fee + vaea_fee)
-     → Marginfi: 0 + 2 bps = 2 bps ★ cheapest
+     → Marginfi: 0 bps protocol fee ★ cheapest
      → Borrow 1000 mSOL from Marginfi ✓`} lang="text" />
     <DocTable headers={['Protocol', 'Role', 'Tokens Served']} rows={[
       [<strong>Marginfi</strong>, 'Primary lender', 'SOL, USDC, USDT, JupSOL, JitoSOL, JUP'],

@@ -8,17 +8,20 @@ export default function ReadFlashState() {
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Read the on-chain <code>FlashState</code> PDA to check loan status, compose with other protocols, and build advanced strategies.</p>
 
     <h2 id="what" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>What is readFlashState?</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>The <code>FlashState</code> PDA is the 99-byte account that tracks active flash loans. <code>readFlashState()</code> lets you deserialize and inspect this account — useful for composability, monitoring, and building protocols on top of VAEA.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>The <code>FlashState</code> PDA is the 102-byte account that tracks active flash loans. <code>readFlashState()</code> lets you deserialize and inspect this account — useful for composability, monitoring, and building protocols on top of VAEA.</p>
     <DocTable headers={['Field', 'Type', 'Size', 'Description']} rows={[
       [<code>payer</code>, 'Pubkey', '32 B', 'Wallet that initiated the flash loan'],
       [<code>token_mint</code>, 'Pubkey', '32 B', 'SPL token being borrowed'],
       [<code>amount</code>, 'u64', '8 B', 'Borrowed amount in native units'],
       [<code>fee</code>, 'u64', '8 B', 'Fee in native units (amount × fee_bps / 10,000)'],
-      [<code>source_tier</code>, 'u8', '1 B', 'Fee tier: 0=SDK, 1=UI, 2=Protocol'],
+      [<code>source_tier</code>, 'u8', '1 B', 'Source: 0=SDK, 1=UI, 2=Protocol (analytics)'],
       [<code>slot</code>, 'u64', '8 B', 'Slot when begin_flash was called'],
       [<code>bump</code>, 'u8', '1 B', 'PDA bump seed'],
-      [<code>version</code>, 'u8', '1 B', 'FlashState version (1 = current)'],
-      [<strong>Total</strong>, '', <Tag>99 B</Tag>, 'Lightest flash loan state on Solana'],
+      [<code>version</code>, 'u8', '1 B', 'FlashState version (2 = current)'],
+      [<><code>ix_index</code> <Tag>v2</Tag></>, 'u8', '1 B', 'Position of begin_flash in the TX'],
+      [<><code>gap</code> <Tag>v2</Tag></>, 'u8', '1 B', 'IX count between begin_flash and end_flash'],
+      [<><code>num_ix</code> <Tag>v2</Tag></>, 'u8', '1 B', 'Total instructions in the transaction'],
+      [<strong>Total</strong>, '', <Tag>102 B</Tag>, 'Lightest flash loan state on Solana'],
     ]} />
 
     <h2 id="code" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Code Examples</h2>

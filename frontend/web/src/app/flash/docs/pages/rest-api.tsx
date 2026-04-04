@@ -50,8 +50,6 @@ export default function RestApi() {
   "source_protocol": "Marginfi",
   "fee_breakdown": {
     "source_fee": 0,
-    "swap_in_fee": 0,
-    "swap_out_fee": 0,
     "vaea_fee": 0.2,
     "total_fee_sol": 0.2,
     "total_fee_usd": 16.6,
@@ -158,7 +156,7 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
     "strategy": { "type": "direct", "protocol": "marginfi", "available": 391413.79 },
     "breakdown": { "protocol_bps": 0, "vaea_bps": 2, "gas_bps": 0, "total_bps": 2 },
     "confidence": { "score": 1.0, "label": "high" },
-    "reasoning": "Direct borrow from marginfi — 2 bps total (0 protocol + 2 VAEA). 37815.30 SOL available (confidence: 100%)."
+    "reasoning": "Direct borrow from marginfi — cheapest source. 37815.30 SOL available (confidence: 100%)."
   },
   "candidates": [
     {
@@ -182,12 +180,7 @@ const allIxs = [...prefixIxs, myArbIx, ...suffixIxs];`} lang="typescript" />
     { "id": "kamino", "name": "Kamino Lend", "program_id": "KLend2g3cP87fff...", "token_count": 51 },
     { "id": "jupiter_lend", "name": "Jupiter Lend", "program_id": "jupeiUmn818Jg1e...", "token_count": 39 }
   ],
-  "discovery": "dynamic",
-  "fee_tiers": {
-    "sdk": { "bps": 2 },
-    "ui": { "bps": 2 },
-    "protocol": { "bps": 2 }
-  }
+  "discovery": "dynamic"
 }`} lang="bash" />
 
     <h2 id="discovery" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/discovery</h2>

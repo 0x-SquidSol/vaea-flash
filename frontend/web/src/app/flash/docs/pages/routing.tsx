@@ -16,9 +16,9 @@ export default function Routing() {
    → Jupiter Lend: 20K available, 0 bps protocol fee
        ↓
 2. Compare total cost (protocol_fee + VAEA fee):
-   → Marginfi:  0 + 2 bps = 2 bps    ★ cheapest
-   → Jupiter:   0 + 2 bps = 2 bps    (less liquidity)
-   → Kamino:    5 + 2 bps = 7 bps
+   → Marginfi:  0 bps protocol fee      ★ cheapest
+   → Jupiter:   0 bps protocol fee      (less liquidity)
+   → Kamino:    ~0.1 bps protocol fee
        ↓
 3. Borrow 50,000 SOL from Marginfi (cheapest + deepest)`} lang="text" />
 

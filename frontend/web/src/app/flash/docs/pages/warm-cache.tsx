@@ -24,14 +24,18 @@ flash.destroy();`}
       rust={`let flash = VaeaFlash::with_rpc(
     "https://api.vaea.fi",
     rpc_url, &payer,
-)?.with_warm_cache(true);
+)?;
 
+// Pre-warm capacity data
+flash.warm_cache().await?;
 let capacity = flash.get_capacity().await?;`}
-      python={`async with VaeaFlash(VaeaConfig(
+      python={`flash = VaeaFlash(VaeaConfig(
     api_url="https://api.vaea.fi",
-    pre_warm=True,
-)) as flash:
-    capacity = await flash.get_capacity()`}
+))
+
+# Pre-warm capacity data
+await flash.warm_cache()
+capacity = await flash.get_capacity()`}
     />
 
     <h2 id="cached" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>What Gets Cached</h2>

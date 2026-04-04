@@ -29,19 +29,17 @@ const sig = await flash.executeLocal({
     return ixs;
   },
 });`}
-      rust={`let sig = flash.execute_local(BorrowParams {
+      rust={`let sig = flash.execute(BorrowParams {
     token: "SOL".into(),
     amount: 1000.0,
-    on_funds: Box::new(|ixs| {
-        ixs.push(buy_ix);
-        ixs.push(sell_ix);
-        Ok(ixs)
-    }),
+    user_instructions: vec![buy_ix, sell_ix],
+    ..Default::default()
 }).await?;`}
-      python={`sig = await flash.execute_local(
+      python={`sig = await flash.execute(
     token="SOL",
     amount=1000,
-    on_funds=lambda ixs: ixs + [buy_ix, sell_ix],
+    wallet=wallet,
+    user_instructions=[buy_ix, sell_ix],
 )`}
     />
 
