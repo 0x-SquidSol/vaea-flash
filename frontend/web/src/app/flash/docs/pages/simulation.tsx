@@ -11,10 +11,10 @@ export default function Simulation() {
 
     <h2 id="real-time-fees" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Real-Time Fee Calculation</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>
-      All fees displayed in the dashboard and returned by the API are <strong>calculated in real-time</strong> by the VAEA scanner. The fee is a flat <Tag>0.02%</Tag> (2 bps) for all tokens and all tiers.
+      All fees displayed in the dashboard and returned by the API are <strong>calculated in real-time</strong> by the VAEA scanner.
     </p>
     <DocTable headers={['Component', 'Method', 'Update Frequency']} rows={[
-      ['VAEA Fee', <Tag>Fixed 2 bps (0.02%) — all tiers</Tag>, 'Constant'],
+      ['VAEA Fee', <Tag>Flat fee — all tokens</Tag>, 'Constant'],
       ['Total Fee', <span>VAEA fee only — no swap costs</span>, <Tag color="sky">Flat</Tag>],
     ]} />
     <Callout type="tip">The <code>/v1/quote</code> endpoint returns the exact fee breakdown for any token and amount. Use it to show users their real cost before execution.</Callout>
@@ -22,7 +22,7 @@ export default function Simulation() {
     <h2 id="code" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Code Examples</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Simulate a direct route flash loan before executing:</p>
     <CodeTabs
-      ts={`// Direct route — fixed 0.02% fee (SDK tier)
+      ts={`// Simulate a direct route flash loan
 const solSim = await flash.simulate({
   token: 'SOL',
   amount: 5000,

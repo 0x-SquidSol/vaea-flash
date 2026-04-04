@@ -21,7 +21,7 @@ const wallet = Keypair.fromSecretKey(/* your key */);
 const flash = new VaeaFlash({
   connection,
   wallet,
-  source: 'sdk',   // 0.02% fee (same for all tiers)
+  source: 'sdk',
 });`}
       rust={`use vaea_flash_sdk::{VaeaFlash, BorrowParams};
 
@@ -39,7 +39,7 @@ async with VaeaFlash(VaeaConfig(
     # ready to use`}
     />
     <Callout type="info">
-      <code>source: {"'"}sdk{"'"}</code> gives you the <strong>0.02% fee rate</strong> (2 bps). All integrations (SDK, UI, on-chain) use the same flat 2 bps fee.
+      The <code>source</code> field is used for analytics tracking. All sources use the same flat fee. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.
     </Callout>
 
     <h2 id="first-loan" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>First Flash Loan</h2>

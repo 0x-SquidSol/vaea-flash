@@ -9,7 +9,7 @@ export default function Introduction() {
       VAEA Flash is a <strong>Smart Router SDK</strong> that aggregates <strong>Marginfi, Kamino and Jupiter Lend</strong> into a single flash loan interface. One line of code, 60+ tokens, automatic protocol selection.
     </p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>
-      The SDK builds transactions locally in <Tag color="purple">~91µs</Tag> (Turbo Mode), picks the cheapest protocol, handles retries, and supports Jito bundles. Fee: <Tag>0.02%</Tag> flat on top of protocol fees.
+      The SDK builds transactions locally in <Tag color="purple">~91µs</Tag> (Turbo Mode), picks the cheapest protocol, handles retries, and supports Jito bundles.
     </p>
 
     <CodeTabs
@@ -49,7 +49,7 @@ export default function Introduction() {
         [<strong>Triple (all 3)</strong>, '614 B', '—', '30', '9', '0.1 bps', <Tag color="coral">⏸ Paused</Tag>],
       ]}
     />
-    <Callout type="info">VAEA adds <strong>2 bps flat</strong> on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and 11 built-in SDK features. CU shown is the total TX cost including the underlying protocol.</Callout>
+    <Callout type="info">VAEA adds a flat fee on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and 11 built-in SDK features. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.</Callout>
 
     <h2 id="features" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>11 SDK Features</h2>
     <DocTable
