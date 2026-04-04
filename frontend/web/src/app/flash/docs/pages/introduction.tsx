@@ -12,14 +12,26 @@ export default function Introduction() {
       The SDK builds transactions locally in <Tag color="purple">~91µs</Tag> (Turbo Mode), picks the cheapest protocol, handles retries, and supports Jito bundles. Fee: <Tag>0.02%</Tag> flat on top of protocol fees.
     </p>
 
-    <Code code={`const sig = await flash.executeLocal({
+    <CodeTabs
+      ts={`const sig = await flash.executeLocal({
   token: 'mSOL',
   amount: 5000,
   onFunds: async (ixs) => {
     ixs.push(myArbitrageInstruction);
     return ixs;
   },
-});`} lang="typescript" />
+});`}
+      rust={`let sig = flash.execute(BorrowParams {
+    token: "mSOL".into(),
+    amount: 5000.0,
+    instructions: vec![my_arb_ix],
+    ..Default::default()
+}).await?;`}
+      python={`sig = await flash.execute(
+    "mSOL", 5000, wallet,
+    user_instructions=[my_arb_ix],
+)`}
+    />
 
     <h2 id="why" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Mainnet-Verified Numbers</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>

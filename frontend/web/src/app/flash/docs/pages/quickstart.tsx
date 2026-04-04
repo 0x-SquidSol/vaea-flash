@@ -100,11 +100,9 @@ print(f"Flash loan executed: {ixs.signature}")`}
 
     <h2 id="devnet" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Devnet Testing</h2>
     <Callout type="warn">VAEA Flash is currently deployed on <strong>Solana Devnet</strong>. Mainnet launch is planned for <strong>April 2026</strong>.</Callout>
-    <Code code={`// Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
-// Program ID (mainnet): Coming April 2026
-
-// Get devnet SOL from faucet first:
-// solana airdrop 2 --url devnet
+    <CodeTabs
+      ts={`// Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
+// Get devnet SOL: solana airdrop 2 --url devnet
 
 const flash = new VaeaFlash({
   connection: new Connection('https://api.devnet.solana.com'),
@@ -114,11 +112,39 @@ const flash = new VaeaFlash({
 
 const sig = await flash.executeLocal({
   token: 'SOL',
-  amount: 0.01,  // small amount for testing
+  amount: 0.01,
   onFunds: async (ixs) => {
     // Your test logic here
     return ixs;
   },
-});`} lang="typescript" />
+});`}
+      rust={`// Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
+// Get devnet SOL: solana airdrop 2 --url devnet
+
+let flash = VaeaFlash::with_rpc(
+    "https://api.devnet.vaea.fi",
+    "https://api.devnet.solana.com",
+    &payer,
+)?;
+
+let sig = flash.execute(BorrowParams {
+    token: "SOL".into(),
+    amount: 0.01,
+    instructions: vec![my_test_ix],
+    ..Default::default()
+}).await?;`}
+      python={`# Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
+# Get devnet SOL: solana airdrop 2 --url devnet
+
+async with VaeaFlash(VaeaConfig(
+    api_url="https://api.devnet.vaea.fi",
+    source="sdk",
+)) as flash:
+    sig = await flash.execute(
+        "SOL", 0.01, wallet,
+        user_instructions=[my_test_ix],
+        rpc_url="https://api.devnet.solana.com",
+    )`}
+    />
   </>);
 }
