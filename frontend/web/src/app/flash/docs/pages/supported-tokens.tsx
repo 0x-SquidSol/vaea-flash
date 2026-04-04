@@ -16,7 +16,7 @@ export default function SupportedTokens() {
     <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8, marginTop: 28 }}>Protocol Coverage</h3>
     <DocTable headers={['Protocol', 'Flash Fee', 'Key Tokens']} rows={[
       [<strong>Marginfi</strong>, '0 bps', 'SOL, USDC, USDT, JitoSOL, mSOL, bSOL, JupSOL, JUP'],
-      [<strong>Kamino</strong>, '~5 bps', 'SOL, USDC, USDT, JitoSOL, mSOL, bSOL, JupSOL, JLP, cbBTC, JUP'],
+      [<strong>Kamino</strong>, '~0.1 bps', 'SOL, USDC, USDT, JitoSOL, mSOL, bSOL, JupSOL, JLP, cbBTC, JUP'],
       [<strong>Jupiter Lend</strong>, '0 bps', 'SOL, USDC, USDT, JupSOL, cbBTC, JLP, JUP, mSOL'],
     ]} />
 

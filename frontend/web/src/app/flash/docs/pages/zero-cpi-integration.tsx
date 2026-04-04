@@ -209,7 +209,7 @@ pub fn process_instruction(accounts: &[AccountInfo]) -> ProgramResult {
       ['Account size', '102 bytes', 'Rent: ~0.001 SOL (reclaimed at end_flash)'],
       ['Integration cost for your protocol', <Tag>Free</Tag>, 'Reading the PDA costs nothing — no fee for protocol developers'],
       ['Flash loan fee (paid by borrower)', '2 bps (0.02%)', 'Charged to the user who initiates the flash loan, not to your protocol'],
-      ['Protocol fee (from lending source)', '0–5 bps', 'Depends on source: Marginfi 0, Kamino ~5, JupLend 0'],
+      ['Protocol fee (from lending source)', '0–0.1 bps', 'Depends on source: Marginfi 0, Kamino ~0.1, JupLend 0'],
     ]} />
     <Callout type="info">
       <strong>CTX is free for protocol developers.</strong> The 2 bps VAEA fee is paid by the end user who borrows via <code>begin_flash</code>, not by the protocol that calls <code>verify()</code>. Your protocol adds zero cost by integrating <code>vaea-flash-ctx</code>.

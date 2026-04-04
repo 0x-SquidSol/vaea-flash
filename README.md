@@ -294,13 +294,15 @@ The Smart Router discovers tokens dynamically from all three protocols. Core tok
 
 ## Fee Model
 
-| Tier | Fee | Who |
+| Tier | Fee | Who Pays |
 |:--|:--|:--|
-| SDK | 2 bps (0.02%) | Bots, scripts, CLI |
-| UI | 2 bps (0.02%) | Frontend dApps |
-| Protocol | 2 bps (0.02%) | On-chain CPI |
+| SDK | 2 bps (0.02%) | Flash loan user (bots, scripts, CLI) |
+| UI | 2 bps (0.02%) | Flash loan user (frontend dApps) |
+| Protocol | 2 bps (0.02%) | Flash loan user (via protocol integration) |
 
-Flat. Same rate everywhere. Protocol fees (Kamino: ~0.1 bps, Marginfi/JupLend: 0) are added on top. Minimum fee: 1 lamport.
+Flat. Same rate everywhere. The fee is always paid by the **end user who initiates the flash loan**, not by the protocol that integrates `vaea-flash-ctx`. CTX integration is free for protocol developers.
+
+Protocol fees (Kamino: ~0.1 bps, Marginfi/JupLend: 0) are added on top. Minimum fee: 1 lamport.
 
 ---
 

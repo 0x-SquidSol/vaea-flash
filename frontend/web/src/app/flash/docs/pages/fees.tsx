@@ -5,7 +5,7 @@ import { DocTable, Tag } from '../components/DocTable';
 export default function Fees() {
   return (<>
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>Fees & Pricing</h1>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Flat <Tag>0.02%</Tag> fee on all integrations — SDK, UI, and on-chain CPI. No hidden costs, no tiers.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Flat <Tag>0.02%</Tag> fee for flash loan users — SDK, UI, and Protocol tier. No hidden costs, no tiers. Protocol developers integrating CTX pay nothing.</p>
 
     <h2 id="tiers" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Fee Tiers</h2>
     <DocTable headers={['Tier', 'source_tier', 'Fee', 'Use Case']} rows={[
@@ -17,13 +17,9 @@ export default function Fees() {
     <Callout type="info">The <code>source_tier</code> byte is passed in the <code>begin_flash</code> instruction. The on-chain program selects the correct fee from Config automatically.</Callout>
 
     <h2 id="on-chain" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>On-Chain Fee Logic</h2>
-    <Code code={`// On-chain: flat fee for all tiers
-let fee_bps = match source_tier {
-    0 => config.fee_bps,       // SDK: 2 bps
-    1 => config.ui_fee_bps,    // UI:  2 bps
-    2 => config.cpi_fee_bps,   // CPI: 2 bps
-    _ => return Err(FlashError::InvalidTier),
-};
+    <Code code={`// On-chain: flat fee for all tiers (source_tier is tracking only)
+let fee_bps = config.fee_bps;  // 2 bps for ALL tiers
+// source_tier: 0=SDK, 1=UI, 2=Protocol (analytics, NOT pricing)
 let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />
 
     <h2 id="calculator" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Fee Calculator</h2>
@@ -41,9 +37,9 @@ let min_fee = max(amount * fee_bps / 10_000, 1);`} lang="rust" />
 
     <h2 id="comparison" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Protocol Comparison</h2>
     <DocTable headers={['Protocol', 'Fee', 'State Size', 'CPI Consumed', 'Multi-Source']} rows={[
-      [<strong>VAEA Flash</strong>, <Tag>2 bps</Tag>, '99 B', <Tag>0</Tag>, <Tag>✅</Tag>],
+      [<strong>VAEA Flash</strong>, <Tag>2 bps</Tag>, '102 B', <Tag>0</Tag>, <Tag>✅</Tag>],
       ['Marginfi', <Tag color="sky">0 bps</Tag>, '~4,000 B', '1-2', '❌'],
-      ['Kamino', <Tag color="orange">~5 bps</Tag>, '~2,000 B', '1', '❌'],
+      ['Kamino', <Tag color="orange">~0.1 bps</Tag>, '~2,000 B', '1', '❌'],
       ['Jupiter Lend', <Tag color="sky">0 bps</Tag>, '~200 B', '1', '❌'],
     ]} />
     <Callout type="tip">Competitors charge 0 fee but consume 1-2 CPI levels and require 11 accounts. VAEA charges 2 bps but gives you <strong>zero CPI overhead</strong>, <strong>5 accounts</strong>, and <strong>multi-source aggregation</strong>.</Callout>

@@ -12,7 +12,7 @@ export default function Routing() {
        ↓
 1. Check all lending protocols for SOL:
    → Marginfi:     45K available, 0 bps protocol fee
-   → Kamino:       30K available, 5 bps protocol fee
+   → Kamino:       30K available, 0.1 bps protocol fee
    → Jupiter Lend: 20K available, 0 bps protocol fee
        ↓
 2. Compare total cost (protocol_fee + VAEA fee):

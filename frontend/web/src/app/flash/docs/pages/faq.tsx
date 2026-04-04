@@ -13,7 +13,7 @@ export default function FAQ() {
     <h2 id="difference" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How is VAEA different from other flash loan providers?</h2>
     <DocTable headers={['Feature', 'VAEA Flash', 'Marginfi', 'Kamino', 'Jupiter Lend']} rows={[
       [<strong>Tokens</strong>, <Tag>60+ direct</Tag>, '~143', '~51', '~39'],
-      [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '~5 bps', '0%'],
+      [<strong>SDK Fee</strong>, <Tag>2 bps (0.02%)</Tag>, '0%', '~0.1 bps', '0%'],
       [<strong>State Size</strong>, <Tag>102 B</Tag>, '~4,000 B', '~2,000 B', '~1,200 B'],
       [<strong>CPI Consumed</strong>, <Tag>0</Tag>, '1-2', '1', '1'],
       [<strong>Multi-Source</strong>, '✅', '❌', '❌', '❌'],
