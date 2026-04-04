@@ -62,7 +62,7 @@ Invariant 2 — Atomicity:
               M(t₀+δ) = C(t₀+δ)           ← invariant restored ✅
 
 Invariant 3 — Global Cap:
-  ∀t : L(t) ≤ CAP = 100M SOL              ← hard-coded, immutable
+  ∀t : L(t) ≤ CAP = 10M SOL              ← hard-coded, immutable
 
 Invariant 4 — No Net Creation:
   ΔM_net = Σ fee_i = Σ (L_i × F) ≥ 0     ← all creation is collateralized`} lang="text" />
@@ -84,7 +84,7 @@ pub struct FlashBurnWsol {
 // Global state account (managed by Token Program)
 pub struct FlashMintState {
     pub current_circulating: u64,  // total wSOL in flight
-    pub hard_cap: u64,             // 100M SOL — immutable, not governance
+    pub hard_cap: u64,             // 10M SOL — immutable, not governance
     pub fee_bps: u16,              // configurable by Solana Foundation
     pub fee_vault: Pubkey,         // where fees go
 }`} lang="rust" />
@@ -98,22 +98,22 @@ pub struct FlashMintState {
       ['5', 'Increment current_circulating', '—'],
     ]} />
 
-    <h2 id="cap" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>The 100M$ Cap</h2>
+    <h2 id="cap" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>The 10M$ Cap</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>The hard cap is <strong>coded in the program bytecode</strong>, not in governance. No multisig, no vote can lift it — only a separate SIMD (months of public process) could change it.</p>
     <Code code={`Solana DeFi TVL: ~$10-15B (2025)
-Reasonable max simultaneous flash loans: <1% of TVL
-100M$ = ~0.7% of TVL → comfortable for liquidations
-                      → insufficient for systemic attack
+Reasonable max simultaneous flash loans: <0.1% of TVL
+10M$ = ~0.07% of TVL → sufficient for liquidations
+                      → too small for systemic attack
 
 Thread safety proof:
   Slot N:
-    TX A: FlashMintWsol(60M$)
-    TX B: FlashMintWsol(60M$)
-    CAP = 100M$
+    TX A: FlashMintWsol(6M$)
+    TX B: FlashMintWsol(6M$)
+    CAP = 10M$
 
     Solana serializes write access to FlashMintState:
-    TX A executes first: 0 + 60M ≤ 100M → ✅ (circulating = 60M)
-    TX B executes next:  60M + 60M = 120M > 100M → ❌ REJECTED
+    TX A executes first: 0 + 6M ≤ 10M → ✅ (circulating = 6M)
+    TX B executes next:  6M + 6M = 12M > 10M → ❌ REJECTED
 
     → Impossible to exceed CAP even with concurrent TXs ✅`} lang="text" />
 
