@@ -239,12 +239,6 @@ await flash.execute(
               <Link href="/flash/docs" className="btn btn-dark">Get Started</Link>
               <a href="#simulator" className="btn btn-ghost">Simulate ↓</a>
             </div>
-            <div className="hero-stats" style={{ display: 'flex', gap: 20, fontSize: '0.82rem', color: 'var(--text-3)' }}>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>{activeCount}</strong> tokens</span>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>3</strong> lending protocols</span>
-              <span><strong style={{ color: 'var(--emerald)', fontWeight: 800 }}>0</strong> CPI consumed</span>
-              <span><strong style={{ color: 'var(--text)', fontWeight: 800 }}>~91µs</strong> turbo build</span>
-            </div>
           </div>
           <div className="fade-in fade-in-2">
             <Suspense fallback={<div style={{ height: 640 }} />}>
