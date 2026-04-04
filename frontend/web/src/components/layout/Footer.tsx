@@ -26,7 +26,7 @@ export default function Footer() {
       }}>
         {/* Signature — centered logo */}
         <Image
-          src="/favicon.png"
+          src="/favi.png"
           alt="VAEA"
           width={48}
           height={48}
