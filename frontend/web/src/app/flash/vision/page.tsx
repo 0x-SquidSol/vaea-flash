@@ -17,6 +17,7 @@ export default function VisionPage() {
 
         {/* Title */}
         <div style={{ marginBottom: 48 }}>
+          <img src="/favi.png" alt="VAEA" style={{ width: 36, height: 36, marginBottom: 20 }} />
           <div style={{ display: 'inline-flex', padding: '4px 14px', borderRadius: 'var(--r-full)', background: 'var(--emerald-bg)', color: 'var(--emerald)', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
             Vision
           </div>
