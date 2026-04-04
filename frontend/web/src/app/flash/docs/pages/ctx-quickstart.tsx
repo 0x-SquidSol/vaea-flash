@@ -63,7 +63,7 @@ pub struct MyFlashAction<'info> {
     Ok(())
 }`} lang="rust" />
 
-    <Callout type="tip">That{"'"}s it. Your program can now detect and verify flash loans. The <code>loan</code> variable contains everything you need — amount, token, borrower, fee, and security metadata.</Callout>
+    <Callout type="tip">That{"'"}s it. Your program can now detect and verify flash loans at zero cost. The <code>loan</code> variable contains everything you need — amount, token, borrower, fee, and security metadata. The VAEA fee is paid by the borrower, not by your protocol.</Callout>
 
     <h2 id="security-policy" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>4. Add Security Policy (Optional)</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>

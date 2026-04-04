@@ -14,6 +14,8 @@ export default function CtxIntroduction() {
 
     <Callout type="info">This documentation is for <strong>Solana program developers</strong> building protocols in Rust (Anchor or native). If you{"'"}re building a bot, liquidator, or script that needs to <em>borrow</em> capital, see the <a href="/flash/docs/introduction" style={{color:'var(--emerald)'}}>SDK documentation</a> instead.</Callout>
 
+    <Callout type="tip"><strong>Free to integrate.</strong> Integrating <code>vaea-flash-ctx</code> costs your protocol nothing. The 2 bps VAEA fee is paid by the end user who initiates the flash loan — not by the protocol that calls <code>verify()</code>.</Callout>
+
     <h2 id="why" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Why CTX Exists</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
       Many protocols need to know if their instruction is executing inside a flash loan. A lending protocol might want to restrict certain actions during flash loans. A vault protocol might need to confirm that borrowed funds will be repaid atomically.

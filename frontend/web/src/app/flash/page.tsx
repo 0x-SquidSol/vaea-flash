@@ -790,9 +790,9 @@ await flash.execute(
             <div className="card" style={{ border: '1.5px solid var(--emerald)20', textAlign: 'center', padding: '28px 24px' }}>
               <div style={{ fontSize: '1.3rem', marginBottom: 8 }}>⚡</div>
               <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--emerald)', marginBottom: 4 }}>0.02%</div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 800, marginBottom: 6 }}>Flat Fee — All Integrations</div>
+              <div style={{ fontSize: '0.9rem', fontWeight: 800, marginBottom: 6 }}>Flat Fee — Flash Loan Users</div>
               <p style={{ color: 'var(--text-2)', fontSize: '0.78rem', lineHeight: 1.7 }}>
-                Same 2 bps fee whether you integrate via SDK, UI, or on-chain CPI. No hidden tiers.
+                Same 2 bps fee for flash loan users — SDK, UI, or Protocol tier. Zero cost for protocol integrators using CTX.
               </p>
             </div>
           </div>
