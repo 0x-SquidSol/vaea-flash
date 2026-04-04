@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
 
 // ═══════════════════════════════════════════
 //  Glossary Data — 47 terms
@@ -325,7 +326,7 @@ export default function GlossaryPage() {
     <div style={{ minHeight: '100vh' }}>
       <Navbar />
       <div className="mx" style={{ paddingTop: 28, paddingBottom: 80 }}>
-        <Link href="/flash" style={{ color: 'var(--text-3)', fontSize: '0.82rem', textDecoration: 'none', fontWeight: 600 }}>← Dashboard</Link>
+        <Link href="/flash" style={{ color: 'var(--text-3)', fontSize: '0.82rem', textDecoration: 'none', fontWeight: 600 }}>← Home</Link>
 
         {/* ═══ Header ═══ */}
         <div className="fade-in" style={{ margin: '16px 0 28px' }}>
@@ -478,23 +479,7 @@ export default function GlossaryPage() {
           </div>
         </div>
 
-        {/* ═══ Footer ═══ */}
-        <footer style={{ padding: '28px 0', borderTop: '1px solid rgba(0,0,0,0.04)', marginTop: 40 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ color: 'var(--text-3)', fontSize: '0.78rem', fontWeight: 500 }}>© 2026 VAEA Protocol</span>
-            <div style={{ display: 'flex', gap: 20 }}>
-              {[
-                { label: 'Dashboard', href: '/flash' },
-                { label: 'Docs', href: '/flash/docs' },
-                { label: 'Tools', href: '/flash/tools' },
-                { label: 'Glossary', href: '/flash/glossary' },
-                { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' },
-              ].map(l => (
-                <a key={l.label} href={l.href} style={{ color: 'var(--text-3)', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>
-              ))}
-            </div>
-          </div>
-        </footer>
+        <Footer />
 
         {/* ═══ JSON-LD: DefinedTermSet ═══ */}
         <script

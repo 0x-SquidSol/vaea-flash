@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
 
 const SwapOrb = dynamic(() => import('@/components/three/ToolShapes').then(m => ({ default: m.SwapOrb })), { ssr: false });
 const ShieldOrb = dynamic(() => import('@/components/three/ToolShapes').then(m => ({ default: m.ShieldOrb })), { ssr: false });
@@ -115,17 +116,7 @@ export default function ToolsHubPage() {
         </section>
       ))}
 
-      {/* ═══ Footer ═══ */}
-      <footer style={{ padding: '40px 0 28px', borderTop: '1px solid rgba(0,0,0,0.04)', marginTop: 40 }}>
-        <div className="mx" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ color: 'var(--text-3)', fontSize: '0.78rem', fontWeight: 500 }}>© 2026 VAEA Protocol</span>
-          <div style={{ display: 'flex', gap: 20 }}>
-            {[{ label: 'Docs', href: '/flash/docs' }, { label: 'Dashboard', href: '/flash' }, { label: 'Glossary', href: '/flash/glossary' }, { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' }].map(l => (
-              <a key={l.label} href={l.href} style={{ color: 'var(--text-3)', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

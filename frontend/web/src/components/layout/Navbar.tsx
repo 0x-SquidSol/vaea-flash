@@ -5,9 +5,9 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
 const NAV = [
-  { href: '/flash', label: 'Dashboard' },
+  { href: '/flash', label: 'Home' },
   { href: '/flash/tools', label: 'Tools' },
-  { href: '/flash/pool-loan', label: 'Pool Loan' },
+  { href: '/flash/pool-loan', label: 'Pools Loan' },
   { href: '/flash/docs', label: 'Docs' },
   { href: 'https://github.com/vaea-protocol/vaea-flash', label: 'GitHub', external: true },
   { href: 'https://discord.gg/Ttp3epNM', label: 'Discord', external: true },

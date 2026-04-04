@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import TokenSelector from '@/components/TokenSelector';
 import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
 import type { TokenCapacity, ResolvedRoute, MatrixTokenEntry } from '@/lib/api';
 import { API_URL } from '@/lib/api';
 import { SUPPORTED_TOKENS, formatAmount, formatUsd } from '@/lib/constants';
@@ -277,7 +278,7 @@ await flash.execute(
       {/* ═══ Protocol Health ═══ */}
       <section style={{ paddingBottom: 12 }}>
         <div className="mx">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+          <div className="grid-3" style={{ gap: 12 }}>
             {[
               { id: 'marginfi', name: 'Marginfi', logo: '/protocols/marginfi.png', desc: 'Lending protocol' },
               { id: 'kamino', name: 'Kamino', logo: '/protocols/kamino.webp', desc: 'KLend' },
@@ -818,22 +819,7 @@ await flash.execute(
         </div>
       </section>
 
-      {/* ═══ Footer ═══ */}
-      <footer style={{ padding: '28px 0', borderTop: '1px solid rgba(0,0,0,0.04)' }}>
-        <div className="mx" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ color: 'var(--text-3)', fontSize: '0.78rem', fontWeight: 500 }}>© 2026 VAEA Protocol</span>
-          <div style={{ display: 'flex', gap: 20 }}>
-            {[
-              { label: 'Docs', href: '/flash/docs' },
-              { label: 'Tools', href: '/flash/tools' },
-              { label: 'Learn', href: '/flash/learn' },
-              { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' },
-            ].map(l => (
-              <a key={l.label} href={l.href} style={{ color: 'var(--text-3)', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <Footer />
 
       <style jsx>{`
         @keyframes spin { to { transform: rotate(360deg); } }
