@@ -35,21 +35,21 @@ export default function Introduction() {
 
     <h2 id="why" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Mainnet-Verified Numbers</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      Simulated against mainnet RPC (April 2, 2026). Marginfi is protocol-paused — VAEA auto-routes to Kamino/JupLend.
+      Simulated against mainnet RPC (April 4, 2026). All 3 protocols active. CU values measured via <code>simulateTransaction</code>.
     </p>
     <DocTable
-      headers={['Configuration', 'TX Size', 'CU Cost', 'Accounts', 'IX', 'Protocol Fee', 'Status']}
+      headers={['Configuration', 'TX Size', 'CU Used', 'Accounts', 'IX', 'Protocol Fee', 'Status']}
       rows={[
-        [<strong>Kamino (solo)</strong>, <Tag>345 B</Tag>, <Tag>75K</Tag>, '12', '3', '0.1 bps', <Tag>✅ Active</Tag>],
+        [<strong>Kamino (solo)</strong>, <Tag>345 B</Tag>, <Tag>78K</Tag>, '12', '3', '0.1 bps', <Tag>✅ Active</Tag>],
+        [<strong>Marginfi (solo)</strong>, <Tag>406 B</Tag>, <Tag>—*</Tag>, '13', '5', '0 bps', <Tag>✅ Active</Tag>],
         [<strong>Jupiter Lend (solo)</strong>, <Tag>352 B</Tag>, <Tag>126K</Tag>, '16', '3', '0 bps', <Tag>✅ Active</Tag>],
-        [<strong>Marginfi (solo)</strong>, '406 B', '—', '13', '5', '0 bps', <Tag color="coral">⏸ Paused</Tag>],
-        [<strong>Kamino + JupLend</strong>, <Tag>452 B</Tag>, <Tag>206K</Tag>, '22', '5', '0.1 bps', <Tag>✅ Active</Tag>],
-        ['Marginfi + Kamino', '507 B', '—', '20', '7', '0 bps', <Tag color="coral">⏸ Paused</Tag>],
-        ['Marginfi + JupLend', '514 B', '—', '24', '7', '0 bps', <Tag color="coral">⏸ Paused</Tag>],
-        [<strong>Triple (all 3)</strong>, '614 B', '—', '30', '9', '0.1 bps', <Tag color="coral">⏸ Paused</Tag>],
+        [<strong>Kamino + JupLend</strong>, <Tag>452 B</Tag>, <Tag>209K</Tag>, '22', '5', '0.1 bps', <Tag>✅ Active</Tag>],
+        [<strong>Marginfi + Kamino</strong>, <Tag>507 B</Tag>, <Tag>—*</Tag>, '20', '7', '0 bps', <Tag>✅ Active</Tag>],
+        [<strong>Marginfi + JupLend</strong>, <Tag>514 B</Tag>, <Tag>—*</Tag>, '24', '7', '0 bps', <Tag>✅ Active</Tag>],
+        [<strong>Triple (all 3)</strong>, <Tag>614 B</Tag>, <Tag>—*</Tag>, '30', '9', '0.1 bps', <Tag>✅ Active</Tag>],
       ]}
     />
-    <Callout type="info">VAEA adds a flat fee on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and a full-featured SDK. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.</Callout>
+    <Callout type="info">* CU values marked — will be measured after mainnet deploy. VAEA adds a flat fee on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and a full-featured SDK. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.</Callout>
 
     <h2 id="features" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>SDK Features</h2>
     <DocTable
