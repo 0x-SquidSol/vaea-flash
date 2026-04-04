@@ -49,22 +49,21 @@ export default function Introduction() {
         [<strong>Triple (all 3)</strong>, '614 B', '—', '30', '9', '0.1 bps', <Tag color="coral">⏸ Paused</Tag>],
       ]}
     />
-    <Callout type="info">VAEA adds a flat fee on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and 11 built-in SDK features. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.</Callout>
+    <Callout type="info">VAEA adds a flat fee on top of each protocol{"'"}s native fee. In exchange: aggregated routing across 3 protocols, automatic fallback when a protocol is paused, and a full-featured SDK. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.</Callout>
 
-    <h2 id="features" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>11 SDK Features</h2>
+    <h2 id="features" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>SDK Features</h2>
     <DocTable
       headers={['Feature', 'Description']}
       rows={[
-        [<strong>Smart Router</strong>, 'Compares all 3 protocols, picks the cheapest path. Splits across sources when needed'],
+        [<strong>Smart Router</strong>, 'Compares all 3 protocols, picks the cheapest path. Splits across sources when needed. executeSmart() auto-routes with fallback'],
         [<strong>60+ Tokens</strong>, 'Dynamically discovered from Marginfi + Kamino + Jupiter Lend'],
         [<strong>Turbo Mode</strong>, 'Build instructions locally in ~91µs — zero HTTP, zero API dependency'],
-        [<strong>executeSmart()</strong>, 'Auto-routed execution — evaluates all paths, picks cheapest or splits'],
         [<strong>Jito Bundles</strong>, 'Private MEV-protected execution via Block Engine'],
-        [<strong>Smart Retry</strong>, 'Automatic retry with escalating priority fees — only retries transient errors'],
         [<strong>Simulation</strong>, 'Dry-run via simulateTransaction — zero cost on failure'],
         [<strong>Multi-Token Flash</strong>, 'Borrow 2-4 different tokens atomically in one TX (nested sandwich)'],
-        [<strong>Profitability Check</strong>, 'isProfitable() — factors VAEA fee, gas, Jito tip, priority fee'],
         [<strong>Fee Guard</strong>, 'maxFeeBps — auto-rejects if total cost exceeds your threshold'],
+        [<strong>Profitability Check</strong>, 'isProfitable() — factors VAEA fee, gas, Jito tip, priority fee'],
+        [<strong>Smart Retry</strong>, 'Automatic retry with escalating priority fees — only retries transient errors'],
         [<strong>Warm Cache</strong>, 'Pre-warm capacity data at boot — getCapacity() returns instantly'],
       ]}
     />

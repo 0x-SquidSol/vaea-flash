@@ -96,21 +96,20 @@ That's it. The SDK resolves the token, derives all accounts locally, picks the c
 | **Collateral swap** | Borrow new collateral, deposit, withdraw old, repay |
 | **Debt refinancing** | Borrow to repay expensive debt, re-borrow at lower rate |
 
-### 11 Built-In Features
+### Built-In Features
 
-| # | Feature | What It Does |
-|:--|:--|:--|
-| 1 | **Turbo Mode** | Local build in ~91µs — zero HTTP, zero API dependency |
-| 2 | **Simulation** | Dry-run via `simulateTransaction` before sending. Zero cost on failure |
-| 3 | **Multi-Token** | Borrow SOL + USDC atomically in one TX (nested sandwich) |
-| 4 | **Profitability Check** | `isProfitable()` — factors in VAEA fee, gas, Jito tip, priority fee |
-| 5 | **Smart Retry** | Adaptive retry with priority fee escalation. Never retries program errors |
-| 6 | **Jito Bundles** | Private MEV-protected execution via Block Engine |
-| 7 | **Warm Cache** | Background polling — `getCapacity()` returns instantly |
-| 8 | **Fee Guard** | `maxFeeBps: 15` — auto-rejects if fee exceeds threshold |
-| 9 | **Auto Slippage** | Dynamic slippage per route type and utilization |
-| 10 | **Smart Router** | `executeSmart()` — evaluates all routes, picks cheapest |
-| 11 | **readFlashState** | Read on-chain FlashState PDA from TypeScript |
+| Feature | What It Does |
+|:--|:--|
+| **Smart Router** | Compares all 3 protocols, picks the cheapest path. `executeSmart()` auto-routes with fallback |
+| **Turbo Mode** | Local build in ~91µs — zero HTTP, zero API dependency |
+| **Simulation** | Dry-run via `simulateTransaction` before sending. Zero cost on failure |
+| **Multi-Token** | Borrow SOL + USDC atomically in one TX (nested sandwich) |
+| **Jito Bundles** | Private MEV-protected execution via Block Engine |
+| **Fee Guard** | `maxFeeBps: 15` — auto-rejects if fee exceeds threshold |
+| **Profitability Check** | `isProfitable()` — factors in VAEA fee, gas, Jito tip, priority fee |
+| **Smart Retry** | Adaptive retry with priority fee escalation. Never retries program errors |
+| **Warm Cache** | Background polling — `getCapacity()` returns instantly |
+| **readFlashState** | Read on-chain FlashState PDA from TypeScript |
 
 ### SDK Packages
 
@@ -341,7 +340,7 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
 │  ┌─────────────────────────────────────────────────────┐ │
 │  │ localBuild() — ~91µs, 0 HTTP, 0 RPC               │ │
 │  │ executeSmart() — auto-route across 3 protocols     │ │
-│  │ 11 features: sim, retry, jito, fee guard, ...      │ │
+│  │ Features: sim, retry, jito, fee guard, ...       │ │
 │  └─────────────────────────────────────────────────────┘ │
 └────────────────────────┬────────────────────────────────┘
                          │

@@ -18,8 +18,6 @@ const PAGES: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   'jito-bundles':        () => import('../pages/jito-bundles'),
   'warm-cache':          () => import('../pages/warm-cache'),
   'fee-guard':           () => import('../pages/fee-guard'),
-  'auto-slippage':       () => import('../pages/auto-slippage'),
-  'execute-smart':       () => import('../pages/execute-smart'),
   'read-flash-state':    () => import('../pages/read-flash-state'),
   'rest-api':            () => import('../pages/rest-api'),
   'sdk-utilities':       () => import('../pages/sdk-utilities'),

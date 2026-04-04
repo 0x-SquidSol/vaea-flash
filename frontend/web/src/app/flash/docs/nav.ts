@@ -21,7 +21,7 @@ export const SDK_NAV: NavGroup[] = [
     title: 'Getting Started',
     pages: [
       { slug: 'introduction', title: 'Introduction', description: 'What is VAEA Flash — overview, features, packages, audiences', icon: '📖',
-        headings: [{ id: 'why', label: 'Why VAEA Flash', level: 2 }, { id: 'features', label: '11 SDK Features', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }, { id: 'audiences', label: 'Who Is It For', level: 2 }, { id: 'status', label: 'Status & Roadmap', level: 2 }] },
+        headings: [{ id: 'why', label: 'Why VAEA Flash', level: 2 }, { id: 'features', label: 'SDK Features', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }, { id: 'audiences', label: 'Who Is It For', level: 2 }, { id: 'status', label: 'Status & Roadmap', level: 2 }] },
       { slug: 'quickstart', title: 'Quick Start', description: 'Install, initialize, and execute your first flash loan in 5 minutes', icon: '🚀',
         headings: [{ id: 'install', label: 'Installation', level: 2 }, { id: 'init', label: 'Initialize Client', level: 2 }, { id: 'first-loan', label: 'First Flash Loan', level: 2 }, { id: 'under-hood', label: 'Under the Hood', level: 2 }, { id: 'modes', label: 'Execution Modes', level: 2 }, { id: 'devnet', label: 'Devnet Testing', level: 2 }] },
     ],
@@ -35,8 +35,8 @@ export const SDK_NAV: NavGroup[] = [
         headings: [{ id: 'direct', label: 'Direct Route Tokens', level: 2 }] },
       { slug: 'routing', title: 'Routing & Routes', description: 'Protocol priority, multi-source routing, fallback behavior', icon: '🔀',
         headings: [{ id: 'how', label: 'How Routing Works', level: 2 }, { id: 'priority', label: 'Protocol Priority', level: 2 }, { id: 'fallback', label: 'Fallback Behavior', level: 2 }] },
-      { slug: 'fees', title: 'Fees & Pricing', description: 'Flat 2 bps (0.02%) for all tiers — SDK, UI, Protocol', icon: '💰',
-        headings: [{ id: 'tiers', label: 'Fee Tiers', level: 2 }, { id: 'on-chain', label: 'On-Chain Logic', level: 2 }, { id: 'calculator', label: 'Fee Calculator', level: 2 }, { id: 'direct-example', label: 'Direct Route Example', level: 2 }, { id: 'comparison', label: 'Fee Comparison', level: 2 }] },
+      { slug: 'fees', title: 'Fees', description: 'Flat fee on all flash loans — simple pricing, no tiers', icon: '💰',
+        headings: [{ id: 'how-it-works', label: 'How It Works', level: 2 }, { id: 'example', label: 'Example', level: 2 }, { id: 'on-chain', label: 'On-Chain Logic', level: 2 }, { id: 'comparison', label: 'Protocol Comparison', level: 2 }, { id: 'fee-guard', label: 'Fee Guard', level: 2 }] },
     ],
   },
   {
@@ -58,10 +58,6 @@ export const SDK_NAV: NavGroup[] = [
         headings: [{ id: 'code', label: 'Usage', level: 2 }, { id: 'cached', label: 'What Gets Cached', level: 2 }, { id: 'api', label: 'Advanced API', level: 2 }] },
       { slug: 'fee-guard', title: 'Fee Guard', description: 'Max fee protection — auto-reject expensive TXs', icon: '🚧',
         headings: [{ id: 'code', label: 'Usage', level: 2 }, { id: 'recommended', label: 'Recommended Settings', level: 2 }] },
-      { slug: 'auto-slippage', title: 'Auto Slippage', description: 'Dynamic slippage calculation per token', icon: '🎯',
-        headings: [{ id: 'code', label: 'Usage', level: 2 }, { id: 'by-token', label: 'Slippage by Token', level: 2 }, { id: 'manual', label: 'Calculate Manually', level: 2 }] },
-      { slug: 'execute-smart', title: 'executeSmart()', description: 'Auto-routed multi-source execution — splits across protocols', icon: '🧠',
-        headings: [{ id: 'what', label: 'What is executeSmart', level: 2 }, { id: 'how', label: 'How It Works', level: 2 }, { id: 'code', label: 'Code Examples', level: 2 }, { id: 'vs-execute', label: 'vs execute()', level: 2 }] },
       { slug: 'read-flash-state', title: 'readFlashState()', description: 'Read on-chain FlashState PDA for composability', icon: '👁️',
         headings: [{ id: 'what', label: 'What is readFlashState', level: 2 }, { id: 'code', label: 'Code Examples', level: 2 }, { id: 'composability', label: 'Composability', level: 2 }, { id: 'use-cases', label: 'Use Cases', level: 2 }] },
     ],
@@ -104,8 +100,8 @@ export const CTX_NAV: NavGroup[] = [
     pages: [
       { slug: 'zero-cpi-integration', title: 'Integration Guide', description: 'Complete integration walkthrough — Anchor, native, CPI depth, use cases', icon: '🔌',
         headings: [{ id: 'problem', label: 'The Problem: CPI Depth', level: 2 }, { id: 'how-it-works', label: 'How It Works', level: 2 }, { id: 'install', label: '1. Install', level: 2 }, { id: 'tx-structure', label: '2. TX Structure', level: 2 }, { id: 'anchor-example', label: '3. Anchor Integration', level: 2 }, { id: 'native-example', label: '4. Native Program', level: 2 }, { id: 'flash-state', label: '5. FlashState PDA', level: 2 }, { id: 'exclusivity', label: '6. Why Only VAEA', level: 2 }, { id: 'security', label: '7. Security Model', level: 2 }, { id: 'costs', label: '8. Cost Breakdown', level: 2 }, { id: 'use-cases', label: '9. Use Cases', level: 2 }, { id: 'faq', label: 'FAQ', level: 2 }] },
-      { slug: 'ctx-flash-state', title: 'FlashState PDA', description: '99-byte account layout, derivation, lifecycle, client-side reading', icon: '📦',
-        headings: [{ id: 'layout', label: 'Account Layout', level: 2 }, { id: 'derivation', label: 'PDA Derivation', level: 2 }, { id: 'lifecycle', label: 'Lifecycle', level: 2 }, { id: 'size', label: 'Why 99 Bytes?', level: 2 }, { id: 'derive-client', label: 'Derive from Client', level: 2 }, { id: 'read-client', label: 'Read from Client', level: 2 }] },
+      { slug: 'ctx-flash-state', title: 'FlashState PDA', description: '102-byte account layout, derivation, lifecycle, client-side reading', icon: '📦',
+        headings: [{ id: 'layout', label: 'Account Layout', level: 2 }, { id: 'derivation', label: 'PDA Derivation', level: 2 }, { id: 'lifecycle', label: 'Lifecycle', level: 2 }, { id: 'size', label: 'Why 102 Bytes?', level: 2 }, { id: 'derive-client', label: 'Derive from Client', level: 2 }, { id: 'read-client', label: 'Read from Client', level: 2 }] },
     ],
   },
   {

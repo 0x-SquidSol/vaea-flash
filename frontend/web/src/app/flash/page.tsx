@@ -747,7 +747,7 @@ await flash.execute(
                 <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Flash Loan Aggregator</span>
               </div>
               <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.7, marginBottom: 14 }}>
-                3 SDKs. 11 features. Turbo Mode builds locally in ~91µs. Auto-routes to cheapest protocol.
+                3 SDKs. Turbo Mode builds locally in ~91µs. Auto-routes to cheapest protocol.
               </p>
               <div className="code-block" style={{ fontSize: '0.78rem', lineHeight: 1.8 }}>
                 <div style={{ color: 'var(--text-3)' }}>{'// 3 lines — zero API call'}</div>
@@ -804,7 +804,7 @@ await flash.execute(
         <div className="mx" style={{ textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Start Building</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 18px' }}>
-            3 protocols. 60+ tokens. 11 features. One SDK.
+            3 protocols. 60+ tokens. One SDK.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/flash/docs" className="btn btn-dark">SDK Documentation</Link>
