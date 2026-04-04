@@ -21,7 +21,7 @@ export const SDK_NAV: NavGroup[] = [
     title: 'Getting Started',
     pages: [
       { slug: 'introduction', title: 'Introduction', description: 'What is VAEA Flash — overview, features, packages, audiences', icon: '📖',
-        headings: [{ id: 'why', label: 'Why VAEA Flash', level: 2 }, { id: 'features', label: 'SDK Features', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }, { id: 'audiences', label: 'Who Is It For', level: 2 }, { id: 'status', label: 'Status & Roadmap', level: 2 }] },
+        headings: [{ id: 'why', label: 'Why VAEA Flash', level: 2 }, { id: 'features', label: 'SDK Features', level: 2 }, { id: 'resilience', label: 'Zero Downtime', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }, { id: 'audiences', label: 'Who Is It For', level: 2 }, { id: 'status', label: 'Status & Roadmap', level: 2 }] },
       { slug: 'quickstart', title: 'Quick Start', description: 'Install, initialize, and execute your first flash loan in 5 minutes', icon: '🚀',
         headings: [{ id: 'install', label: 'Installation', level: 2 }, { id: 'init', label: 'Initialize Client', level: 2 }, { id: 'first-loan', label: 'First Flash Loan', level: 2 }, { id: 'under-hood', label: 'Under the Hood', level: 2 }, { id: 'modes', label: 'Execution Modes', level: 2 }, { id: 'devnet', label: 'Devnet Testing', level: 2 }] },
     ],

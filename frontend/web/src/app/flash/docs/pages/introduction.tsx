@@ -55,7 +55,7 @@ export default function Introduction() {
     <DocTable
       headers={['Feature', 'Description']}
       rows={[
-        [<strong>Smart Router</strong>, 'Compares all 3 protocols, picks the cheapest path. Splits across sources when needed. executeSmart() auto-routes with fallback'],
+        ['Smart Router', 'Compares all 3 protocols, picks the cheapest path. If a protocol is paused or exploited, auto-reroutes to another source — zero downtime, zero code change'],
         [<strong>60+ Tokens</strong>, 'Dynamically discovered from Marginfi + Kamino + Jupiter Lend'],
         [<strong>Turbo Mode</strong>, 'Build instructions locally in ~91µs — zero HTTP, zero API dependency'],
         [<strong>Jito Bundles</strong>, 'Private MEV-protected execution via Block Engine'],
@@ -80,10 +80,27 @@ export default function Introduction() {
     />
     <Callout type="tip">If you{"'"} re a <strong>protocol developer</strong> building a Solana program that needs to verify flash loans, see the <a href="/flash/docs/ctx-introduction" style={{color:'var(--emerald)'}}>CTX No-CPI documentation</a> instead.</Callout>
 
+    <h2 id="resilience" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Zero Downtime</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      Protocols go down. Marginfi was paused in March 2026. Drift was exploited on April 1st for $285M. If your bot is hardcoded to a single protocol, it stops working until you manually update your code — and every minute of downtime is a missed liquidation or arbitrage opportunity.
+    </p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      With VAEA, the Smart Router detects when a protocol is unavailable and <strong>automatically reroutes to another source</strong>. Your bot keeps running. No code change. No redeployment. No missed opportunity.
+    </p>
+    <DocTable
+      headers={['Scenario', 'Direct Integration', 'Via VAEA']}
+      rows={[
+        ['Protocol active', <Tag>✅ Works</Tag>, <Tag>✅ Works</Tag>],
+        ['Protocol paused', <Tag color="coral">❌ Bot dead</Tag>, <Tag>✅ Auto-reroutes</Tag>],
+        ['Protocol exploited', <Tag color="coral">❌ Bot dead</Tag>, <Tag>✅ Auto-reroutes</Tag>],
+        ['Recovery time', 'Hours — manual code change', <Tag>0 seconds</Tag>],
+      ]}
+    />
+
     <h2 id="audiences" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Who Is It For</h2>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 24 }}>
       {[
-        { icon: '🤖', title: 'Liquidation Bots', desc: 'Flash loan collateral tokens (JitoSOL, mSOL) to liquidate lending positions without owning the asset. ~100ms with Turbo Mode.' },
+        { icon: '🤖', title: 'Liquidation Bots', desc: 'Flash loan collateral tokens to liquidate positions. Auto-failover across 3 protocols — your bot never stops, even if a protocol goes down.' },
         { icon: '📊', title: 'Arbitrage Bots', desc: 'Instant capital on any token pair. Flash, arb, repay — zero upfront capital. Multi-token flash for cross-pair strategies.' },
         { icon: '🏗️', title: 'DeFi Protocols', desc: 'Integrate via SDK or add vaea-flash-ctx to your program for Zero-CPI verification.' },
         { icon: '👨‍💻', title: 'Solo Developers', desc: 'Build with flash loans in minutes. No routing code, no pool management, no RPC lookups.' },
