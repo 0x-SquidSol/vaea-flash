@@ -17,8 +17,8 @@ export default function VisionPage() {
 
         {/* Title */}
         <div style={{ marginBottom: 48 }}>
-          <img src="/favi.png" alt="VAEA" style={{ width: 36, height: 36, marginBottom: 20 }} />
-          <div style={{ display: 'inline-flex', padding: '4px 14px', borderRadius: 'var(--r-full)', background: 'var(--emerald-bg)', color: 'var(--emerald)', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 14px 4px 6px', borderRadius: 'var(--r-full)', background: 'var(--emerald-bg)', color: 'var(--emerald)', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
+            <img src="/favi.png" alt="VAEA" style={{ width: 18, height: 18 }} />
             Vision
           </div>
           <h1 style={{ fontSize: 'clamp(1.8rem, 4.5vw, 2.6rem)', fontWeight: 900, letterSpacing: '-0.04em', lineHeight: 1.15, marginBottom: 16 }}>
