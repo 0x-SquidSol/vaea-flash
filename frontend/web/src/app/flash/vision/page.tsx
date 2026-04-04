@@ -109,6 +109,28 @@ export default function VisionPage() {
           </p>
 
           <h2 style={{ fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)', marginTop: 48, marginBottom: 12, lineHeight: 1.3 }}>
+            Making flash loans safer
+          </h2>
+          <p>
+            Let{"'"}s be honest: VAEA doesn{"'"}t eliminate flash loan risk. No one can. As long as protocols have oracle vulnerabilities or logic bugs, flash loans will be used to exploit them. That{"'"}s not a flash loan problem — it{"'"}s a protocol security problem.
+          </p>
+          <p>
+            But what VAEA can do is give protocols tools they don{"'"}t have today. Right now, when a lending protocol receives a flash loan repayment, it has zero context. It doesn{"'"}t know where the capital came from, how many operations happened between borrow and repay, or whether the transaction structure looks normal or suspicious. It{"'"}s blind.
+          </p>
+          <p>
+            With CTX, that changes. A protocol integrating VAEA can read exactly what{"'"}s happening: the position of the borrow instruction in the transaction, the gap between borrow and repay, the total number of instructions. A normal liquidation looks like 4-5 instructions. An exploit setup might have 15+ instructions with the borrow buried deep in the middle. For the first time, protocols can <strong>see the difference</strong> — and react accordingly.
+          </p>
+          <p>
+            That{"'"}s not a guarantee against attacks. It{"'"}s a layer of visibility that simply didn{"'"}t exist before. A protocol can define a <strong>FlashPolicy</strong> — reject any flash loan where the gap between borrow and repay exceeds 5 instructions, or where the total instruction count exceeds 10. It{"'"}s not perfect. But it{"'"}s a meaningful step up from having no information at all.
+          </p>
+          <p>
+            And this is just the beginning. The vision is to <strong>co-build with protocols</strong>. Every protocol that integrates CTX can contribute to what "normal" flash loan usage looks like on Solana. Which patterns are legitimate. Which are suspicious. Over time, this shared understanding becomes a collective security standard — not imposed by VAEA, but shaped by the protocols that actually use flash loans every day.
+          </p>
+          <p>
+            We don{"'"}t pretend to solve security alone. We{"'"}re building the layer that makes it possible for the ecosystem to solve it together.
+          </p>
+
+          <h2 style={{ fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text)', marginTop: 48, marginBottom: 12, lineHeight: 1.3 }}>
             The vision
           </h2>
           <p>
