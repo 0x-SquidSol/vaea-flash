@@ -78,8 +78,8 @@ export const SDK_NAV: NavGroup[] = [
   {
     title: 'R&D',
     pages: [
-      { slug: 'vsol-v2', title: 'vSOL — Unlimited Flash', description: 'Unlimited flash loans via mint/burn mechanism — zero congestion', icon: '✨',
-        headings: [{ id: 'vision', label: 'Vision', level: 2 }, { id: 'problem', label: 'The Problem Today', level: 2 }, { id: 'solution', label: 'How vSOL Works', level: 2 }, { id: 'congestion', label: 'Zero Congestion', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }, { id: 'roadmap', label: 'Roadmap', level: 2 }] },
+      { slug: 'vsol-v2', title: 'Flash Mint wSOL', description: 'SIMD proposal — native runtime flash mint for unlimited wSOL flash loans', icon: '⚡',
+        headings: [{ id: 'problem', label: 'The Problem', level: 2 }, { id: 'solution', label: 'The Solution', level: 2 }, { id: 'math', label: 'Formal Solvency Proof', level: 2 }, { id: 'architecture', label: 'Technical Architecture', level: 2 }, { id: 'validation', label: 'Validation Flow', level: 2 }, { id: 'cap', label: 'The 100M$ Cap', level: 2 }, { id: 'vaea-layer', label: 'VAEA Security Layer', level: 2 }, { id: 'roadmap', label: 'Roadmap', level: 2 }] },
     ],
   },
 ];
