@@ -37,13 +37,6 @@ match result {
     Ok(sig) => println!("Success: {}", sig),
     Err(e) => return Err(e),
 }`}
-      python={`try:
-    sig = await flash.execute(
-        token="mSOL", amount=500,
-        max_fee_bps=15,
-    )
-except FeeTooHighError as e:
-    print(f"Fee too high: {e.actual_bps} bps")`}
     />
 
     <h2 id="recommended" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Recommended Settings</h2>

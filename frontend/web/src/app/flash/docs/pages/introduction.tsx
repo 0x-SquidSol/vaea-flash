@@ -27,10 +27,7 @@ export default function Introduction() {
     instructions: vec![my_arb_ix],
     ..Default::default()
 }).await?;`}
-      python={`sig = await flash.execute(
-    "mSOL", 5000, wallet,
-    user_instructions=[my_arb_ix],
-)`}
+      python={undefined}
     />
 
     <h2 id="why" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Mainnet-Verified Numbers</h2>
@@ -69,13 +66,12 @@ export default function Introduction() {
     />
 
     <h2 id="packages" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Packages</h2>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA ships <strong>3 client SDKs</strong> for building and sending flash loan transactions:</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>VAEA ships <strong>2 client SDKs</strong> for building and sending flash loan transactions:</p>
     <DocTable
       headers={['Package', 'Registry', 'Install', 'Usage']}
       rows={[
         [<strong>@vaea/flash</strong>, <Tag>npm</Tag>, <code>npm i @vaea/flash</code>, 'TypeScript SDK — bots, frontends, scripts'],
         [<strong>vaea-flash-sdk</strong>, <Tag color="coral">crates.io</Tag>, <code>cargo add vaea-flash-sdk</code>, 'Rust SDK — high-frequency bots'],
-        [<strong>vaea-flash</strong>, <Tag color="purple">PyPI</Tag>, <code>pip install vaea-flash</code>, 'Python SDK — scripts, data science'],
       ]}
     />
     <Callout type="tip">If you{"'"} re a <strong>protocol developer</strong> building a Solana program that needs to verify flash loans, see the <a href="/flash/docs/ctx-introduction" style={{color:'var(--emerald)'}}>CTX No-CPI documentation</a> instead.</Callout>
@@ -124,9 +120,9 @@ export default function Introduction() {
         ['REST API v2', <Tag>✅ Live</Tag>],
         ['TypeScript SDK (@vaea/flash)', <Tag>✅ Built</Tag>],
         ['Rust SDK (vaea-flash-sdk)', <Tag>✅ Built</Tag>],
-        ['Python SDK (vaea-flash)', <Tag>✅ Built</Tag>],
+        ['MCP Server (TS + Rust)', <Tag>✅ Built</Tag>],
         ['Zero-CPI Crate (vaea-flash-ctx)', <Tag>✅ Ready</Tag>],
-        ['npm + crates.io + PyPI publish', <Tag color="orange">After mainnet</Tag>],
+        ['npm + crates.io publish', <Tag color="orange">After mainnet</Tag>],
         ['Program (Mainnet)', <Tag color="orange">April 2026</Tag>],
       ]}
     />

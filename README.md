@@ -5,24 +5,23 @@
 <h1 align="center">VAEA Flash</h1>
 
 <p align="center">
-  <strong>Zero-CPI flash loan infrastructure for Solana.<br/>
-  A Smart Router SDK that aggregates Marginfi, Kamino and Jupiter Lend in one line of code.<br/>
-  An on-chain program that lets protocols verify a flash loan without consuming any CPI.</strong>
+  <strong>The flash loan infrastructure layer for Solana.<br/>
+  One protocol. Three audiences. Sixty tokens.</strong>
 </p>
 
 <p align="center">
   <a href="https://vaea.fi/flash"><img alt="App" src="https://img.shields.io/badge/app-vaea.fi-29C1A2?style=flat-square" /></a>
+  <a href="https://www.npmjs.com/package/@vaea/mcp-server"><img alt="MCP" src="https://img.shields.io/npm/v/@vaea/mcp-server?style=flat-square&color=823FFF&label=MCP" /></a>
   <a href="https://www.npmjs.com/package/@vaea/flash"><img alt="npm" src="https://img.shields.io/npm/v/@vaea/flash?style=flat-square&color=29C1A2" /></a>
   <a href="https://crates.io/crates/vaea-flash-sdk"><img alt="crates.io" src="https://img.shields.io/crates/v/vaea-flash-sdk?style=flat-square&color=FF718F" /></a>
-  <a href="https://pypi.org/project/vaea-flash/"><img alt="PyPI" src="https://img.shields.io/pypi/v/vaea-flash?style=flat-square&color=823FFF" /></a>
   <a href="LICENSE"><img alt="License: BSL-1.1" src="https://img.shields.io/badge/license-BSL--1.1-blue?style=flat-square" /></a>
 </p>
 
 <p align="center">
-  <a href="#-layer-1--flash-loan-sdk">SDK for Bots</a> ·
-  <a href="#-layer-2--ctx-no-cpi-verification">CTX for Protocols</a> ·
-  <a href="https://vaea.fi/flash/docs">Documentation</a> ·
-  <a href="examples/">Examples</a> ·
+  <a href="#-mcp--flash-loans-for-ai-agents">MCP for AI Agents</a> ·
+  <a href="#-ctx--zero-cpi-verification-for-protocols">CTX for Protocols</a> ·
+  <a href="#-sdk--flash-loan-toolkit-for-developers">SDK for Developers</a> ·
+  <a href="https://vaea.fi/flash/docs">Docs</a> ·
   <a href="https://discord.gg/Ttp3epNM">Discord</a>
 </p>
 
@@ -33,141 +32,98 @@
 
 ---
 
-VAEA Flash is two layers that solve two different problems for two different audiences:
+VAEA Flash gives three different audiences access to flash loans on Solana — each through the interface that fits them:
 
-**Layer 1 — SDK:** You build bots, liquidators, or arbitrage scripts. You need capital. The SDK aggregates Marginfi, Kamino and Jupiter Lend, picks the cheapest route, and builds the transaction locally in ~91µs. One line of code, 60+ tokens, zero API call required.
+| Audience | Product | What it does |
+|:--|:--|:--|
+| **AI Agents** | **[MCP Server](#-mcp--flash-loans-for-ai-agents)** | An MCP server (TypeScript + Rust) that lets any AI agent discover liquidity, plan routes, check profitability, and build atomic flash loan transactions. The agent brings the strategy — VAEA provides the capital and the plumbing. |
+| **Protocols** | **[CTX No-CPI](#-ctx--zero-cpi-verification-for-protocols)** | A 102-byte PDA your Solana program reads to verify a flash loan is active — without consuming a single CPI level. Your program keeps its full 4-level depth. |
+| **Bot Developers** | **[SDK](#-sdk--flash-loan-toolkit-for-developers)** | A TypeScript + Rust SDK that aggregates Marginfi, Kamino, and Jupiter Lend. One function call, automatic routing, zero-downtime failover, ~91µs local build. |
 
-**Layer 2 — CTX No-CPI:** You build a Solana program (Anchor, native). You need to verify that a flash loan is active inside your instruction without burning a CPI level. `vaea-flash-ctx` reads a 102-byte PDA. Zero CPI consumed. Your program keeps its full 4-level depth for its own logic. v2 adds 3 unfakeable security fields (`ix_index`, `gap`, `num_ix`) for anti-exploit detection.
-
-The two layers connect: a bot uses the SDK to borrow. The program it calls between borrow and repay uses CTX to verify the loan is legitimate. The bot must use VAEA because only the VAEA program creates the FlashState PDA that CTX reads.
+All three products connect to the same underlying infrastructure: the **VAEA on-chain program** and the **Smart Router** that routes across 3 lending protocols, 60+ tokens, with automatic failover.
 
 ---
 
-## 🤖 Layer 1 — Flash Loan SDK
+## 🤖 MCP — Flash Loans for AI Agents
 
-**Audience:** Bot developers, liquidators, arbitrageurs, anyone who needs instant capital on Solana.
+**Audience:** AI agents (Claude, GPT, Cursor, ElizaOS, GOAT SDK, Solana Agent Kit) that need capital for on-chain strategies.
 
-**Problem:** Marginfi, Kamino, and Jupiter Lend each expose their own flash loan interface with different accounts, different fees, different constraints. If one protocol is paused or exploited, your bot breaks. If you need more liquidity than one protocol has, you're stuck.
+**Problem:** AI agents can reason about arbitrage, liquidations, and DeFi strategies — but they can't access capital. They don't have wallets with millions in liquidity. They need a way to borrow, execute, and repay atomically.
 
-**Solution:** One SDK, three protocols, automatic routing with zero-downtime failover.
+**Solution:** The VAEA MCP server gives AI agents eyes (read liquidity, fees, routes) and hands (build complete atomic flash loan transactions). The agent brings its own strategy — VAEA provides the capital and the plumbing.
 
-### Mainnet-Verified Numbers (April 4, 2026)
+### How It Works
 
-| Configuration | TX Size | CU Used | Accounts | IX | Fee | Status |
-|:--|:--|:--|:--|:--|:--|:--|
-| Kamino (solo) | 345 bytes | 78K CU | 12 | 3 | 0.1 bps | ✅ Active |
-| Marginfi (solo) | 406 bytes | —* | 13 | 5 | 0 bps | ✅ Active |
-| Jupiter Lend (solo) | 352 bytes | 126K CU | 16 | 3 | 0 bps | ✅ Active |
-| Kamino + JupLend (dual) | 452 bytes | 209K CU | 22 | 5 | 0.1 bps | ✅ Active |
-| Marginfi + Kamino (dual) | 507 bytes | —* | 20 | 7 | 0 bps | ✅ Active |
-| Marginfi + JupLend (dual) | 514 bytes | —* | 24 | 7 | 0 bps | ✅ Active |
-| Triple (all 3) | 614 bytes | —* | 30 | 9 | 0.1 bps | ✅ Active |
-
-> VAEA fee: flat 2 bps (0.02%) on top. *CU marked — will be measured after mainnet deploy (VAEA program currently on devnet only).
-
-### 3-Line Flash Loan
-
-```typescript
-const flash = new VaeaFlash({ connection, wallet });
-
-await flash.executeLocal({
-  token: 'SOL',
-  amount: 1000,
-  onFunds: async () => [myArbIx],
-});
+```
+AI Agent (the brain — decides what to do)
+│
+│  vaea_get_capacity       → "What tokens are available? How much?"
+│  vaea_find_best_route    → "What's the cheapest path for 5000 SOL?"
+│  vaea_check_profitability → "Is my arb profitable after all fees?"
+│
+│  The agent decides ITS strategy (arb, liquidation, collateral swap...)
+│
+│  vaea_build_flash_loan   → VAEA returns the complete atomic TX
+│     ┌──────────────────────────────────────────┐
+│     │ ComputeBudget                            │ ← VAEA
+│     │ begin_flash                              │ ← VAEA
+│     │ borrow (Kamino/Marginfi/JupLend)         │ ← VAEA
+│     │ ────────────────────────────────────────  │
+│     │ >>> AGENT INSERTS ITS INSTRUCTIONS HERE < │ ← AGENT
+│     │ (swap, liquidate, deposit, whatever)     │ ← AGENT
+│     │ ────────────────────────────────────────  │
+│     │ repay                                    │ ← VAEA
+│     │ end_flash                                │ ← VAEA
+│     └──────────────────────────────────────────┘
+│
+│  User signs → TX executes atomically on-chain
 ```
 
-That's it. The SDK resolves the token, derives all accounts locally, picks the cheapest protocol, builds the transaction in ~91µs, signs, and sends. No HTTP call. No API dependency.
+### MCP Tools (8)
 
-### What Happens Under the Hood
-
-1. `localBuild()` derives the FlashState PDA, config PDA, fee vault — all deterministic, zero RPC
-2. The Smart Router checks which protocols have enough liquidity for your amount
-3. If a protocol is paused or exploited (Marginfi was paused March 2026, Drift was exploited April 1st for $285M), it routes to another source automatically — zero downtime, zero code change
-4. If no single protocol has enough, it splits across two (e.g. 60% Kamino + 40% JupLend)
-5. Transaction is assembled with ALT compression (saves ~124 bytes)
-
-### Use Cases
-
-| Use Case | Why VAEA |
-|:--|:--|
-| **Liquidation bot** | Borrow collateral, liquidate, repay — atomic, no capital needed |
-| **Arbitrage** | Borrow on VAEA, swap on Jupiter/Raydium, repay with profit |
-| **Collateral swap** | Borrow new collateral, deposit, withdraw old, repay |
-| **Debt refinancing** | Borrow to repay expensive debt, re-borrow at lower rate |
-
-### Zero Downtime
-
-Protocols go down. Marginfi was paused in March 2026. Drift was exploited on April 1st for $285M. If your bot is hardcoded to a single protocol, it stops — and every minute of downtime is a missed liquidation or arbitrage opportunity.
-
-With VAEA, the Smart Router detects when a protocol is unavailable and **automatically reroutes to another source**. Your bot keeps running. No code change. No redeployment.
-
-| Scenario | Direct Integration | Via VAEA |
+| Tool | Type | Description |
 |:--|:--|:--|
-| Protocol active | ✅ Works | ✅ Works |
-| Protocol paused | ❌ Bot dead | ✅ Auto-reroutes |
-| Protocol exploited | ❌ Bot dead | ✅ Auto-reroutes |
-| Recovery time | Hours — manual code change | 0 seconds |
+| `vaea_get_capacity` | 👁️ Eyes | Available liquidity — all tokens or filtered by symbol |
+| `vaea_get_quote` | 👁️ Eyes | Exact fee breakdown for a specific flash loan |
+| `vaea_find_best_route` | 👁️ Eyes | Optimal route via Truth Engine + reasoning |
+| `vaea_check_profitability` | 👁️ Eyes | Is this strategy worth executing? send/wait/abort |
+| `vaea_get_protocol_status` | 👁️ Eyes | Marginfi/Kamino/JupLend health + pause status |
+| `vaea_get_liquidity_matrix` | 👁️ Eyes | Full token × protocol liquidity grid |
+| `vaea_build_flash_loan` | 🤲 Hands | Complete atomic TX with all instructions |
+| `vaea_build_sandwich` | 🤲 Hands | Prefix/suffix — agent adds its logic between |
 
-### Built-In Features
+### Quick Start
 
-| Feature | What It Does |
-|:--|:--|
-| **Smart Router** | Compares all 3 protocols, picks the cheapest path. If a protocol is paused or exploited, auto-reroutes — zero downtime, zero code change |
-| **Turbo Mode** | Local build in ~91µs — zero HTTP, zero API dependency |
-| **Simulation** | Dry-run via `simulateTransaction` before sending. Zero cost on failure |
-| **Multi-Token** | Borrow SOL + USDC atomically in one TX (nested sandwich) |
-| **Jito Bundles** | Private MEV-protected execution via Block Engine |
-| **Fee Guard** | `maxFeeBps: 15` — auto-rejects if fee exceeds threshold |
-| **Profitability Check** | `isProfitable()` — factors in VAEA fee, gas, Jito tip, priority fee |
-| **Smart Retry** | Adaptive retry with priority fee escalation. Never retries program errors |
-| **Warm Cache** | Background polling — `getCapacity()` returns instantly |
-| **readFlashState** | Read on-chain FlashState PDA from TypeScript |
+```json
+// claude_desktop_config.json / cursor mcp config
+{
+  "mcpServers": {
+    "vaea-flash": {
+      "command": "npx",
+      "args": ["-y", "@vaea/mcp-server"]
+    }
+  }
+}
+```
 
-### SDK Packages
+That's it. Your AI agent now has access to flash loan liquidity across 3 protocols and 60+ tokens.
 
-| Package | Install | Language |
+### Security
+
+- **No private keys** in the MCP server — it builds instructions, never signs
+- **Atomic transactions** — if repay fails, everything reverts, zero risk
+- **Fee guard** — `max_fee_bps` auto-rejects expensive routes
+
+### MCP Packages
+
+| Implementation | Path | Use case |
 |:--|:--|:--|
-| `@vaea/flash` | `npm i @vaea/flash` | TypeScript |
-| `vaea-flash-sdk` | `cargo add vaea-flash-sdk` | Rust |
-| `vaea-flash` | `pip install vaea-flash` | Python |
-
-### Rust Example
-
-```rust
-use vaea_flash_sdk::{VaeaFlash, BorrowParams};
-
-let flash = VaeaFlash::with_rpc(
-    "https://api.vaea.fi",
-    "https://api.mainnet-beta.solana.com",
-    &payer,
-)?;
-
-let sig = flash.execute(BorrowParams {
-    token: "SOL".into(),
-    amount: 1000.0,
-    instructions: vec![my_arb_ix],
-    max_fee_bps: Some(10),
-    ..Default::default()
-}).await?;
-```
-
-### Python Example
-
-```python
-from vaea_flash import VaeaFlash, VaeaConfig
-
-async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi")) as flash:
-    ixs = await flash.borrow(
-        token="SOL", amount=1000,
-        user_pubkey=str(wallet.pubkey()),
-        user_instructions=[my_arb_ix],
-    )
-```
+| TypeScript | `mcp/typescript/` | Claude Desktop, Cursor, Windsurf |
+| Rust | `mcp/rust/` | Low-latency agents, native bots |
 
 ---
 
-## 🔐 Layer 2 — CTX No-CPI Verification
+## 🔐 CTX — Zero-CPI Verification for Protocols
 
 **Audience:** Solana program developers (Anchor or native) who need to know if their instruction is executing inside a flash loan.
 
@@ -256,28 +212,101 @@ vaea-flash-ctx = "0.1"
 
 ---
 
-## How the Two Layers Connect
+## 🛠️ SDK — Flash Loan Toolkit for Developers
+
+**Audience:** Bot developers, liquidators, arbitrageurs — anyone who writes code and needs instant capital on Solana.
+
+**Problem:** Marginfi, Kamino, and Jupiter Lend each expose their own flash loan interface with different accounts, different fees, different constraints. If one protocol is paused or exploited, your bot breaks.
+
+**Solution:** One SDK, three protocols, automatic routing with zero-downtime failover.
+
+### 3-Line Flash Loan
+
+```typescript
+const flash = new VaeaFlash({ connection, wallet });
+
+await flash.executeLocal({
+  token: 'SOL',
+  amount: 1000,
+  onFunds: async () => [myArbIx],
+});
+```
+
+The SDK resolves the token, derives all accounts locally, picks the cheapest protocol, builds the transaction in ~91µs, signs, and sends. No HTTP call. No API dependency.
+
+### Rust Example
+
+```rust
+use vaea_flash_sdk::{VaeaFlash, BorrowParams};
+
+let flash = VaeaFlash::with_rpc(
+    "https://api.vaea.fi",
+    "https://api.mainnet-beta.solana.com",
+    &payer,
+)?;
+
+let sig = flash.execute(BorrowParams {
+    token: "SOL".into(),
+    amount: 1000.0,
+    instructions: vec![my_arb_ix],
+    max_fee_bps: Some(10),
+    ..Default::default()
+}).await?;
+```
+
+### SDK Packages
+
+| Package | Install | Language |
+|:--|:--|:--|
+| `@vaea/flash` | `npm i @vaea/flash` | TypeScript |
+| `vaea-flash-sdk` | `cargo add vaea-flash-sdk` | Rust |
+
+### Zero Downtime
+
+| Scenario | Direct Integration | Via VAEA |
+|:--|:--|:--|
+| Protocol active | ✅ Works | ✅ Works |
+| Protocol paused | ❌ Bot dead | ✅ Auto-reroutes |
+| Protocol exploited | ❌ Bot dead | ✅ Auto-reroutes |
+| Recovery time | Hours — manual code change | 0 seconds |
+
+### Built-In Features
+
+| Feature | What It Does |
+|:--|:--|
+| **Smart Router** | Compares all 3 protocols, picks the cheapest path |
+| **Turbo Mode** | Local build in ~91µs — zero HTTP |
+| **Jito Bundles** | Private MEV-protected execution |
+| **Fee Guard** | Auto-rejects if fee exceeds threshold |
+| **Profitability Check** | Factors in all costs before sending |
+| **Smart Retry** | Adaptive retry with priority fee escalation |
+| **Multi-Token** | Borrow SOL + USDC atomically in one TX |
+| **Warm Cache** | Background polling for instant capacity reads |
+
+---
+
+## How the Three Products Connect
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Bot / Script / dApp                                         │
-│  Uses: @vaea/flash SDK (Layer 1)                             │
-│  → Borrows 1000 SOL via Smart Router                         │
-│  → SDK picks cheapest source (Kamino, JupLend, or split)     │
-│  → Creates FlashState PDA on-chain                           │
+│  AI Agent / Bot / Script / dApp                               │
+│  Uses: MCP Server (agents) or SDK (devs)                     │
+│  → Discovers liquidity → Plans route → Builds TX              │
+│  → Smart Router picks cheapest across 3 protocols             │
+│  → Creates FlashState PDA on-chain                            │
 └────────┬────────────────────────────────────────────────────┘
          │ calls your program between borrow and repay
          ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  Your Solana Program                                         │
-│  Uses: vaea-flash-ctx (Layer 2)                              │
-│  → Reads FlashState PDA (102 bytes, 0 CPI)                  │
-│  → Verifies: amount, token, fee, slot + security fields     │
-│  → Executes its own logic with full 4-level CPI depth       │
+│  Uses: vaea-flash-ctx (CTX)                                  │
+│  → Reads FlashState PDA (102 bytes, 0 CPI)                   │
+│  → Verifies: amount, token, fee, slot + security fields      │
+│  → Executes own logic with full 4-level CPI depth            │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-The bot needs the SDK to borrow. The program needs CTX to verify. Neither layer depends on the other architecturally — they solve independent problems. But together, they create a flash loan pipeline where the borrower gets aggregated liquidity and the called program gets Zero-CPI verification.
+The MCP server and SDK borrow capital. The CTX crate verifies the loan inside called programs. Together, they create a complete flash loan pipeline where the borrower gets aggregated liquidity and the called program gets Zero-CPI verification.
 
 ---
 
@@ -348,22 +377,14 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  Layer 1 — SDK                                           │
-│  TypeScript · Rust · Python                              │
-│  ┌─────────────────────────────────────────────────────┐ │
-│  │ localBuild() — ~91µs, 0 HTTP, 0 RPC               │ │
-│  │ executeSmart() — auto-route across 3 protocols     │ │
-│  │ Features: sim, retry, jito, fee guard, ...       │ │
-│  └─────────────────────────────────────────────────────┘ │
-└────────────────────────┬────────────────────────────────┘
-                         │
-        ┌────────────────▼─────────────────┐
-        │  Smart Router Backend            │
-        │  Discovery · Matrix · Route Eval │
-        │  /v1/route · /v1/capacity · ...  │
-        └────────────────┬─────────────────┘
-                         │
-        ┌────────────────▼─────────────────┐
+│  Consumers                                               │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐ │
+│  │ MCP Server  │  │ SDK (TS)    │  │ SDK (Rust)      │ │
+│  │ AI Agents   │  │ Bot devs    │  │ Bot devs        │ │
+│  └──────┬──────┘  └──────┬──────┘  └────────┬────────┘ │
+└─────────┼────────────────┼──────────────────┼──────────┘
+          └────────────────┼──────────────────┘
+                           ▼
         │  VAEA On-Chain Program           │
         │  begin_flash → [user logic]      │
         │    → end_flash                   │
@@ -378,12 +399,11 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
      └────────┘ └────────┘ └──────────────┘
 
         ┌────────────────────────────────────┐
-        │  Layer 2 — vaea-flash-ctx v2       │
+        │  CTX — vaea-flash-ctx v2           │
         │  Reads FlashState PDA              │
         │  0 CPI · ~2K CU · 102 bytes       │
         │  Security: ix_index, gap, num_ix   │
-        │  FlashPolicy enforcement           │
-        │  Used BY protocols, not BY bots    │
+        │  Used BY protocols only            │
         └────────────────────────────────────┘
 ```
 
@@ -514,24 +534,21 @@ Mainnet:     April 2026
 
 ```
 vaea-flash/
-├── programs/
-│   └── vaea-flash/          # On-chain Anchor program
+├── mcp/
+│   ├── typescript/           # @vaea/mcp-server (npm) — MCP for AI agents
+│   └── rust/                 # vaea-mcp-server (Cargo) — MCP for AI agents
 ├── sdk/
-│   ├── typescript/           # @vaea/flash (npm)
-│   ├── rust/                 # vaea-flash-sdk (crates.io)
-│   └── python/               # vaea-flash (PyPI)
+│   ├── typescript/           # @vaea/flash (npm) — SDK for bot devs
+│   └── rust/                 # vaea-flash-sdk (crates.io) — SDK for bot devs
 ├── crates/
-│   └── vaea-flash-ctx/       # Layer 2: Zero-CPI verification
-├── backend/
-│   ├── vaea-core/            # Smart Router engine (Rust)
-│   ├── api/                  # REST API (Axum)
-│   └── scanner/              # Liquidity scanner
+│   └── vaea-flash-ctx/       # CTX: Zero-CPI verification for protocols
+├── programs/
+│   └── vaea-flash/           # On-chain Anchor program
 ├── frontend/
 │   └── web/                  # vaea.fi/flash (Next.js)
 ├── examples/
 │   ├── typescript/
-│   ├── rust/
-│   └── python/
+│   └── rust/
 └── LICENSE                   # BSL-1.1
 ```
 

@@ -52,9 +52,6 @@ let state = read_flash_state(&connection, &pda).await?;
 if let Some(s) = state {
     println!("Amount: {}, Fee: {}", s.amount, s.fee);
 }`}
-      python={`state = await flash.read_flash_state(wallet_pubkey, token_mint)
-if state:
-    print(f"Amount: {state.amount}, Fee: {state.fee}")`}
     />
 
     <h2 id="composability" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Composability</h2>

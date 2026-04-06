@@ -1,6 +1,6 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
-import { SDK_NAV, CTX_NAV, getTrackForSlug } from '../nav';
+import { SDK_NAV, CTX_NAV, MCP_NAV, getTrackForSlug } from '../nav';
 import type { DocTrack, NavGroup } from '../nav';
 
 export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -10,7 +10,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const activeTrack = getTrackForSlug(current);
 
   const switchTrack = (track: DocTrack) => {
-    const nav = track === 'sdk' ? SDK_NAV : CTX_NAV;
+    const nav = track === 'mcp' ? MCP_NAV : track === 'ctx' ? CTX_NAV : SDK_NAV;
     const firstSlug = nav[0]?.pages[0]?.slug;
     if (firstSlug) {
       router.push(`/flash/docs/${firstSlug}`);
@@ -18,7 +18,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     }
   };
 
-  const groups: NavGroup[] = activeTrack === 'sdk' ? SDK_NAV : CTX_NAV;
+  const groups: NavGroup[] = activeTrack === 'mcp' ? MCP_NAV : activeTrack === 'ctx' ? CTX_NAV : SDK_NAV;
 
   return (
     <aside className="docs-no-scrollbar" style={{
@@ -30,8 +30,9 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       {/* ── SDK / CTX Switcher ── */}
       <div style={{ padding: '16px 16px 12px', display: 'flex', gap: 6 }}>
         {([
-          { key: 'sdk' as DocTrack, label: 'SDK', desc: 'Flash Loan' },
-          { key: 'ctx' as DocTrack, label: 'CTX', desc: 'No-CPI' },
+          { key: 'mcp' as DocTrack, label: 'MCP', desc: 'AI Agents', color: '#823FFF' },
+          { key: 'sdk' as DocTrack, label: 'SDK', desc: 'Bot Devs', color: '#FF9060' },
+          { key: 'ctx' as DocTrack, label: 'CTX', desc: 'Protocols', color: '#29C1A2' },
         ]).map(t => {
           const isActive = activeTrack === t.key;
           return (
@@ -40,7 +41,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               onClick={() => switchTrack(t.key)}
               style={{
                 flex: 1, padding: '10px 8px', borderRadius: 12,
-                border: isActive ? '1.5px solid var(--emerald)' : '1.5px solid var(--border)',
+                border: isActive ? `1.5px solid ${t.color}` : '1.5px solid var(--border)',
                 background: isActive ? 'white' : 'transparent',
                 cursor: 'pointer', fontFamily: 'Outfit, sans-serif',
                 transition: 'all 0.15s ease', textAlign: 'center',
@@ -48,10 +49,10 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             >
               <div style={{
                 fontWeight: 800, fontSize: '0.78rem',
-                color: isActive ? 'var(--emerald)' : 'var(--text-2)',
+                color: isActive ? t.color : 'var(--text-2)',
               }}>{t.label}</div>
               <div style={{
-                fontSize: '0.6rem', fontWeight: 600,
+                fontSize: '0.55rem', fontWeight: 600,
                 color: isActive ? 'var(--text-2)' : 'var(--text-3)',
                 marginTop: 1,
               }}>{t.desc}</div>

@@ -35,12 +35,6 @@ const sig = await flash.executeLocal({
     user_instructions: vec![buy_ix, sell_ix],
     ..Default::default()
 }).await?;`}
-      python={`sig = await flash.execute(
-    token="SOL",
-    amount=1000,
-    wallet=wallet,
-    user_instructions=[buy_ix, sell_ix],
-)`}
     />
 
     <h2 id="how" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>How It Works</h2>

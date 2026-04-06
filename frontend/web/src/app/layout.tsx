@@ -7,14 +7,17 @@ export const metadata: Metadata = {
     template: "%s | VAEA Flash",
   },
   description:
-    "Flash loan 60+ tokens on Solana. Zero-CPI aggregator with Smart Router across Marginfi, Kamino & Jupiter Lend. One atomic TX.",
+    "Flash loan infrastructure for Solana. MCP for AI agents, CTX for protocols, SDK for bot developers. Aggregates Marginfi, Kamino & Jupiter Lend. 60+ tokens.",
   keywords: [
     "solana flash loan",
     "flash loan",
     "defi",
     "solana lending",
     "VAEA",
-    "universal flash loan",
+    "MCP server",
+    "flash loan MCP",
+    "AI agent flash loan",
+    "Claude flash loan",
     "SPL token",
     "JitoSOL flash loan",
     "mSOL flash loan",
@@ -25,13 +28,14 @@ export const metadata: Metadata = {
     "solana arbitrage",
     "liquidation bot solana",
     "flash loan aggregator",
+    "CTX No-CPI",
   ],
   metadataBase: new URL("https://vaea.fi"),
   alternates: { canonical: "/flash" },
   openGraph: {
     title: "VAEA Flash — Solana Flash Loans",
     description:
-      "Flash loan 60+ tokens on Solana. Smart Router across Marginfi, Kamino & Jupiter Lend. Zero-CPI aggregator.",
+      "Flash loan infrastructure for Solana. MCP for AI agents, CTX for protocols, SDK for bot developers.",
     siteName: "VAEA Flash",
     type: "website",
     url: "https://vaea.fi/flash",
@@ -50,7 +54,7 @@ export const metadata: Metadata = {
     site: "@vaea_flash",
     creator: "@vaea_flash",
     title: "VAEA Flash — Solana Flash Loans",
-    description: "Flash loan 60+ tokens on Solana. Zero-CPI. Smart Router across 3 protocols.",
+    description: "Flash loan infrastructure for Solana. MCP for AI agents, CTX for protocols, SDK for bot developers.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -95,7 +99,7 @@ export default function RootLayout({
               "@type": "SoftwareApplication",
               name: "VAEA Flash",
               description:
-                "Zero-CPI flash loan aggregator for Solana. Borrow 60+ tokens in one atomic transaction. Smart Router across 3 lending protocols.",
+                "Flash loan infrastructure for Solana. MCP for AI agents, CTX for protocols, SDK for bot developers. Aggregates 3 lending protocols, 60+ tokens.",
               applicationCategory: "DeFi",
               operatingSystem: "Solana",
               url: "https://vaea.fi/flash",
@@ -117,7 +121,7 @@ export default function RootLayout({
               name: "VAEA Flash",
               url: "https://vaea.fi",
               logo: "https://vaea.fi/favicon.png",
-              description: "Zero-CPI flash loan aggregator on Solana. 60+ direct tokens. Smart Router across 3 lending protocols.",
+              description: "Flash loan infrastructure on Solana. MCP for AI agents, CTX for protocols, SDK for bot developers.",
               sameAs: [
                 "https://github.com/vaea-protocol",
                 "https://x.com/vaea_flash",

@@ -29,13 +29,6 @@ flash.destroy();`}
 // Pre-warm capacity data
 flash.warm_cache().await?;
 let capacity = flash.get_capacity().await?;`}
-      python={`flash = VaeaFlash(VaeaConfig(
-    api_url="https://api.vaea.fi",
-))
-
-# Pre-warm capacity data
-await flash.warm_cache()
-capacity = await flash.get_capacity()`}
     />
 
     <h2 id="cached" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>What Gets Cached</h2>

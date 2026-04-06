@@ -48,7 +48,7 @@ Thumbs.db
 # The backend and on-chain program are in a separate private repo.
 # If working locally with the full monorepo, these are excluded:
 backend/
-programs/
+
 scripts/
 tests/
 Anchor.toml

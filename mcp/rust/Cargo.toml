@@ -1,0 +1,25 @@
+[package]
+name = "vaea-mcp-server"
+version = "0.1.0"
+edition = "2021"
+description = "MCP server for VAEA Flash — give AI agents access to Solana flash loans"
+license = "BSL-1.1"
+
+[lib]
+name = "vaea_mcp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vaea-mcp"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", features = ["json"] }
+anyhow = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }
+

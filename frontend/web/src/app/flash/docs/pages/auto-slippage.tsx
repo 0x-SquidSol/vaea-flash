@@ -29,8 +29,6 @@ flash.execute_local(params, ExecuteOptions {
     slippage: Slippage::Fixed(50),
     ..Default::default()
 }).await?;`}
-      python={`await flash.execute_local(params, slippage="auto")
-await flash.execute_local(params, slippage=50)`}
     />
 
     <h2 id="by-token" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Slippage by Mode</h2>

@@ -33,13 +33,6 @@ if (check.recommendation === 'send') {
 if check.recommendation == "send" {
     flash.execute(params).await?;
 }`}
-      python={`check = await flash.is_profitable(
-    token="SOL", amount=1000,
-    expected_revenue=0.5,
-    jito_tip=0.01,
-)
-if check.recommendation == "send":
-    sig = await flash.execute_local(params)`}
     />
 
     <h2 id="levels" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Recommendation Levels</h2>

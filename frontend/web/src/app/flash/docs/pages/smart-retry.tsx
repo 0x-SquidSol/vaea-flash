@@ -37,11 +37,6 @@ Attempt 3: priority 2,250 µ-lamports → Success ✓`} lang="text" />
         on_retry: Some(|attempt, reason| println!("Retry {attempt}: {reason:?}")),
     },
 ).await?;`}
-      python={`sig = await flash.execute_local(
-    params,
-    retry={"max_attempts": 3, "strategy": "adaptive"},
-    priority_micro_lamports=1000,
-)`}
     />
 
     <h2 id="errors" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Error Classification</h2>

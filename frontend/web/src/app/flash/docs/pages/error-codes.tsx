@@ -76,17 +76,6 @@ try {
     },
     Err(e) => eprintln!("Error: {:?}", e),
 }`}
-      python={`from vaea_flash import VaeaError, VaeaErrorCode
-
-try:
-    sig = await flash.execute_local(params)
-except VaeaError as e:
-    if e.code == VaeaErrorCode.FEE_TOO_HIGH:
-        print(f"Fee too high: {e.meta}")
-    elif e.code == VaeaErrorCode.INSUFFICIENT_LIQUIDITY:
-        print("Try smaller amount")
-    else:
-        print(f"VAEA Error [{e.code}]: {e.message}")`}
     />
     <Callout type="tip">Enable <a href="/flash/docs/smart-retry" style={{color:'var(--emerald)'}}>Smart Retry</a> to automatically handle <code>TX_EXPIRED</code> errors.</Callout>
   </>);

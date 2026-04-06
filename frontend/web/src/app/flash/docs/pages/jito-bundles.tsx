@@ -31,11 +31,6 @@ export default function JitoBundles() {
         ..Default::default()
     },
 ).await?;`}
-      python={`sig = await flash.execute_local(
-    params,
-    send_via="jito",
-    jito={"tip": "competitive", "region": "amsterdam"},
-)`}
     />
 
     <h2 id="tips" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Tip Strategies</h2>

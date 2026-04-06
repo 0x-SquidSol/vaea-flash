@@ -41,7 +41,7 @@ export const OVERVIEW_CONTENT = {
   stats: [
     { label: 'Supported Tokens', value: '60+ direct' },
     { label: 'Protocols Integrated', value: '3' },
-    { label: 'SDKs Available', value: '3' },
+    { label: 'SDKs Available', value: '2' },
     { label: 'Min Fee (SDK)', value: '0.02%' },
   ],
 };
@@ -50,7 +50,6 @@ export const QUICKSTART = {
   install: {
     typescript: 'npm install @vaea/flash @solana/web3.js',
     rust: 'cargo add vaea-flash-sdk',
-    python: 'pip install vaea-flash',
   },
   firstLoan: {
     typescript: `import { VaeaFlash } from '@vaea/flash';
@@ -95,24 +94,6 @@ let sig = flash.execute(BorrowParams {
 }).await?;
 
 println!("Transaction: {}", sig);`,
-    python: `from vaea_flash import VaeaFlash, VaeaConfig
-
-# 1. Initialize client
-async with VaeaFlash(VaeaConfig(
-    api_url="https://api.vaea.fi",
-    source="sdk",
-)) as flash:
-    # 2. Get a quote first
-    quote = await flash.get_quote("SOL", 1000)
-    print(f"Fee: {quote.fee_breakdown.total_fee_pct}%")
-
-    # 3. Execute flash loan
-    ixs = await flash.borrow(
-        token="SOL",
-        amount=1000,
-        user_pubkey=str(wallet.pubkey()),
-        user_instructions=[my_arb_ix],
-    )`,
   },
   advancedConfig: {
     typescript: `// Turbo Mode + Jito: ~100ms, zero API, private bundle
@@ -152,21 +133,6 @@ if sim.success {
     println!("CU used: {}", sim.compute_units);
     let sig = flash.execute(params).await?;
 }`,
-    python: `# Check profitability before executing
-result = await flash.is_profitable(
-    token="SOL",
-    amount=1000,
-    expected_revenue=0.5,  # expected profit in SOL
-    jito_tip=0.01,
-    priority_fee=0.001,
-)
-if result.recommendation == "send":
-    ixs = await flash.borrow(
-        token="SOL",
-        amount=1000,
-        user_pubkey=str(wallet.pubkey()),
-        user_instructions=[my_arb_ix],
-    )`,
   },
 };
 
@@ -237,12 +203,6 @@ let sig = flash.execute(BorrowParams {
     instructions: vec![my_arb_ix],
     ..Default::default()
 }).await?;`,
-    python: `# Turbo mode — coming soon in Python SDK
-ixs = await flash.borrow(
-    token="SOL", amount=1000,
-    user_pubkey=str(wallet.pubkey()),
-    user_instructions=[my_arb_ix],
-)`,
   },
   useCases: [
     { title: 'Arbitrage Bot', desc: 'Scan pools → detect opportunity → executeLocal() in ~100ms before the price moves.' },
@@ -298,12 +258,6 @@ if sim.success {
     println!("CU used: {}", sim.compute_units);
     let sig = flash.execute(params).await?;
 }`,
-    python: `result = await flash.simulate(
-    token="SOL", amount=1000,
-    user_pubkey=str(wallet.pubkey()),
-    user_instructions=[my_arb_ix],
-)
-print(f"Success: {result.success}, CU: {result.compute_units}")`,
   },
   useCases: [
     { title: 'Strategy Testing', desc: 'Validate a new arbitrage strategy without risking SOL. Check CU consumption to optimize compute budget.' },
@@ -350,13 +304,6 @@ export const MULTI_FLASH = {
     BorrowParams { token: "SOL".into(), amount: 1000.0, ..Default::default() },
     BorrowParams { token: "USDC".into(), amount: 50000.0, ..Default::default() },
 ], vec![my_triangular_arb_ix]).await?;`,
-    python: `ixs = await flash.borrow_multi(
-    loans=[
-        {"token": "SOL", "amount": 1000},
-        {"token": "USDC", "amount": 50000},
-    ],
-    user_instructions=[my_triangular_arb_ix],
-)`,
   },
   useCases: [
     { title: 'Triangular Arbitrage', desc: 'Borrow SOL + USDC, swap through 3 pools, profit from price discrepancies.' },
@@ -410,13 +357,6 @@ console.log(result.breakdown);       // detailed cost breakdown`,
 if result.recommendation == "send" {
     let sig = flash.execute(params).await?;
 }`,
-    python: `result = await flash.is_profitable(
-    token="SOL", amount=1000,
-    expected_revenue=0.5,
-    jito_tip=0.01, priority_fee=0.001,
-)
-if result.recommendation == "send":
-    ixs = await flash.borrow(...)`,
   },
   useCases: [
     { title: 'Arb Bot Decision Loop', desc: 'scan → detect spread → isProfitable() → if "send": execute, if "abort": skip.' },
@@ -475,11 +415,6 @@ await flash.executeLocal(params, {
     instructions: vec![my_arb_ix],
     ..Default::default()
 }).await?; // retries on network errors`,
-    python: `ixs = await flash.borrow(
-    token="SOL", amount=1000,
-    user_pubkey=str(wallet.pubkey()),
-    user_instructions=[my_arb_ix],
-)`,
   },
   errorClasses: [
     { type: 'Blockhash Expired', action: 'Rebuild TX with fresh blockhash', retried: true },
@@ -541,7 +476,6 @@ await flash.executeLocal(params, {
   jito: { tip: 50_000 },  // 50,000 lamports
 });`,
     rust: `// Jito integration — coming soon in Rust SDK`,
-    python: `# Jito integration — coming soon in Python SDK`,
   },
   tipStrategies: [
     { strategy: "'min'", amount: '~1–5K lamports', use: 'Low-value, testing' },
@@ -600,7 +534,6 @@ const solAvailable = capacity.tokens
 
 flash.destroy();  // cleanup background poller`,
     rust: `// Warm cache — coming soon in Rust SDK`,
-    python: `# Warm cache — coming soon in Python SDK`,
   },
   tips: [
     'Call flash.destroy() when done to stop the background poller.',
@@ -641,10 +574,6 @@ if (profit.recommendation !== 'abort') {
     max_fee_bps: Some(15),
     ..Default::default()
 }).await?;`,
-    python: `ixs = await flash.borrow(
-    token="mSOL", amount=500,
-    max_fee_bps=15,
-)`,
   },
   tips: [
     'Recommended: 5 bps for all direct routes.',
@@ -682,8 +611,6 @@ calculateSlippageBps('safe', 'synthetic', 0.5);      // → 150 bps
 calculateSlippageBps(25, 'direct', 0);               // → 25 bps`,
     rust: `use vaea_flash_sdk::calculate_slippage_bps;
 let bps = calculate_slippage_bps("auto", "direct", 0.05);`,
-    python: `from vaea_flash import calculate_slippage_bps
-bps = calculate_slippage_bps("auto", "direct", 0.05)`,
   },
   tips: [
     'Direct routes: slippage is essentially 0. Use "auto" or "aggressive".',

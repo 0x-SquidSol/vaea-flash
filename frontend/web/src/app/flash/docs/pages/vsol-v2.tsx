@@ -143,7 +143,7 @@ Thread safety proof:
     <h2 id="roadmap" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Roadmap</h2>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
       {[
-        { phase: 'V1', title: 'Flash Loan Aggregator (Now)', desc: 'Marginfi + Kamino + JupLend. 3 SDKs. CTX No-CPI. Live on devnet.', done: true },
+        { phase: 'V1', title: 'Flash Loan Aggregator (Now)', desc: 'Marginfi + Kamino + JupLend. 2 SDKs + MCP. CTX No-CPI. Live on devnet.', done: true },
         { phase: 'V1.5', title: 'Consolidation', desc: 'Save (ex-Solend) integration. 3-5 protocols adopt CTX. OtterSec audit.', done: false },
         { phase: 'V2', title: 'Ecosystem', desc: 'CTX becomes de-facto standard. Official partnerships. Solana Foundation grant.', done: false },
         { phase: 'V3', title: 'Flash Mint wSOL (This Page)', desc: 'SIMD submission. Collaborative implementation with Solana core devs. VAEA as official application layer.', done: false },

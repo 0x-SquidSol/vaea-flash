@@ -58,12 +58,6 @@ console.log('Executed:', sig);`}
     max_sources: Some(3),
     ..Default::default()
 }).await?;`}
-      python={`sig = await flash.execute_smart(
-    token="SOL",
-    amount=100_000,
-    on_funds=lambda ixs: ixs + [my_large_arb_ix],
-    max_sources=3,
-)`}
     />
 
     <h2 id="vs-execute" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>executeSmart() vs execute()</h2>

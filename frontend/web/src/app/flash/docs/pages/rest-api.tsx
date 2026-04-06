@@ -7,7 +7,7 @@ export default function RestApi() {
     <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>REST API</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Direct HTTP integration for custom integrations or languages without an SDK.</p>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}><strong>Base URL:</strong> <code>https://api.vaea.fi</code></p>
-    <Callout type="info">If you{"'"}re using the TypeScript, Rust, or Python SDK, you <strong>don{"'"}t need the REST API</strong> — the SDK handles everything. Use the API for custom integrations or unsupported languages.</Callout>
+    <Callout type="info">If you{"'"}re using the TypeScript or Rust SDK, you <strong>don{"'"}t need the REST API</strong> — the SDK handles everything. Use the API for custom integrations or unsupported languages.</Callout>
 
     <h2 id="capacity" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GET /v1/capacity</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Returns real-time borrowing capacity for all 60+ supported tokens.</p>

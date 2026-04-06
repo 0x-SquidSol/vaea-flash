@@ -49,7 +49,7 @@ export default function FlashDashboard() {
   const [simLoading, setSimLoading] = useState(false);
   const [responseMs, setResponseMs] = useState<number>(0);
   const [health, setHealth] = useState<HealthData | null>(null);
-  const [codeLang, setCodeLang] = useState<'ts' | 'rust' | 'python'>('ts');
+  const [codeLang, setCodeLang] = useState<'mcp' | 'ts' | 'rust'>('ts');
   const [copied, setCopied] = useState(false);
 
 
@@ -189,33 +189,29 @@ flash.execute_local(
     // Repayment is handled automatically ✓
 ).await?;`;
 
-  const generateCodePython = () => `from vaea_flash import VaeaFlash
+  const generateCodeMCP = () => `// claude_desktop_config.json
+{
+  "mcpServers": {
+    "vaea-flash": {
+      "command": "npx",
+      "args": ["-y", "@vaea/mcp-server"]
+    }
+  }
+}
 
-flash = VaeaFlash(rpc_url, wallet)
-
-# Borrow ${formatAmount(Number(simAmount || '1000'))} ${simToken} via flash loan
-await flash.execute(
-    token="${simToken}",
-    amount=${simAmount || '1000'},
-    instructions=[
-        # Your instructions here — the funds are yours
-        # for the duration of this transaction.
-        my_instruction_1(amount),
-        my_instruction_2(),
-    ],
-    # Repayment is handled automatically ✓
-)`;
-
-  const getCode = () => {
-    if (codeLang === 'rust') return generateCodeRust();
-    if (codeLang === 'python') return generateCodePython();
-    return generateCodeTS();
-  };
+// Then ask your AI agent:
+// "Borrow ${formatAmount(Number(simAmount || '1000'))} ${simToken}
+//  via flash loan and find the best route"`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(getCode());
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+  const getCode = () => {
+    if (codeLang === 'mcp') return generateCodeMCP();
+    if (codeLang === 'rust') return generateCodeRust();
+    return generateCodeTS();
   };
 
 
@@ -227,16 +223,19 @@ await flash.execute(
       <section style={{ position: 'relative', overflow: 'hidden' }}>
         <div className="mx grid-hero" style={{ minHeight: 520, gap: 20 }}>
           <div className="fade-in">
-            <div className="tag tag-emerald" style={{ marginBottom: 16 }}>Zero-CPI Flash Loan Infrastructure</div>
+            <div className="tag tag-emerald" style={{ marginBottom: 16 }}>Flash Loan Infrastructure for Solana</div>
             <h1 style={{ fontSize: 'clamp(2.8rem, 5.5vw, 4rem)', marginBottom: 16 }}>
-              The Lightest<br />Flash Loan
+              Flash Loans,<br />Built for Everyone
             </h1>
             <p style={{ fontSize: '1rem', color: 'var(--text-2)', maxWidth: 460, marginBottom: 28, lineHeight: 1.8 }}>
-              A <strong style={{ color: 'var(--text)' }}>Smart Router SDK</strong> that aggregates Marginfi, Kamino and Jupiter Lend in one line of code.
-              An <strong style={{ color: 'var(--emerald)' }}>on-chain program</strong> that lets protocols verify a flash loan without consuming any CPI.
+              <strong style={{ color: '#823FFF' }}>MCP</strong> for AI agents.
+              {' '}<strong style={{ color: 'var(--emerald)' }}>CTX</strong> for protocols.
+              {' '}<strong style={{ color: '#FF9060' }}>SDK</strong> for bot developers.
+              <br />Flash loan aggregator across Marginfi, Kamino and Jupiter Lend.
             </p>
-            <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
-              <Link href="/flash/docs" className="btn btn-dark">Get Started</Link>
+            <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
+              <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 MCP for AI</Link>
+              <Link href="/flash/docs" className="btn btn-ghost">SDK Docs</Link>
               <a href="#simulator" className="btn btn-ghost">Simulate ↓</a>
             </div>
           </div>
@@ -627,7 +626,7 @@ await flash.execute(
             <div className="pg-panel" style={{ overflow: 'hidden' }}>
               <div style={{ background: '#1E1E2E', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #2A2A3E' }}>
                 <div className="pg-code-tabs">
-                  {([['ts', 'TypeScript'], ['rust', 'Rust'], ['python', 'Python']] as const).map(([key, label]) => (
+                  {([['mcp', 'MCP'], ['ts', 'TypeScript'], ['rust', 'Rust']] as const).map(([key, label]) => (
                     <button key={key} className={`pg-code-tab ${codeLang === key ? 'active' : ''}`} onClick={() => setCodeLang(key as any)}>
                       {label}
                     </button>
@@ -680,7 +679,7 @@ await flash.execute(
                   </span>
                 </div>
                 <span style={{ fontSize: '0.55rem', color: '#555577', fontWeight: 600 }}>
-                  {codeLang === 'ts' ? '@vaea/flash' : codeLang === 'rust' ? 'vaea_flash' : 'vaea_flash'} SDK
+                  {codeLang === 'mcp' ? 'MCP Server' : codeLang === 'ts' ? '@vaea/flash' : 'vaea_flash'} {codeLang === 'mcp' ? '' : 'SDK'}
                 </span>
               </div>
             </div>
@@ -726,9 +725,9 @@ await flash.execute(
 
           <div className="grid-3" style={{ gap: 14, marginBottom: 24 }}>
             {[
-              { icon: '⚡', title: 'Smart Router', desc: 'Aggregates Marginfi, Kamino & Jupiter Lend. Picks cheapest path. Auto-splits across protocols.', color: '#FF9060' },
-              { icon: '🔓', title: 'Zero CPI (CTX)', desc: 'Protocols verify flash loans via PDA read — 102 bytes, ~2K CU, zero cross-program invocation.', color: '#29C1A2' },
-              { icon: '🏎️', title: '~91µs Build', desc: 'TX built locally. No HTTP. No API call. 2,000× faster than RPC-based builders.', color: '#823FFF' },
+              { icon: '🤖', title: 'MCP — AI Agents', desc: 'Give Claude, Cursor, or ElizaOS direct access to flash loan liquidity. 8 tools, 6 resources, 3 prompts.', color: '#823FFF' },
+              { icon: '🔐', title: 'CTX — Protocols', desc: 'Verify a flash loan from your Solana program. Read a 102-byte PDA. Zero CPI consumed. ~2K CU.', color: '#29C1A2' },
+              { icon: '🛠️', title: 'SDK — Bot Developers', desc: 'One SDK, three protocols. Auto-routing, ~91µs local build, Jito bundles, smart retry.', color: '#FF9060' },
             ].map((f, i) => (
               <div key={f.title} className="card fade-in" style={{ animationDelay: `${i * 0.08}s`, border: `1.5px solid ${f.color}20`, textAlign: 'center', padding: '24px 20px' }}>
                 <div style={{ fontSize: '1.6rem', marginBottom: 10 }}>{f.icon}</div>
@@ -744,10 +743,10 @@ await flash.execute(
             <div className="card fade-in" style={{ padding: '24px 20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                 <span className="tag tag-purple" style={{ fontSize: '0.6rem' }}>SDK</span>
-                <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Flash Loan Aggregator</span>
+                <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>Flash Loan SDK</span>
               </div>
               <p style={{ color: 'var(--text-2)', fontSize: '0.82rem', lineHeight: 1.7, marginBottom: 14 }}>
-                3 SDKs. Turbo Mode builds locally in ~91µs. Auto-routes to cheapest protocol.
+                TypeScript + Rust. Turbo Mode builds locally in ~91µs. Auto-routes to cheapest protocol.
               </p>
               <div className="code-block" style={{ fontSize: '0.78rem', lineHeight: 1.8 }}>
                 <div style={{ color: 'var(--text-3)' }}>{'// 3 lines — zero API call'}</div>
@@ -804,11 +803,12 @@ await flash.execute(
         <div className="mx" style={{ textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(1.3rem, 3.5vw, 1.7rem)', marginBottom: 10 }}>Start Building</h2>
           <p style={{ color: 'var(--text-2)', fontSize: '0.88rem', lineHeight: 1.7, maxWidth: 420, margin: '0 auto 18px' }}>
-            3 protocols. 60+ tokens. One SDK.
+            3 protocols. 60+ tokens. One infrastructure.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/flash/docs" className="btn btn-dark">SDK Documentation</Link>
-            <Link href="/flash/docs/ctx-introduction" className="btn btn-ghost">CTX for Protocols</Link>
+            <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 MCP for AI Agents</Link>
+            <Link href="/flash/docs/ctx-introduction" className="btn btn-ghost">🔐 CTX for Protocols</Link>
+            <Link href="/flash/docs" className="btn btn-ghost">🛠️ SDK for Developers</Link>
           </div>
         </div>
       </section>

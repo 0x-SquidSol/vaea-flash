@@ -1,18 +1,19 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'VAEA Flash — Zero-CPI Flash Loan Aggregator for Solana',
-  description: 'Lightest flash loan on Solana. 102-byte state, 5 accounts, Zero CPI. Smart Router across Marginfi, Kamino & Jupiter Lend. 60+ tokens.',
+  title: 'VAEA Flash — Flash Loan Infrastructure for Solana | MCP, CTX, SDK',
+  description: 'Flash loan infrastructure for AI agents (MCP), protocol developers (CTX), and bot builders (SDK). Aggregates Marginfi, Kamino & Jupiter Lend. 60+ tokens, 2 bps fee.',
   keywords: [
-    'zero-cpi flash loan', 'Solana flash loan aggregator', 'flash loan aggregator',
-    'VAEA Flash', 'lightest flash loan', 'zero CPI',
+    'VAEA Flash', 'flash loan Solana', 'MCP server', 'flash loan MCP',
+    'AI agent flash loan', 'Claude flash loan', 'Cursor MCP', 'ElizaOS',
+    'zero-cpi flash loan', 'flash loan aggregator', 'Solana DeFi',
     'SOL flash loan', 'USDC flash loan', 'JitoSOL flash loan', 'mSOL flash loan',
     'Marginfi flash loan', 'Kamino flash loan', 'Jupiter Lend flash loan',
-    'flash loan SDK', 'Solana DeFi', 'flash loan 2 bps',
+    'flash loan SDK', 'flash loan 2 bps', 'CTX No-CPI',
   ],
   openGraph: {
-    title: 'VAEA Flash — Zero-CPI Flash Loan Aggregator',
-    description: '102 bytes. 5 accounts. 2 bps. 11 SDK features. The lightest flash loan aggregator on Solana.',
+    title: 'VAEA Flash — Flash Loan Infrastructure for Solana',
+    description: 'MCP for AI agents. CTX for protocols. SDK for bot developers. Aggregates 3 protocols, 60+ tokens, 2 bps fee.',
     type: 'website',
     url: 'https://vaea.fi/flash',
   },

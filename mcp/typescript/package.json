@@ -1,0 +1,36 @@
+{
+  "name": "@vaea/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server for VAEA Flash — give AI agents access to Solana flash loans",
+  "type": "module",
+  "bin": {
+    "vaea-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["mcp", "solana", "flash-loan", "vaea", "ai-agent", "defi"],
+  "author": "VAEA Protocol",
+  "license": "BSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vaea-protocol/vaea-flash.git",
+    "directory": "mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.9.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": ["dist/", "README.md"]
+}

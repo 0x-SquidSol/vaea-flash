@@ -20,8 +20,6 @@ console.log(msol.status);          // 'available' | 'degraded' | 'offline'
 const sol = await flash.getTokenCapacity('So11111111111111111111111111111111111111112');`}
       rust={`let msol = flash.get_token_capacity("mSOL").await?;
 println!("Available: {} mSOL", msol.max_amount);`}
-      python={`msol = await flash.get_token_capacity("mSOL")
-print(f"Available: {msol.max_amount} mSOL")`}
     />
     <DocTable headers={['Field', 'Type', 'Description']} rows={[
       [<code>symbol</code>, <code>string</code>, 'Token symbol (e.g. "mSOL")'],
@@ -50,8 +48,6 @@ for (const [name, src] of Object.entries(health.sources)) {
 }`}
       rust={`let health = flash.get_health().await?;
 println!("Status: {}", health.status);`}
-      python={`health = await flash.get_health()
-print(f"Status: {health.status}")`}
     />
     <DocTable headers={['Component', 'Fields', 'Description']} rows={[
       [<code>components.redis</code>, <code>status</code>, 'Cache layer health'],
@@ -71,9 +67,6 @@ for (const t of matrix.tokens) {
 }`}
       rust={`let matrix = flash.get_matrix().await?;
 println!("Tokens: {}", matrix.total_tokens);`}
-      python={`matrix = await flash.get_liquidity_matrix()
-for t in matrix.tokens:
-    print(t.symbol, t.liquidity)`}
     />
 
     <h2 id="route" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getRoute()</h2>
@@ -85,8 +78,6 @@ console.log(route.reasoning);  // 'Direct from marginfi — cheapest source'
 console.log(route.candidates); // All evaluated options with feasibility`}
       rust={`let route = flash.get_route("SOL", 50000.0, 0).await?;
 println!("Strategy: {}", route.strategy);`}
-      python={`route = await flash.get_route("SOL", 50000)
-print(route.strategy, route.reasoning)`}
     />
 
     <h2 id="discovery" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getDiscovery()</h2>
@@ -96,8 +87,6 @@ print(route.strategy, route.reasoning)`}
 console.log(disc.total_tokens); // 123`}
       rust={`let disc = flash.get_discovery().await?;
 println!("Found: {} tokens", disc.total_tokens);`}
-      python={`disc = await flash.get_discovery()
-print(f"Found: {disc.total_tokens} tokens")`}
     />
 
     <h2 id="aggregated" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>getAggregatedCapacity()</h2>
@@ -114,9 +103,6 @@ for (const t of agg.tokens) {
 for t in agg.tokens {
     println!("{}: {} total", t.symbol, t.total_available);
 }`}
-      python={`agg = await flash.get_aggregated_capacity()
-for t in agg.tokens:
-    print(f"{t.symbol}: {t.total_available} total")`}
     />
   </>);
 }

@@ -8,7 +8,7 @@ export default function QuickStart() {
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>Install the SDK and execute your first flash loan in <strong>5 minutes</strong>.</p>
 
     <h2 id="install" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Installation</h2>
-    <CodeTabs ts={`npm install @vaea/flash @solana/web3.js`} rust={`cargo add vaea-flash-sdk`} python={`pip install vaea-flash`} />
+    <CodeTabs ts={`npm install @vaea/flash @solana/web3.js`} rust={`cargo add vaea-flash-sdk`} />
 
     <h2 id="init" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Initialize Client</h2>
     <CodeTabs
@@ -30,13 +30,6 @@ let flash = VaeaFlash::with_rpc(
     "https://api.mainnet-beta.solana.com",
     &payer,
 )?;`}
-      python={`from vaea_flash import VaeaFlash, VaeaConfig
-
-async with VaeaFlash(VaeaConfig(
-    api_url="https://api.vaea.fi",
-    source="sdk",
-)) as flash:
-    # ready to use`}
     />
     <Callout type="info">
       The <code>source</code> field is used for analytics tracking. All sources use the same flat fee. See <a href="/flash/docs/fees" style={{color:'var(--emerald)'}}>Fees</a> for details.
@@ -68,14 +61,6 @@ flash.destroy();`}
 }).await?;
 
 println!("Flash loan executed: {}", sig);`}
-      python={`ixs = await flash.borrow(
-    token="SOL",
-    amount=1000,
-    user_pubkey=str(wallet.pubkey()),
-    user_instructions=[my_arb_ix],
-)
-
-print(f"Flash loan executed: {ixs.signature}")`}
     />
 
     <h2 id="under-hood" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Under the Hood</h2>
@@ -133,18 +118,6 @@ let sig = flash.execute(BorrowParams {
     instructions: vec![my_test_ix],
     ..Default::default()
 }).await?;`}
-      python={`# Program ID (devnet): VAEAmcjQ5RB9yonyrCRSkRT8womX6uqm5PS7PXr528b
-# Get devnet SOL: solana airdrop 2 --url devnet
-
-async with VaeaFlash(VaeaConfig(
-    api_url="https://api.devnet.vaea.fi",
-    source="sdk",
-)) as flash:
-    sig = await flash.execute(
-        "SOL", 0.01, wallet,
-        user_instructions=[my_test_ix],
-        rpc_url="https://api.devnet.solana.com",
-    )`}
     />
   </>);
 }

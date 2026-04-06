@@ -4,10 +4,10 @@ import Link from 'next/link';
 
 const FOOTER_LINKS = [
   { label: 'Home', href: '/flash' },
+  { label: 'MCP', href: '/flash/docs/mcp-introduction' },
   { label: 'Docs', href: '/flash/docs' },
   { label: 'Tools', href: '/flash/tools' },
   { label: 'Learn', href: '/flash/learn' },
-  { label: 'Glossary', href: '/flash/glossary' },
   { label: 'GitHub', href: 'https://github.com/vaea-protocol/vaea-flash' },
 ];
 

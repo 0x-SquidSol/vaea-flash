@@ -48,9 +48,8 @@ const flash = new VaeaFlash({
     <DocTable headers={['Language', 'Package', 'Install']} rows={[
       [<strong>TypeScript</strong>, <code>@vaea/flash</code>, <code>npm install @vaea/flash</code>],
       [<strong>Rust</strong>, <code>vaea-flash-sdk</code>, <code>cargo add vaea-flash-sdk</code>],
-      [<strong>Python</strong>, <code>vaea-flash</code>, <code>pip install vaea-flash</code>],
     ]} />
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>All three SDKs have <strong>identical feature parity</strong> — same methods, same options, same behavior. Choose based on your stack.</p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.92rem' }}>Both SDKs have <strong>identical feature parity</strong> — same methods, same options, same behavior. Choose based on your stack.</p>
 
     <Callout type="info"><strong>Zero data retention.</strong> VAEA has no database and stores no user data. All state is read from the Solana blockchain.</Callout>
   </>);

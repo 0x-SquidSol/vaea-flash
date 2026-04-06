@@ -9,7 +9,11 @@ const NAV = [
   { href: '/flash/vision', label: 'Vision' },
   { href: '/flash/tools', label: 'Tools' },
   { href: '/flash/pool-loan', label: 'Pools Loan' },
-  { href: '/flash/docs', label: 'Docs' },
+  { href: '/flash/docs', label: 'Docs', dropdown: [
+    { href: '/flash/docs/mcp-introduction', label: 'MCP', desc: 'AI Agents', icon: '🤖', color: '#823FFF' },
+    { href: '/flash/docs/ctx-introduction', label: 'CTX', desc: 'Protocols', icon: '🔐', color: '#29C1A2' },
+    { href: '/flash/docs/introduction', label: 'SDK', desc: 'Developers', icon: '🛠️', color: '#FF9060' },
+  ]},
   { href: 'https://github.com/vaea-protocol/vaea-flash', label: 'GitHub', external: true },
   { href: 'https://discord.gg/Ttp3epNM', label: 'Discord', external: true },
 ];
@@ -25,6 +29,7 @@ export default function Navbar() {
   const path = usePathname();
   const [showModal, setShowModal] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
 
   return (
     <>
@@ -51,6 +56,57 @@ export default function Navbar() {
                   <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" title={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                     {getExternalIcon(item.label)}
                   </a>
+                );
+              }
+              if (item.dropdown) {
+                return (
+                  <div
+                    key={item.href}
+                    style={{ position: 'relative' }}
+                    onMouseEnter={() => setDocsOpen(true)}
+                    onMouseLeave={() => setDocsOpen(false)}
+                  >
+                    <Link href={item.href} className={active ? 'active' : ''} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                      {item.label}
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ opacity: 0.5, transform: docsOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </Link>
+                    {docsOpen && (
+                      <div style={{
+                        position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)',
+                        paddingTop: 8, zIndex: 200,
+                      }}>
+                        <div style={{
+                          background: 'white', borderRadius: 16, padding: '8px',
+                          boxShadow: '0 12px 48px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.06)',
+                          border: '1px solid rgba(0,0,0,0.06)',
+                          minWidth: 200, display: 'flex', flexDirection: 'column', gap: 2,
+                        }}>
+                          {item.dropdown.map(sub => (
+                            <Link
+                              key={sub.href}
+                              href={sub.href}
+                              onClick={() => setDocsOpen(false)}
+                              style={{
+                                display: 'flex', alignItems: 'center', gap: 10,
+                                padding: '10px 14px', borderRadius: 10,
+                                textDecoration: 'none', transition: 'background 0.15s',
+                              }}
+                              onMouseEnter={e => (e.currentTarget.style.background = `${sub.color}08`)}
+                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            >
+                              <span style={{ fontSize: '1rem' }}>{sub.icon}</span>
+                              <div>
+                                <div style={{ fontWeight: 800, fontSize: '0.82rem', color: 'var(--text)' }}>{sub.label}</div>
+                                <div style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-3)' }}>{sub.desc}</div>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               }
               return (

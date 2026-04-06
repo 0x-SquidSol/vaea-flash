@@ -100,7 +100,7 @@ export default function VisionPage() {
             VAEA is the infrastructure layer that flash loans need to graduate from a niche tool to a professional primitive.
           </p>
           <p>
-            We aggregate liquidity from three lending protocols — Marginfi, Kamino, and Jupiter Lend — and expose it through a single SDK available in TypeScript, Rust, and Python. The Smart Router automatically selects the cheapest source with sufficient liquidity. Anyone can execute a flash loan in three lines of code.
+            We aggregate liquidity from three lending protocols — Marginfi, Kamino, and Jupiter Lend — and expose it through a single SDK (TypeScript and Rust) and an MCP server for AI agents. The Smart Router automatically selects the cheapest source with sufficient liquidity. Anyone can execute a flash loan in three lines of code.
           </p>
           <p>
             But the real innovation is <strong>CTX — our Zero-CPI verification standard</strong>. On Solana, verifying a flash loan from another program normally requires a cross-program invocation (CPI), which consumes one of the four available CPI depth levels. CTX eliminates this by letting your program read a PDA instead — zero CPI consumed. Your protocol can verify that a VAEA flash loan is active, see the exact amount and token borrowed, and even inspect transaction structure metadata (how many instructions, where borrow and repay sit in the TX) — all without calling our program.

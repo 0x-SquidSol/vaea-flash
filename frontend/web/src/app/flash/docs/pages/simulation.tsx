@@ -60,14 +60,6 @@ if result.success {
     println!("CU: {}", result.compute_units);
     println!("Fee: {}%", result.fee_breakdown.total_fee_pct);
 }`}
-      python={`result = await flash.simulate(
-    token="SOL", amount=5_000,
-    instructions=[my_arb_ix],
-    max_fee_bps=15,  # fee guard
-)
-if result.success:
-    print(f"CU: {result.compute_units}")
-    print(f"Fee: {result.fee_breakdown.total_fee_pct}%")`}
     />
 
     <h2 id="response" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Response Schema</h2>

@@ -43,13 +43,6 @@ export default function MultiTokenFlash() {
     BorrowParams { token: "USDC".into(), amount: 50000.0,
         user_instructions: vec![arb_usdc_ix], ..Default::default() },
 ]).await?;`}
-      python={`sig = await flash.borrow_multi(
-    loans=[
-        {"token": "SOL", "amount": 1000, "user_instructions": [arb_sol_ix]},
-        {"token": "USDC", "amount": 50000, "user_instructions": [arb_usdc_ix]},
-    ],
-    wallet=wallet,
-)`}
     />
 
     <h2 id="pda" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>PDA Isolation</h2>

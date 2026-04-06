@@ -30,6 +30,14 @@ const PAGES: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   'ctx-security':        () => import('../pages/ctx-security'),
   'ctx-reference':       () => import('../pages/ctx-reference'),
   'vsol-v2':             () => import('../pages/vsol-v2'),
+  'auto-slippage':       () => import('../pages/auto-slippage'),
+  /* ── MCP pages ── */
+  'mcp-introduction':    () => import('../pages/mcp-introduction'),
+  'mcp-quickstart':      () => import('../pages/mcp-quickstart'),
+  'mcp-tools':           () => import('../pages/mcp-tools'),
+  'mcp-resources':       () => import('../pages/mcp-resources'),
+  'mcp-prompts':         () => import('../pages/mcp-prompts'),
+  'mcp-build-tx':        () => import('../pages/mcp-build-tx'),
 };
 
 export function generateStaticParams() {

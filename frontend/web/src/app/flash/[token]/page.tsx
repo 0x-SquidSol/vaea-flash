@@ -42,19 +42,6 @@ let sig = flash.execute(BorrowParams {
     slippage_bps: Some(50),
     max_fee_bps: None,
 }).await?;`,
-  python: (t: string, a: string) => `from vaea_flash import VaeaFlash, VaeaConfig
-
-async with VaeaFlash(VaeaConfig(source="sdk")) as flash:
-    # Smart Router resolves optimal route
-    route = await flash.get_route("${t}", ${a || '1000'})
-    print(f"Strategy: {route.strategy}")
-
-    result = await flash.borrow(
-        token="${t}",
-        amount=${a || '1000'},
-        user_pubkey=str(wallet.pubkey()),
-        user_instructions=[my_arb_ix]
-    )`,
 };
 
 export default function TokenPage() {
@@ -65,7 +52,7 @@ export default function TokenPage() {
   const color = PALETTE[colorIdx % PALETTE.length];
 
   const [amount, setAmount] = useState('1000');
-  const [lang, setLang] = useState<'typescript' | 'rust' | 'python'>('typescript');
+  const [lang, setLang] = useState<'typescript' | 'rust'>('typescript');
   const [capacity, setCapacity] = useState<TokenCapacity | null>(null);
   const [allTokens, setAllTokens] = useState<TokenCapacity[]>([]);
   const [route, setRoute] = useState<ResolvedRoute | null>(null);
@@ -547,7 +534,6 @@ export default function TokenPage() {
                 <div className="tabs">
                   <button className={`tab ${lang === 'typescript' ? 'active' : ''}`} onClick={() => setLang('typescript')}>TS</button>
                   <button className={`tab ${lang === 'rust' ? 'active' : ''}`} onClick={() => setLang('rust')}>Rust</button>
-                  <button className={`tab ${lang === 'python' ? 'active' : ''}`} onClick={() => setLang('python')}>Py</button>
                 </div>
               </div>
 
@@ -565,7 +551,7 @@ export default function TokenPage() {
               <div style={{ marginTop: 10, padding: '8px 14px', background: 'var(--bg)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: '0.68rem', color: 'var(--text-3)', fontWeight: 600 }}>Install →</span>
                 <code style={{ fontFamily: "'SF Mono', monospace", fontWeight: 700, fontSize: '0.75rem', color: 'var(--text)' }}>
-                  {lang === 'typescript' ? 'npm i @vaea/flash' : lang === 'rust' ? 'cargo add vaea-flash-sdk' : 'pip install vaea-flash'}
+                  {lang === 'typescript' ? 'npm i @vaea/flash' : 'cargo add vaea-flash-sdk'}
                 </code>
               </div>
             </div>
@@ -671,7 +657,7 @@ function getFaq(
     },
     {
       q: `Which SDKs support ${symbol} flash loans?`,
-      a: `TypeScript (npm i @vaea/flash), Rust (cargo add vaea-flash-sdk), and Python (pip install vaea-flash). All include simulation, fee estimation, and Smart Router.`,
+      a: `TypeScript (npm i @vaea/flash) and Rust (cargo add vaea-flash-sdk). Both include simulation, fee estimation, and Smart Router.`,
     },
     {
       q: `Is it safe?`,
