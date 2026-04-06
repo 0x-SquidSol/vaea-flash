@@ -40,6 +40,10 @@ export function createServer(apiUrl: string): Server {
     })),
   }));
 
+  // ── Rate limiter — prevent agent DDoS ───────────────
+  const lastToolCall = new Map<string, number>();
+  const MIN_TOOL_INTERVAL_MS = 200; // 5 calls/sec max per tool
+
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     const tool = toolMap.get(name);
@@ -50,6 +54,20 @@ export function createServer(apiUrl: string): Server {
         isError: true,
       };
     }
+
+    // Rate limit check
+    const now = Date.now();
+    const last = lastToolCall.get(name) ?? 0;
+    if (now - last < MIN_TOOL_INTERVAL_MS) {
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify({
+          error: 'RATE_LIMITED',
+          message: `Too fast — wait ${MIN_TOOL_INTERVAL_MS - (now - last)}ms before calling ${name} again.`,
+        }) }],
+        isError: true,
+      };
+    }
+    lastToolCall.set(name, now);
 
     try {
       const result = await tool.handler(args ?? {});

@@ -15,7 +15,7 @@
   },
   "keywords": ["mcp", "solana", "flash-loan", "vaea", "ai-agent", "defi"],
   "author": "VAEA Protocol",
-  "license": "BSL-1.1",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/vaea-protocol/vaea-flash.git",

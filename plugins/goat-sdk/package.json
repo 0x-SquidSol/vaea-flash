@@ -1,0 +1,26 @@
+{
+  "name": "@vaea/goat-plugin",
+  "version": "0.1.0",
+  "description": "VAEA Flash loan plugin for GOAT SDK — aggregated flash loans across Kamino, Marginfi & Jupiter Lend",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": ["solana", "flash-loan", "goat-sdk", "ai-agent", "defi"],
+  "peerDependencies": {
+    "@goat-sdk/core": ">=0.4.0"
+  },
+  "dependencies": {
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@goat-sdk/core": "^0.4.0",
+    "typescript": "^5.5.0",
+    "@types/node": "^20.0.0"
+  },
+  "license": "MIT"
+}

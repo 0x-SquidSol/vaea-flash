@@ -1,0 +1,43 @@
+{
+  "name": "@vaea/solana-agent-kit-plugin",
+  "version": "0.1.0",
+  "description": "VAEA Flash loan plugin for Solana Agent Kit — aggregated flash loans across Kamino, Marginfi & Jupiter Lend",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "solana",
+    "flash-loan",
+    "agent-kit",
+    "ai-agent",
+    "defi",
+    "kamino",
+    "marginfi",
+    "jupiter-lend",
+    "vaea"
+  ],
+  "peerDependencies": {
+    "solana-agent-kit": ">=2.0.0",
+    "@solana/web3.js": ">=1.87.0"
+  },
+  "dependencies": {
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "solana-agent-kit": "^2.0.0",
+    "@solana/web3.js": "^1.98.0",
+    "typescript": "^5.5.0",
+    "@types/node": "^20.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vaea-fi/vaea-flash"
+  },
+  "author": "VAEA <contact@vaea.fi>"
+}

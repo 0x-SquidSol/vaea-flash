@@ -2,14 +2,22 @@
   <img src="../frontend/web/public/Logo_noire.png" alt="VAEA" height="60" />
 </p>
 
-<h1 align="center">VAEA Flash — MCP Servers</h1>
+<h1 align="center">VAEA Flash — MCP Server</h1>
 
 <p align="center">
-  <strong>Give AI agents access to Solana flash loans.<br/>
-  The first MCP servers for DeFi flash loan liquidity.</strong>
+  <strong>MCP interface for Claude Desktop, Cursor, and Windsurf.<br/>
+  For autonomous agents, use the <a href="../plugins/">native plugins</a> (Agent Kit / GOAT) instead.</strong>
 </p>
 
 ---
+
+## When to use MCP vs Plugins
+
+| Use case | Recommended | Package |
+|:--|:--|:--|
+| **Autonomous AI agent** (ElizaOS, LangChain, Vercel AI) | **Plugin** | `@vaea/solana-agent-kit-plugin` or `@vaea/goat-plugin` |
+| **Interactive AI assistant** (Claude Desktop, Cursor) | **MCP** | `@vaea/mcp-server` |
+| **Custom bot / script** | **SDK** | `@vaea/flash` |
 
 ## Two implementations, same capabilities
 
@@ -62,7 +70,7 @@ Both expose the **exact same 8 tools, 6 resources, 3 prompts** and connect to th
 | `vaea_get_protocol_status` | Marginfi/Kamino/JupLend health |
 | `vaea_get_liquidity_matrix` | Full token × protocol grid |
 
-### 🤲 Hands — Build transactions
+### 🔧 Hands — Build transactions
 | Tool | Description |
 |:--|:--|
 | `vaea_build_flash_loan` | Complete atomic TX with all instructions |
@@ -76,4 +84,4 @@ Both expose the **exact same 8 tools, 6 resources, 3 prompts** and connect to th
 
 ## License
 
-BSL-1.1
+MIT

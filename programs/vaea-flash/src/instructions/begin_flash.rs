@@ -56,9 +56,15 @@ pub fn handler(
         .ok_or(FlashError::ZeroAmount)? as u64;
     let min_fee = std::cmp::max(calculated_fee, 1); // Floor: at least 1 lamport
     require!(expected_fee_lamports >= min_fee, FlashError::FeeMismatch);
-    
-    // --- Instruction Introspection: Verify end_flash + derive security fields ---
+    // --- Anti-CPI guard: reject CPI calls (like Kamino FlashBorrowCpi) ---
     let current_index = load_current_index_checked(&ctx.accounts.sysvar_instructions)?;
+    let current_ix = load_instruction_at_checked(current_index as usize, &ctx.accounts.sysvar_instructions)?;
+    require!(
+        current_ix.program_id == crate::ID,
+        FlashError::CpiCallForbidden
+    );
+
+    // --- Instruction Introspection: Verify end_flash + derive security fields ---
     
     let end_flash_hash = anchor_lang::solana_program::hash::hash(b"global:end_flash");
     let end_flash_discriminator: [u8; 8] = end_flash_hash.to_bytes()[..8].try_into().unwrap();

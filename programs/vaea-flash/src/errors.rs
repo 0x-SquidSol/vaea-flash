@@ -31,4 +31,7 @@ pub enum FlashError {
 
     #[msg("FlashState is stale — created more than 2 slots ago")]
     StaleFlashState,
+
+    #[msg("CPI calls to begin_flash/end_flash are forbidden")]
+    CpiCallForbidden,
 }

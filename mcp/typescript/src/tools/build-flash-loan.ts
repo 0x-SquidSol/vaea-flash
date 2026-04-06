@@ -58,8 +58,14 @@ export function buildFlashLoanTool(client: VaeaClient): ToolDefinition {
       required: ['user_pubkey', 'token_mint', 'amount'],
     },
     async handler(args) {
+      // Validate pubkey format before hitting the API
+      const pubkey = args.user_pubkey as string;
+      if (!pubkey || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pubkey)) {
+        throw new Error(`Invalid user_pubkey: '${pubkey}'. Must be a valid base58 Solana address.`);
+      }
+
       const result = await client.buildFlashLoan({
-        user_pubkey: args.user_pubkey as string,
+        user_pubkey: pubkey,
         token_mint: args.token_mint as string,
         amount: args.amount as number,
         sources: args.sources as Array<{ protocol: string; amount: number }> | undefined,

@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://vaea.fi/flash"><img alt="App" src="https://img.shields.io/badge/app-vaea.fi-29C1A2?style=flat-square" /></a>
-  <a href="https://www.npmjs.com/package/@vaea/mcp-server"><img alt="MCP" src="https://img.shields.io/npm/v/@vaea/mcp-server?style=flat-square&color=823FFF&label=MCP" /></a>
+  <a href="https://www.npmjs.com/package/@vaea/solana-agent-kit-plugin"><img alt="Agent Kit" src="https://img.shields.io/npm/v/@vaea/solana-agent-kit-plugin?style=flat-square&color=823FFF&label=Agent%20Kit" /></a>
   <a href="https://www.npmjs.com/package/@vaea/flash"><img alt="npm" src="https://img.shields.io/npm/v/@vaea/flash?style=flat-square&color=29C1A2" /></a>
   <a href="https://crates.io/crates/vaea-flash-sdk"><img alt="crates.io" src="https://img.shields.io/crates/v/vaea-flash-sdk?style=flat-square&color=FF718F" /></a>
-  <a href="LICENSE"><img alt="License: BSL-1.1" src="https://img.shields.io/badge/license-BSL--1.1-blue?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat-square" /></a>
 </p>
 
 <p align="center">
-  <a href="#-mcp--flash-loans-for-ai-agents">MCP for AI Agents</a> ·
+  <a href="#-ai-agent-plugins--flash-loans-for-autonomous-agents">Plugins for AI Agents</a> ·
   <a href="#-ctx--zero-cpi-verification-for-protocols">CTX for Protocols</a> ·
   <a href="#-sdk--flash-loan-toolkit-for-developers">SDK for Developers</a> ·
   <a href="https://vaea.fi/flash/docs">Docs</a> ·
@@ -36,7 +36,7 @@ VAEA Flash gives three different audiences access to flash loans on Solana — e
 
 | Audience | Product | What it does |
 |:--|:--|:--|
-| **AI Agents** | **[MCP Server](#-mcp--flash-loans-for-ai-agents)** | An MCP server (TypeScript + Rust) that lets any AI agent discover liquidity, plan routes, check profitability, and build atomic flash loan transactions. The agent brings the strategy — VAEA provides the capital and the plumbing. |
+| **AI Agents** | **[Plugins](#-ai-agent-plugins--flash-loans-for-autonomous-agents)** | Native plugins for Solana Agent Kit, GOAT SDK, and ElizaOS. One line to add aggregated flash loans to any AI agent. 5 tools, 65+ tokens, automatic routing. |
 | **Protocols** | **[CTX No-CPI](#-ctx--zero-cpi-verification-for-protocols)** | A 102-byte PDA your Solana program reads to verify a flash loan is active — without consuming a single CPI level. Your program keeps its full 4-level depth. |
 | **Bot Developers** | **[SDK](#-sdk--flash-loan-toolkit-for-developers)** | A TypeScript + Rust SDK that aggregates Marginfi, Kamino, and Jupiter Lend. One function call, automatic routing, zero-downtime failover, ~91µs local build. |
 
@@ -44,58 +44,71 @@ All three products connect to the same underlying infrastructure: the **VAEA on-
 
 ---
 
-## 🤖 MCP — Flash Loans for AI Agents
+## 🤖 AI Agent Plugins — Flash Loans for Autonomous Agents
 
-**Audience:** AI agents (Claude, GPT, Cursor, ElizaOS, GOAT SDK, Solana Agent Kit) that need capital for on-chain strategies.
+**Audience:** AI agents (ElizaOS, Solana Agent Kit, GOAT SDK, LangChain, Vercel AI SDK) that need capital for on-chain strategies.
 
-**Problem:** AI agents can reason about arbitrage, liquidations, and DeFi strategies — but they can't access capital. They don't have wallets with millions in liquidity. They need a way to borrow, execute, and repay atomically.
+**Problem:** AI agents can reason about arbitrage, liquidations, and DeFi strategies — but they can't access capital. Existing flash loan tools are mono-protocol (Kamino OR Marginfi, never both). No comparison, no routing, no safety net.
 
-**Solution:** The VAEA MCP server gives AI agents eyes (read liquidity, fees, routes) and hands (build complete atomic flash loan transactions). The agent brings its own strategy — VAEA provides the capital and the plumbing.
+**Solution:** VAEA provides native plugins for the two leading AI agent frameworks. One line of code gives your agent access to aggregated flash loans across 3 protocols and 65+ tokens — with automatic routing, fee guards, and profitability checks.
 
-### How It Works
+### Solana Agent Kit Plugin (Recommended)
 
-```
-AI Agent (the brain — decides what to do)
-│
-│  vaea_get_capacity       → "What tokens are available? How much?"
-│  vaea_find_best_route    → "What's the cheapest path for 5000 SOL?"
-│  vaea_check_profitability → "Is my arb profitable after all fees?"
-│
-│  The agent decides ITS strategy (arb, liquidation, collateral swap...)
-│
-│  vaea_build_flash_loan   → VAEA returns the complete atomic TX
-│     ┌──────────────────────────────────────────┐
-│     │ ComputeBudget                            │ ← VAEA
-│     │ begin_flash                              │ ← VAEA
-│     │ borrow (Kamino/Marginfi/JupLend)         │ ← VAEA
-│     │ ────────────────────────────────────────  │
-│     │ >>> AGENT INSERTS ITS INSTRUCTIONS HERE < │ ← AGENT
-│     │ (swap, liquidate, deposit, whatever)     │ ← AGENT
-│     │ ────────────────────────────────────────  │
-│     │ repay                                    │ ← VAEA
-│     │ end_flash                                │ ← VAEA
-│     └──────────────────────────────────────────┘
-│
-│  User signs → TX executes atomically on-chain
+```typescript
+import { SolanaAgentKit } from "solana-agent-kit";
+import { VaeaFlashPlugin } from "@vaea/solana-agent-kit-plugin";
+
+const agent = new SolanaAgentKit(wallet, RPC_URL, { OPENAI_API_KEY })
+  .use(VaeaFlashPlugin());  // ← 1 line, that's it
 ```
 
-### MCP Tools (8)
+Works with: ElizaOS, LangChain, Vercel AI SDK, custom agents.
+
+### GOAT SDK Plugin
+
+```typescript
+import { vaeaFlashPlugin } from "@vaea/goat-plugin";
+
+const tools = await getOnChainTools({
+  wallet: solana({ connection, keypair }),
+  plugins: [vaeaFlashPlugin()],
+});
+```
+
+Works with: LangChain, Vercel AI SDK, ElizaOS, any GOAT-compatible framework.
+
+### Plugin Tools (5)
 
 | Tool | Type | Description |
 |:--|:--|:--|
-| `vaea_get_capacity` | 👁️ Eyes | Available liquidity — all tokens or filtered by symbol |
+| `vaea_check_capacity` | 👁️ Eyes | Available liquidity — all tokens or filtered by symbol |
 | `vaea_get_quote` | 👁️ Eyes | Exact fee breakdown for a specific flash loan |
-| `vaea_find_best_route` | 👁️ Eyes | Optimal route via Truth Engine + reasoning |
-| `vaea_check_profitability` | 👁️ Eyes | Is this strategy worth executing? send/wait/abort |
-| `vaea_get_protocol_status` | 👁️ Eyes | Marginfi/Kamino/JupLend health + pause status |
-| `vaea_get_liquidity_matrix` | 👁️ Eyes | Full token × protocol liquidity grid |
-| `vaea_build_flash_loan` | 🤲 Hands | Complete atomic TX with all instructions |
-| `vaea_build_sandwich` | 🤲 Hands | Prefix/suffix — agent adds its logic between |
+| `vaea_find_best_route` | 👁️ Eyes | Optimal route — compare Kamino vs Marginfi vs JupLend |
+| `vaea_check_profitability` | 👁️ Eyes | Is this strategy worth executing? Factors all costs |
+| `vaea_build_flash_loan` | 🔧 Build | Build unsigned atomic TX (prefix + suffix instructions) |
 
-### Quick Start
+### Why VAEA vs Direct Protocol Plugins
+
+| Feature | Direct (Kamino/Marginfi plugin) | VAEA Plugin |
+|:--|:--|:--|
+| Source comparison | ❌ Manual, per-protocol | ✅ Automatic across 3 |
+| Multi-source routing | ❌ | ✅ Split across protocols |
+| Fee guard | ❌ | ✅ Built-in |
+| Profitability check | ❌ | ✅ Built-in |
+| Tokens supported | ~20 per protocol | 65+ aggregated |
+| Plugins needed | 3 separate plugins | 1 plugin |
+
+### Security
+
+- **Build-only** — plugins never touch private keys, only build unsigned transactions
+- **Atomic** — if repay fails, entire TX reverts, zero risk
+- **Fee guard** — `max_fee_bps` auto-rejects expensive routes
+
+### Also Available: MCP Server
+
+For AI agents using the Model Context Protocol (Claude Desktop, Cursor, Windsurf), VAEA also provides an MCP server with 8 tools:
 
 ```json
-// claude_desktop_config.json / cursor mcp config
 {
   "mcpServers": {
     "vaea-flash": {
@@ -106,20 +119,13 @@ AI Agent (the brain — decides what to do)
 }
 ```
 
-That's it. Your AI agent now has access to flash loan liquidity across 3 protocols and 60+ tokens.
+### AI Agent Packages
 
-### Security
-
-- **No private keys** in the MCP server — it builds instructions, never signs
-- **Atomic transactions** — if repay fails, everything reverts, zero risk
-- **Fee guard** — `max_fee_bps` auto-rejects expensive routes
-
-### MCP Packages
-
-| Implementation | Path | Use case |
+| Package | Framework | Install |
 |:--|:--|:--|
-| TypeScript | `mcp/typescript/` | Claude Desktop, Cursor, Windsurf |
-| Rust | `mcp/rust/` | Low-latency agents, native bots |
+| `@vaea/solana-agent-kit-plugin` | Solana Agent Kit v2 | `npm i @vaea/solana-agent-kit-plugin` |
+| `@vaea/goat-plugin` | GOAT SDK | `npm i @vaea/goat-plugin` |
+| `@vaea/mcp-server` | MCP (Claude, Cursor) | `npx @vaea/mcp-server` |
 
 ---
 
@@ -290,7 +296,7 @@ let sig = flash.execute(BorrowParams {
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  AI Agent / Bot / Script / dApp                               │
-│  Uses: MCP Server (agents) or SDK (devs)                     │
+│  Uses: Plugins (AI agents) or SDK (devs)                     │
 │  → Discovers liquidity → Plans route → Builds TX              │
 │  → Smart Router picks cheapest across 3 protocols             │
 │  → Creates FlashState PDA on-chain                            │
@@ -306,7 +312,7 @@ let sig = flash.execute(BorrowParams {
 └─────────────────────────────────────────────────────────────┘
 ```
 
-The MCP server and SDK borrow capital. The CTX crate verifies the loan inside called programs. Together, they create a complete flash loan pipeline where the borrower gets aggregated liquidity and the called program gets Zero-CPI verification.
+The plugins and SDK borrow capital. The CTX crate verifies the loan inside called programs. Together, they create a complete flash loan pipeline where the borrower gets aggregated liquidity and the called program gets Zero-CPI verification.
 
 ---
 
@@ -379,7 +385,7 @@ Base URL: `https://api.vaea.fi` · Rate limit: 30 req/s per IP
 ┌─────────────────────────────────────────────────────────┐
 │  Consumers                                               │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐ │
-│  │ MCP Server  │  │ SDK (TS)    │  │ SDK (Rust)      │ │
+│  │ Plugins     │  │ SDK (TS)    │  │ SDK (Rust)      │ │
 │  │ AI Agents   │  │ Bot devs    │  │ Bot devs        │ │
 │  └──────┬──────┘  └──────┬──────┘  └────────┬────────┘ │
 └─────────┼────────────────┼──────────────────┼──────────┘
@@ -534,9 +540,12 @@ Mainnet:     April 2026
 
 ```
 vaea-flash/
+├── plugins/
+│   ├── solana-agent-kit/     # @vaea/solana-agent-kit-plugin — Agent Kit v2
+│   └── goat-sdk/             # @vaea/goat-plugin — GOAT SDK
 ├── mcp/
-│   ├── typescript/           # @vaea/mcp-server (npm) — MCP for AI agents
-│   └── rust/                 # vaea-mcp-server (Cargo) — MCP for AI agents
+│   ├── typescript/           # @vaea/mcp-server (npm) — MCP for Claude/Cursor
+│   └── rust/                 # vaea-mcp-server (Cargo) — MCP for Claude/Cursor
 ├── sdk/
 │   ├── typescript/           # @vaea/flash (npm) — SDK for bot devs
 │   └── rust/                 # vaea-flash-sdk (crates.io) — SDK for bot devs
@@ -549,62 +558,34 @@ vaea-flash/
 ├── examples/
 │   ├── typescript/
 │   └── rust/
-└── LICENSE                   # BSL-1.1
+└── LICENSE                   # MIT
 ```
 
 ---
 
-## License & Open-Source Philosophy
+## License
 
-### TL;DR
+Everything in this repository is **[MIT](LICENSE)** — use it, fork it, build on it, no restrictions.
 
-This repository is public and source-available under **[BSL-1.1](LICENSE)** (Business Source License). It automatically converts to **Apache 2.0** on **March 27, 2030**. The routing engine (backend/core) is in a separate private repository.
+### What's open vs what's not
 
-### Why BSL-1.1 and not MIT / Apache?
+| Component | License | Repo |
+|:--|:--|:--|
+| On-chain program | MIT | This repo |
+| SDK (TypeScript + Rust) | MIT | This repo |
+| AI Agent Plugins | MIT | This repo |
+| MCP Server | MIT | This repo |
+| CTX Crate | MIT | This repo |
+| Frontend | MIT | This repo |
+| Smart Router / API | — | Hosted service |
 
-I'm going to be transparent about this, because I know it matters to the community.
+The routing engine, the VTE, and the API backend are not in this repository — they run as a hosted service at `api.vaea.fi`. This is the same model used across the Solana ecosystem: Jupiter's routing engine is a hosted service, Jito's block engine is a hosted service, Helius's indexer is a hosted service. The SDKs, plugins, and interfaces are open — the infrastructure behind the API is operated as a service.
 
-Putting MIT or Apache on the public repo while keeping the core private would be **open-source theater** — it looks open, but the most critical piece (the Smart Router, the VTE, the scanner) isn't included. I don't want to pretend. BSL-1.1 is honest: you can read everything, use the SDK, integrate the CTX crate, build on top of VAEA — but you can't take our code and use it to build a competing service. Anyone is free to build their own flash loan aggregator from scratch — we welcome competition. We just ask that you don't use our work to do it.
+We believe this is the right tradeoff: you get full source access to every piece of code that touches your wallet, your transactions, and your programs. The routing logic that picks the cheapest protocol is an optimization detail — it doesn't affect the security model, and you can always call Kamino, Marginfi, or Jupiter Lend directly if you prefer.
 
-### What's public vs private
+### Audit
 
-| Component | Repo | License | Why |
-|:--|:--|:--|:--|
-| On-chain program | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Full source, auditable by anyone |
-| SDK (TypeScript + Rust) | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Developers need to read and trust the code |
-| MCP Server | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | AI agent builders need to inspect tools |
-| CTX Crate | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Protocols need to verify what they integrate |
-| Frontend | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Transparency |
-| **Smart Router / VTE** | `vaea-core` (private) | Proprietary | Core competitive advantage |
-| **Scanner** | `vaea-core` (private) | Proprietary | Core competitive advantage |
-| **API backend** | `vaea-core` (private) | Proprietary | Core competitive advantage |
-
-### The business reasoning
-
-This is the same model used by many successful Solana projects. Jupiter keeps its routing engine private. Jito keeps its block engine private. Helius keeps its indexer private. They all have public SDKs and open interfaces, but the core infrastructure that makes them competitive stays proprietary — and nobody considers them bad actors for it.
-
-VAEA is an infrastructure layer. The goal is to build a sustainable business that can fund long-term development, audits, and a team — not to release everything on day one and hope for donations. The BSL-1.1 license ensures that the code is **readable, auditable, and forkable for non-competing use** while protecting the business model during the critical growth phase.
-
-### The path to full open-source
-
-1. **March 27, 2030** — BSL automatically converts to Apache 2.0. Everything in this repo becomes fully permissive. No action required, no governance vote, no "maybe." It's written in the license.
-2. **Before 2030** — As the ecosystem matures and VAEA establishes its position, I intend to progressively open more components. The on-chain program is the first candidate for an earlier MIT/Apache release — likely after the first formal security audit.
-3. **The audit** — The first investment from any funding will be a professional security audit of the on-chain program. Until then, the program is deployed on mainnet for our own SDK and MCP to function, but **we explicitly recommend against using the CTX crate in production until the audit is complete**.
-
-### What you CAN do
-
-- ✅ Read and audit all public source code
-- ✅ Use the SDK to build bots, scripts, and applications
-- ✅ Use the MCP server with any AI agent
-- ✅ Integrate the CTX crate in your Solana program
-- ✅ Fork and modify for internal use, research, or education
-- ✅ Contribute improvements via pull requests
-
-### What you CANNOT do
-
-- ❌ Take VAEA's source code to build and operate a competing flash loan aggregator service (during the BSL period)
-
-To be clear: **we do not block competition.** Anyone is free to build their own flash loan aggregator from scratch. What we protect is our code — not the idea. That's the only restriction. Everything else is permitted.
+The first investment from any funding will be a professional security audit of the on-chain program. Until then, the program is deployed on devnet. **We recommend against using the CTX crate in production until the audit is complete.**
 
 <p align="center">
   <a href="https://vaea.fi">Website</a> ·

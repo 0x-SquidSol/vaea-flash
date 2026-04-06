@@ -121,6 +121,7 @@ export default function Introduction() {
         ['TypeScript SDK (@vaea/flash)', <Tag>✅ Built</Tag>],
         ['Rust SDK (vaea-flash-sdk)', <Tag>✅ Built</Tag>],
         ['MCP Server (TS + Rust)', <Tag>✅ Built</Tag>],
+        ['AI Agent Plugins (Agent Kit + GOAT)', <Tag>✅ Built</Tag>],
         ['Zero-CPI Crate (vaea-flash-ctx)', <Tag>✅ Ready</Tag>],
         ['npm + crates.io publish', <Tag color="orange">After mainnet</Tag>],
         ['Program (Mainnet)', <Tag color="orange">April 2026</Tag>],

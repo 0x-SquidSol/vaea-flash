@@ -136,7 +136,7 @@ export class VaeaClient {
     const quote = await this.getQuote(params.token, params.amount);
 
     const vaea_fee = quote.fee_breakdown.vaea_fee;
-    const network_fee = 0.000005; // ~5000 lamports
+    const network_fee = 0.000005; // Solana base fee: 5000 lamports (constant, not variable)
     const priority_fee = params.priority_fee ?? 0;
     const jito_tip = params.jito_tip ?? 0;
     const total_cost = vaea_fee + network_fee + priority_fee + jito_tip;

@@ -1,7 +1,7 @@
 {
   "name": "VAEA Flash",
   "short_name": "VAEA",
-  "description": "Flash loan infrastructure for Solana. MCP for AI agents, CTX for protocols, SDK for bot developers.",
+  "description": "Flash loan infrastructure for Solana. AI plugins for agents, CTX for protocols, SDK for bot developers.",
   "start_url": "/flash",
   "display": "standalone",
   "background_color": "#FEF4EF",

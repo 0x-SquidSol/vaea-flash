@@ -3,7 +3,7 @@ name = "vaea-mcp-server"
 version = "0.1.0"
 edition = "2021"
 description = "MCP server for VAEA Flash — give AI agents access to Solana flash loans"
-license = "BSL-1.1"
+license = "MIT"
 
 [lib]
 name = "vaea_mcp"

@@ -31,10 +31,16 @@ export function buildSandwichTool(client: VaeaClient): ToolDefinition {
       required: ['token', 'amount', 'user_pubkey'],
     },
     async handler(args) {
+      // Validate pubkey format before hitting the API
+      const pubkey = args.user_pubkey as string;
+      if (!pubkey || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pubkey)) {
+        throw new Error(`Invalid user_pubkey: '${pubkey}'. Must be a valid base58 Solana address.`);
+      }
+
       const result = await client.buildSimple({
         token: args.token as string,
         amount: args.amount as number,
-        user_pubkey: args.user_pubkey as string,
+        user_pubkey: pubkey,
       });
 
       return {

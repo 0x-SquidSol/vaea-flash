@@ -31,6 +31,7 @@ const PAGES: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   'ctx-reference':       () => import('../pages/ctx-reference'),
   'vsol-v2':             () => import('../pages/vsol-v2'),
   'auto-slippage':       () => import('../pages/auto-slippage'),
+  'execute-smart':       () => import('../pages/execute-smart'),
   /* ── MCP pages ── */
   'mcp-introduction':    () => import('../pages/mcp-introduction'),
   'mcp-quickstart':      () => import('../pages/mcp-quickstart'),

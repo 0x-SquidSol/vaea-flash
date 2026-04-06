@@ -49,7 +49,7 @@ export default function FlashDashboard() {
   const [simLoading, setSimLoading] = useState(false);
   const [responseMs, setResponseMs] = useState<number>(0);
   const [health, setHealth] = useState<HealthData | null>(null);
-  const [codeLang, setCodeLang] = useState<'mcp' | 'ts' | 'rust'>('ts');
+  const [codeLang, setCodeLang] = useState<'agent-kit' | 'ts' | 'rust'>('agent-kit');
   const [copied, setCopied] = useState(false);
 
 
@@ -189,19 +189,19 @@ flash.execute_local(
     // Repayment is handled automatically ✓
 ).await?;`;
 
-  const generateCodeMCP = () => `// claude_desktop_config.json
-{
-  "mcpServers": {
-    "vaea-flash": {
-      "command": "npx",
-      "args": ["-y", "@vaea/mcp-server"]
-    }
-  }
-}
+  const generateCodeAgentKit = () => `import { SolanaAgentKit } from "solana-agent-kit";
+import { VaeaFlashPlugin } from "@vaea/solana-agent-kit-plugin";
 
-// Then ask your AI agent:
-// "Borrow ${formatAmount(Number(simAmount || '1000'))} ${simToken}
-//  via flash loan and find the best route"`;
+const agent = new SolanaAgentKit(wallet, RPC_URL, options)
+  .use(VaeaFlashPlugin());
+
+// Your agent now has 5 flash loan tools:
+// vaea_check_capacity, vaea_get_quote,
+// vaea_find_best_route, vaea_check_profitability,
+// vaea_build_flash_loan
+
+// Example: agent borrows ${formatAmount(Number(simAmount || '1000'))} ${simToken}
+// via the cheapest protocol automatically`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(getCode());
@@ -209,7 +209,7 @@ flash.execute_local(
     setTimeout(() => setCopied(false), 2000);
   };
   const getCode = () => {
-    if (codeLang === 'mcp') return generateCodeMCP();
+    if (codeLang === 'agent-kit') return generateCodeAgentKit();
     if (codeLang === 'rust') return generateCodeRust();
     return generateCodeTS();
   };
@@ -228,13 +228,13 @@ flash.execute_local(
               Flash Loans,<br />Built for Everyone
             </h1>
             <p style={{ fontSize: '1rem', color: 'var(--text-2)', maxWidth: 460, marginBottom: 28, lineHeight: 1.8 }}>
-              <strong style={{ color: '#823FFF' }}>MCP</strong> for AI agents.
+              <strong style={{ color: '#823FFF' }}>AI Plugins</strong> for agents.
               {' '}<strong style={{ color: 'var(--emerald)' }}>CTX</strong> for protocols.
               {' '}<strong style={{ color: '#FF9060' }}>SDK</strong> for bot developers.
               <br />Flash loan aggregator across Marginfi, Kamino and Jupiter Lend.
             </p>
             <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-              <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 MCP for AI</Link>
+              <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 AI Plugins</Link>
               <Link href="/flash/docs" className="btn btn-ghost">SDK Docs</Link>
               <a href="#simulator" className="btn btn-ghost">Simulate ↓</a>
             </div>
@@ -626,7 +626,7 @@ flash.execute_local(
             <div className="pg-panel" style={{ overflow: 'hidden' }}>
               <div style={{ background: '#1E1E2E', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #2A2A3E' }}>
                 <div className="pg-code-tabs">
-                  {([['mcp', 'MCP'], ['ts', 'TypeScript'], ['rust', 'Rust']] as const).map(([key, label]) => (
+                  {([['agent-kit', 'Agent Kit'], ['ts', 'TypeScript'], ['rust', 'Rust']] as const).map(([key, label]) => (
                     <button key={key} className={`pg-code-tab ${codeLang === key ? 'active' : ''}`} onClick={() => setCodeLang(key as any)}>
                       {label}
                     </button>
@@ -679,7 +679,7 @@ flash.execute_local(
                   </span>
                 </div>
                 <span style={{ fontSize: '0.55rem', color: '#555577', fontWeight: 600 }}>
-                  {codeLang === 'mcp' ? 'MCP Server' : codeLang === 'ts' ? '@vaea/flash' : 'vaea_flash'} {codeLang === 'mcp' ? '' : 'SDK'}
+                  {codeLang === 'agent-kit' ? 'Agent Kit Plugin' : codeLang === 'ts' ? '@vaea/flash' : 'vaea_flash'} {codeLang === 'agent-kit' ? '' : 'SDK'}
                 </span>
               </div>
             </div>
@@ -725,7 +725,7 @@ flash.execute_local(
 
           <div className="grid-3" style={{ gap: 14, marginBottom: 24 }}>
             {[
-              { icon: '🤖', title: 'MCP — AI Agents', desc: 'Give Claude, Cursor, or ElizaOS direct access to flash loan liquidity. 8 tools, 6 resources, 3 prompts.', color: '#823FFF' },
+              { icon: '🤖', title: 'AI Plugins — Agents', desc: 'Native plugins for Solana Agent Kit, GOAT SDK & MCP. One line to add aggregated flash loans to any AI agent.', color: '#823FFF' },
               { icon: '🔐', title: 'CTX — Protocols', desc: 'Verify a flash loan from your Solana program. Read a 102-byte PDA. Zero CPI consumed. ~2K CU.', color: '#29C1A2' },
               { icon: '🛠️', title: 'SDK — Bot Developers', desc: 'One SDK, three protocols. Auto-routing, ~91µs local build, Jito bundles, smart retry.', color: '#FF9060' },
             ].map((f, i) => (
@@ -806,7 +806,7 @@ flash.execute_local(
             3 protocols. 60+ tokens. One infrastructure.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 MCP for AI Agents</Link>
+            <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 AI Plugins</Link>
             <Link href="/flash/docs/ctx-introduction" className="btn btn-ghost">🔐 CTX for Protocols</Link>
             <Link href="/flash/docs" className="btn btn-ghost">🛠️ SDK for Developers</Link>
           </div>

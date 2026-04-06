@@ -7,18 +7,43 @@ export default function McpIntroduction() {
     <div style={{ display: 'inline-flex', padding: '5px 14px', borderRadius: 'var(--r-full)', background: '#823FFF10', color: '#823FFF', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
       For AI Agents
     </div>
-    <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>MCP — Flash Loans for AI Agents</h1>
+    <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: 10, letterSpacing: '-0.03em' }}>AI Agent Integration</h1>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.92rem' }}>
-      The VAEA MCP Server gives AI agents (Claude, Cursor, ElizaOS, GPT) direct access to <strong>flash loan liquidity</strong> on Solana. Discover pools, simulate strategies, and build atomic transactions — all through the standard <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" style={{color:'#823FFF'}}>Model Context Protocol</a>.
+      VAEA provides <strong>native plugins</strong> for <a href="https://github.com/sendaifun/solana-agent-kit" target="_blank" rel="noopener" style={{color:'#823FFF'}}>Solana Agent Kit</a>, <a href="https://github.com/goat-sdk/goat" target="_blank" rel="noopener" style={{color:'#823FFF'}}>GOAT SDK</a>, and the <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" style={{color:'#823FFF'}}>Model Context Protocol</a>. One line of code gives your AI agent access to <strong>aggregated flash loans</strong> across Kamino, Marginfi, and Jupiter Lend — 65+ tokens, automatic routing, built-in safety.
     </p>
 
     <Callout type="info">This documentation is for <strong>AI agent developers</strong> who want to give their agents access to flash loan capital. If you{"'"}re writing bot code directly, see the <a href="/flash/docs/introduction" style={{color:'var(--emerald)'}}>SDK documentation</a>. If you{"'"}re building a Solana protocol, see <a href="/flash/docs/ctx-introduction" style={{color:'var(--emerald)'}}>CTX</a>.</Callout>
 
-    <h2 id="what" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>What is VAEA MCP</h2>
+    <h2 id="what" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Quick Start — Solana Agent Kit</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      An MCP server is a standard interface that lets AI agents call <strong>tools</strong>, read <strong>resources</strong>, and use <strong>prompts</strong>. VAEA{"'"}s MCP server exposes flash loan operations as tools that any MCP-compatible AI agent can invoke.
+      The <strong>recommended</strong> way to integrate VAEA with AI agents. Works with ElizaOS, LangChain, Vercel AI SDK, and any Agent Kit v2-compatible framework.
     </p>
-    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 24, fontSize: '0.88rem' }}>
+    <Code lang="typescript" code={`import { SolanaAgentKit } from "solana-agent-kit";
+import { VaeaFlashPlugin } from "@vaea/solana-agent-kit-plugin";
+
+const agent = new SolanaAgentKit(wallet, RPC_URL, { OPENAI_API_KEY })
+  .use(VaeaFlashPlugin());  // ← 1 line, that's it
+
+// Your agent now has 5 flash loan tools:
+// vaea_check_capacity, vaea_get_quote, vaea_find_best_route,
+// vaea_check_profitability, vaea_build_flash_loan`} />
+
+    <h2 id="goat" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>GOAT SDK Plugin</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      For agents built with the GOAT framework (200+ plugins, framework-agnostic).
+    </p>
+    <Code lang="typescript" code={`import { vaeaFlashPlugin } from "@vaea/goat-plugin";
+
+const tools = await getOnChainTools({
+  wallet: solana({ connection, keypair }),
+  plugins: [vaeaFlashPlugin()],
+});`} />
+
+    <h2 id="mcp" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>MCP Server (Claude, Cursor)</h2>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
+      For AI agents using the Model Context Protocol (Claude Desktop, Cursor, Windsurf). Provides 8 tools, 6 resources, and 3 prompts.
+    </p>
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
       The agent doesn{"'"}t need to understand Solana transactions, PDAs, or lending protocols. It calls <code>vaea_get_capacity</code> to discover available liquidity, <code>vaea_find_best_route</code> to plan its strategy, and <code>vaea_build_flash_loan</code> to get a ready-to-sign transaction.
     </p>
 
@@ -37,20 +62,20 @@ export default function McpIntroduction() {
 
     <Callout type="tip"><strong>Zero private keys.</strong> The MCP server never handles private keys. It builds unsigned transactions that the agent asks the user (or a separate signing service) to sign. This is by design — the agent constructs, the user approves.</Callout>
 
-    <h2 id="tools" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Tools Overview</h2>
+    <h2 id="tools" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Plugin Tools (5)</h2>
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginBottom: 16, fontSize: '0.88rem' }}>
-      The MCP server exposes <strong>8 tools</strong>, <strong>6 resources</strong>, and <strong>3 prompts</strong>.
+      All plugins (Agent Kit, GOAT, MCP) share the same <strong>5 core tools</strong>. The MCP server adds 3 bonus tools.
     </p>
     <DocTable headers={['Tool', 'Category', 'What It Does']} rows={[
-      ['vaea_get_capacity', '👁️ Eyes', 'Available liquidity per token across all protocols'],
+      ['vaea_check_capacity', '👁️ Eyes', 'Available liquidity per token across all protocols'],
       ['vaea_get_quote', '👁️ Eyes', 'Fee breakdown for a specific borrow'],
-      ['vaea_find_best_route', '👁️ Eyes', 'Best protocol + confidence score'],
+      ['vaea_find_best_route', '👁️ Eyes', 'Best protocol + cost comparison'],
       ['vaea_check_profitability', '👁️ Eyes', 'Net profit after all costs'],
-      ['vaea_get_protocol_status', '👁️ Eyes', 'Protocol health (active/paused)'],
-      ['vaea_get_liquidity_matrix', '👁️ Eyes', 'Full token × protocol breakdown'],
-      ['vaea_build_flash_loan', '🤲 Hands', 'Build unsigned flash loan TX'],
-      ['vaea_build_sandwich', '🤲 Hands', 'Build multi-token sandwich TX'],
+      ['vaea_build_flash_loan', '🔧 Build', 'Build unsigned flash loan TX'],
     ]} />
+    <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginTop: 12, marginBottom: 16, fontSize: '0.82rem', fontStyle: 'italic' }}>
+      MCP also includes: vaea_get_protocol_status, vaea_get_liquidity_matrix, vaea_build_sandwich
+    </p>
 
     <h2 id="security" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Security Model</h2>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 24 }}>
@@ -68,12 +93,13 @@ export default function McpIntroduction() {
     </div>
 
     <h2 id="packages" style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: 10, marginTop: 40, paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>Packages</h2>
-    <DocTable headers={['Package', 'Language', 'Install']} rows={[
-      ['@vaea/mcp-server', 'TypeScript', 'npx @vaea/mcp-server'],
-      ['vaea-mcp (binary)', 'Rust', 'cargo install vaea-mcp'],
+    <DocTable headers={['Package', 'Framework', 'Install']} rows={[
+      ['@vaea/solana-agent-kit-plugin', 'Agent Kit v2', 'npm i @vaea/solana-agent-kit-plugin'],
+      ['@vaea/goat-plugin', 'GOAT SDK', 'npm i @vaea/goat-plugin'],
+      ['@vaea/mcp-server', 'MCP (Claude/Cursor)', 'npx @vaea/mcp-server'],
     ]} />
     <p style={{ color: 'var(--text-2)', lineHeight: 1.8, marginTop: 12, fontSize: '0.88rem' }}>
-      Both implementations expose the exact same 8 tools, 6 resources, and 3 prompts. Use TypeScript for quick setup, Rust for performance-critical deployments.
+      Use Agent Kit or GOAT for autonomous agents. Use MCP for interactive AI assistants (Claude Desktop, Cursor).
     </p>
   </>);
 }

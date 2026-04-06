@@ -14,7 +14,12 @@
 
 - TypeScript: `npm install @vaea/flash` — [SDK Docs](https://vaea.fi/flash/docs/introduction)
 - Rust: `cargo add vaea-flash-sdk` — [SDK Docs](https://vaea.fi/flash/docs/introduction)
-- Python: `pip install vaea-flash` — [SDK Docs](https://vaea.fi/flash/docs/introduction)
+
+## AI Agent Plugins
+
+- Solana Agent Kit v2: `npm install @vaea/solana-agent-kit-plugin` — [Plugin Docs](https://vaea.fi/flash/docs/mcp-introduction)
+- GOAT SDK: `npm install @vaea/goat-plugin` — [Plugin Docs](https://vaea.fi/flash/docs/mcp-introduction)
+- MCP Server: `npx @vaea/mcp-server` — for Claude Desktop, Cursor, Windsurf
 
 ## For Protocol Developers
 

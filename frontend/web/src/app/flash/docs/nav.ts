@@ -15,13 +15,13 @@ export interface NavGroup {
 
 export type DocTrack = 'mcp' | 'sdk' | 'ctx';
 
-/* ── MCP Track — Flash Loans for AI Agents ── */
+/* ── AI Agent Track — Plugins + MCP for AI Agents ── */
 export const MCP_NAV: NavGroup[] = [
   {
     title: 'Getting Started',
     pages: [
-      { slug: 'mcp-introduction', title: 'Introduction', description: 'What is VAEA MCP — give AI agents access to flash loan liquidity on Solana', icon: '📖',
-        headings: [{ id: 'what', label: 'What is VAEA MCP', level: 2 }, { id: 'how', label: 'How It Works', level: 2 }, { id: 'tools', label: 'Tools Overview', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }] },
+      { slug: 'mcp-introduction', title: 'AI Agent Integration', description: 'Give AI agents access to flash loans — Agent Kit, GOAT SDK & MCP plugins', icon: '📖',
+        headings: [{ id: 'what', label: 'Agent Kit Plugin', level: 2 }, { id: 'goat', label: 'GOAT SDK Plugin', level: 2 }, { id: 'mcp', label: 'MCP Server', level: 2 }, { id: 'tools', label: 'Plugin Tools (5)', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }] },
       { slug: 'mcp-quickstart', title: 'Quick Start', description: 'Configure Claude Desktop, Cursor, or any MCP client in 2 minutes', icon: '🚀',
         headings: [{ id: 'claude', label: 'Claude Desktop', level: 2 }, { id: 'cursor', label: 'Cursor', level: 2 }, { id: 'first-call', label: 'First Tool Call', level: 2 }, { id: 'rust', label: 'Rust Server', level: 2 }] },
     ],
@@ -79,6 +79,8 @@ export const SDK_NAV: NavGroup[] = [
         headings: [{ id: 'real-time-fees', label: 'Real-Time Fee Calculation', level: 2 }, { id: 'code', label: 'Code Examples', level: 2 }, { id: 'response', label: 'Response Schema', level: 2 }, { id: 'use-cases', label: 'Use Cases', level: 2 }] },
       { slug: 'multi-token-flash', title: 'Multi-Token Flash', description: 'Borrow multiple tokens in a single atomic TX', icon: '🔗',
         headings: [{ id: 'pattern', label: 'Transaction Pattern', level: 2 }, { id: 'code', label: 'Code Examples', level: 2 }, { id: 'pda', label: 'PDA Isolation', level: 2 }, { id: 'limits', label: 'Limits', level: 2 }] },
+      { slug: 'execute-smart', title: 'executeSmart()', description: 'Auto-routed multi-source execution — splits across protocols', icon: '🧠',
+        headings: [{ id: 'what', label: 'What is executeSmart?', level: 2 }, { id: 'how', label: 'How It Works', level: 2 }, { id: 'code', label: 'Code Examples', level: 2 }, { id: 'vs-execute', label: 'executeSmart() vs execute()', level: 2 }] },
       { slug: 'profitability-check', title: 'Profitability Check', description: 'Cost estimation and profit analysis before sending', icon: '📊',
         headings: [{ id: 'code', label: 'Usage', level: 2 }, { id: 'levels', label: 'Recommendation Levels', level: 2 }, { id: 'breakdown', label: 'Cost Breakdown', level: 2 }] },
       { slug: 'smart-retry', title: 'Smart Retry', description: 'Auto retry with priority fee escalation', icon: '🔄',

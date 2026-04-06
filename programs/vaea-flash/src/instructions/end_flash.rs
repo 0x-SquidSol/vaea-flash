@@ -32,9 +32,15 @@ pub struct EndFlash<'info> {
 }
 
 pub fn handler(ctx: Context<EndFlash>, _amount_repaid: u64) -> Result<()> {
-    // --- Instruction Introspection: Verify begin_flash exists earlier in this TX ---
-    // C5: Also verify that the begin_flash corresponds to the SAME payer and token_mint
+    // --- Anti-CPI guard: reject CPI calls (like Kamino FlashBorrowCpi) ---
     let current_index = load_current_index_checked(&ctx.accounts.sysvar_instructions)?;
+    let current_ix = load_instruction_at_checked(current_index as usize, &ctx.accounts.sysvar_instructions)?;
+    require!(
+        current_ix.program_id == crate::ID,
+        FlashError::CpiCallForbidden
+    );
+
+    // --- Instruction Introspection: Verify begin_flash exists earlier in this TX ---
     let mut found_begin_flash = false;
     
     let begin_flash_hash = anchor_lang::solana_program::hash::hash(b"global:begin_flash");

@@ -95,17 +95,41 @@ let sig = flash.execute(BorrowParams {
     ..Default::default()
 }).await?;
 ```
+## AI Agent Plugins
 
-### Python
+VAEA provides native plugins for the two leading AI agent frameworks on Solana:
+
+### Solana Agent Kit v2
 ```bash
-pip install vaea-flash
+npm install @vaea/solana-agent-kit-plugin
 ```
-```python
-from vaea_flash import VaeaFlash, VaeaConfig
+```typescript
+import { SolanaAgentKit } from "solana-agent-kit";
+import { VaeaFlashPlugin } from "@vaea/solana-agent-kit-plugin";
 
-async with VaeaFlash(VaeaConfig(api_url="https://api.vaea.fi")) as flash:
-    sig = await flash.execute(token="SOL", amount=5000, user_instructions=[my_arb_ix])
+const agent = new SolanaAgentKit(wallet, RPC_URL, { OPENAI_API_KEY })
+  .use(VaeaFlashPlugin());
 ```
+
+### GOAT SDK (LangChain, Vercel AI, ElizaOS)
+```bash
+npm install @vaea/goat-plugin
+```
+```typescript
+import { vaeaFlash } from "@vaea/goat-plugin";
+
+const tools = await getOnChainTools({
+  wallet: solana({ connection, keypair }),
+  plugins: [vaeaFlash()],
+});
+```
+
+### Plugin Tools (5)
+- `vaea_check_capacity` — Available liquidity (65+ tokens)
+- `vaea_get_quote` — Fee breakdown before borrowing
+- `vaea_find_best_route` — Compare Kamino vs Marginfi vs JupLend
+- `vaea_check_profitability` — Verify trade is profitable after ALL fees
+- `vaea_build_flash_loan` — Build the atomic transaction
 
 ## REST API
 

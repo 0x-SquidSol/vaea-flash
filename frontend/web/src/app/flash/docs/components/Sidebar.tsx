@@ -30,7 +30,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       {/* ── SDK / CTX Switcher ── */}
       <div style={{ padding: '16px 16px 12px', display: 'flex', gap: 6 }}>
         {([
-          { key: 'mcp' as DocTrack, label: 'MCP', desc: 'AI Agents', color: '#823FFF' },
+          { key: 'mcp' as DocTrack, label: 'AI Plugins', desc: 'Agent Kit · GOAT · MCP', color: '#823FFF' },
           { key: 'sdk' as DocTrack, label: 'SDK', desc: 'Bot Devs', color: '#FF9060' },
           { key: 'ctx' as DocTrack, label: 'CTX', desc: 'Protocols', color: '#29C1A2' },
         ]).map(t => {
