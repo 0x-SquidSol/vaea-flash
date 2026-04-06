@@ -32,13 +32,11 @@ const PAGES: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   'vsol-v2':             () => import('../pages/vsol-v2'),
   'auto-slippage':       () => import('../pages/auto-slippage'),
   'execute-smart':       () => import('../pages/execute-smart'),
-  /* ── MCP pages ── */
-  'mcp-introduction':    () => import('../pages/mcp-introduction'),
-  'mcp-quickstart':      () => import('../pages/mcp-quickstart'),
-  'mcp-tools':           () => import('../pages/mcp-tools'),
-  'mcp-resources':       () => import('../pages/mcp-resources'),
-  'mcp-prompts':         () => import('../pages/mcp-prompts'),
-  'mcp-build-tx':        () => import('../pages/mcp-build-tx'),
+  /* ── AI Agent pages ── */
+  'ai-overview':         () => import('../pages/ai-overview'),
+  'ai-tools':            () => import('../pages/ai-tools'),
+  'ai-build-tx':         () => import('../pages/ai-build-tx'),
+  'ai-mcp':              () => import('../pages/ai-mcp'),
 };
 
 export function generateStaticParams() {

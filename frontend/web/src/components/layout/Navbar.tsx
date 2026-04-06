@@ -10,7 +10,7 @@ const NAV = [
   { href: '/flash/tools', label: 'Tools' },
   { href: '/flash/pool-loan', label: 'Pools Loan' },
   { href: '/flash/docs', label: 'Docs', dropdown: [
-    { href: '/flash/docs/mcp-introduction', label: 'AI Plugins', desc: 'Agent Kit · GOAT · MCP', icon: '🤖', color: '#823FFF' },
+    { href: '/flash/docs/ai-overview', label: 'AI Plugins', desc: 'Agent Kit · GOAT · MCP', icon: '🤖', color: '#823FFF' },
     { href: '/flash/docs/ctx-introduction', label: 'CTX', desc: 'Protocols', icon: '🔐', color: '#29C1A2' },
     { href: '/flash/docs/introduction', label: 'SDK', desc: 'Developers', icon: '🛠️', color: '#FF9060' },
   ]},

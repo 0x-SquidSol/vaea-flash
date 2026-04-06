@@ -15,33 +15,29 @@ export interface NavGroup {
 
 export type DocTrack = 'mcp' | 'sdk' | 'ctx';
 
-/* ── AI Agent Track — Plugins + MCP for AI Agents ── */
-export const MCP_NAV: NavGroup[] = [
+/* ── AI Agent Track — Plugins for AI Agents ── */
+export const AI_NAV: NavGroup[] = [
   {
     title: 'Getting Started',
     pages: [
-      { slug: 'mcp-introduction', title: 'AI Agent Integration', description: 'Give AI agents access to flash loans — Agent Kit, GOAT SDK & MCP plugins', icon: '📖',
-        headings: [{ id: 'what', label: 'Agent Kit Plugin', level: 2 }, { id: 'goat', label: 'GOAT SDK Plugin', level: 2 }, { id: 'mcp', label: 'MCP Server', level: 2 }, { id: 'tools', label: 'Plugin Tools (5)', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }] },
-      { slug: 'mcp-quickstart', title: 'Quick Start', description: 'Configure Claude Desktop, Cursor, or any MCP client in 2 minutes', icon: '🚀',
-        headings: [{ id: 'claude', label: 'Claude Desktop', level: 2 }, { id: 'cursor', label: 'Cursor', level: 2 }, { id: 'first-call', label: 'First Tool Call', level: 2 }, { id: 'rust', label: 'Rust Server', level: 2 }] },
+      { slug: 'ai-overview', title: 'AI Agent Plugins', description: 'Give AI agents access to flash loans — Agent Kit, GOAT SDK & MCP', icon: '🤖',
+        headings: [{ id: 'compare', label: 'Choose Your Plugin', level: 2 }, { id: 'agent-kit', label: 'Solana Agent Kit v2', level: 2 }, { id: 'goat', label: 'GOAT SDK', level: 2 }, { id: 'flow', label: 'Agent Flow', level: 2 }, { id: 'security', label: 'Security Model', level: 2 }, { id: 'packages', label: 'Packages', level: 2 }, { id: 'next', label: 'Next Steps', level: 2 }] },
     ],
   },
   {
-    title: 'Tools & Resources',
+    title: 'Reference',
     pages: [
-      { slug: 'mcp-tools', title: 'MCP Tools (8)', description: 'All 8 tools: capacity, quote, route, profitability, status, matrix, build, sandwich', icon: '🔧',
-        headings: [{ id: 'capacity', label: 'vaea_get_capacity', level: 2 }, { id: 'quote', label: 'vaea_get_quote', level: 2 }, { id: 'route', label: 'vaea_find_best_route', level: 2 }, { id: 'profitability', label: 'vaea_check_profitability', level: 2 }, { id: 'status', label: 'vaea_get_protocol_status', level: 2 }, { id: 'matrix', label: 'vaea_get_liquidity_matrix', level: 2 }, { id: 'build', label: 'vaea_build_flash_loan', level: 2 }, { id: 'sandwich', label: 'vaea_build_sandwich', level: 2 }] },
-      { slug: 'mcp-resources', title: 'Resources (6)', description: 'Live data resources: liquidity, fees, protocols, matrix, stats, discovery', icon: '📊',
-        headings: [{ id: 'liquidity', label: 'vaea://liquidity', level: 2 }, { id: 'fees', label: 'vaea://fees', level: 2 }, { id: 'protocols', label: 'vaea://protocols', level: 2 }, { id: 'matrix', label: 'vaea://matrix', level: 2 }, { id: 'stats', label: 'vaea://stats', level: 2 }, { id: 'discovery', label: 'vaea://discovery', level: 2 }] },
-      { slug: 'mcp-prompts', title: 'Prompts (3)', description: 'Pre-built strategy prompts: arbitrage, liquidation, collateral swap', icon: '💬',
-        headings: [{ id: 'arbitrage', label: 'flash_arbitrage', level: 2 }, { id: 'liquidation', label: 'flash_liquidation', level: 2 }, { id: 'swap', label: 'flash_collateral_swap', level: 2 }] },
+      { slug: 'ai-tools', title: 'Plugin Tools (5)', description: 'All 5 tools: capacity, quote, route, profitability, build — with examples', icon: '🔧',
+        headings: [{ id: 'capacity', label: 'vaea_check_capacity', level: 2 }, { id: 'quote', label: 'vaea_get_quote', level: 2 }, { id: 'route', label: 'vaea_find_best_route', level: 2 }, { id: 'profitability', label: 'vaea_check_profitability', level: 2 }, { id: 'build', label: 'vaea_build_flash_loan', level: 2 }, { id: 'summary', label: 'Summary', level: 2 }] },
+      { slug: 'ai-build-tx', title: 'Build Atomic TX', description: 'How an AI agent builds and executes a complete flash loan transaction', icon: '⚡',
+        headings: [{ id: 'flow', label: 'Agent Flow', level: 2 }, { id: 'structure', label: 'Transaction Structure', level: 2 }, { id: 'sign', label: 'Signing & Sending', level: 2 }, { id: 'example', label: 'Full Example', level: 2 }] },
     ],
   },
   {
-    title: 'Building Transactions',
+    title: 'MCP Server',
     pages: [
-      { slug: 'mcp-build-tx', title: 'Build Atomic TX', description: 'How an AI agent builds and executes a complete flash loan transaction', icon: '⚡',
-        headings: [{ id: 'flow', label: 'Agent Flow', level: 2 }, { id: 'build', label: 'Building the TX', level: 2 }, { id: 'insert', label: 'Inserting Logic', level: 2 }, { id: 'sign', label: 'Signing & Sending', level: 2 }, { id: 'example', label: 'Full Example', level: 2 }] },
+      { slug: 'ai-mcp', title: 'MCP (Claude/Cursor)', description: 'MCP server setup for Claude Desktop, Cursor, Windsurf', icon: '🖥️',
+        headings: [{ id: 'claude', label: 'Claude Desktop', level: 2 }, { id: 'cursor', label: 'Cursor / Windsurf', level: 2 }, { id: 'tools', label: 'MCP Tools (8)', level: 2 }, { id: 'resources', label: 'Resources (6)', level: 2 }, { id: 'prompts', label: 'Prompts (3)', level: 2 }, { id: 'rust', label: 'Rust Server', level: 2 }] },
     ],
   },
 ];
@@ -154,15 +150,15 @@ export const CTX_NAV: NavGroup[] = [
 ];
 
 /* ── Combined for slug resolution ── */
-export const NAV = [...MCP_NAV, ...SDK_NAV, ...CTX_NAV];
+export const NAV = [...AI_NAV, ...SDK_NAV, ...CTX_NAV];
 export const ALL_PAGES = NAV.flatMap(g => g.pages);
 export const SLUGS = ALL_PAGES.map(p => p.slug);
 
 /* ── Track detection from slug ── */
-const MCP_SLUGS = new Set(MCP_NAV.flatMap(g => g.pages.map(p => p.slug)));
+const AI_SLUGS = new Set(AI_NAV.flatMap(g => g.pages.map(p => p.slug)));
 const CTX_SLUGS = new Set(CTX_NAV.flatMap(g => g.pages.map(p => p.slug)));
 export function getTrackForSlug(slug: string): DocTrack {
-  if (MCP_SLUGS.has(slug)) return 'mcp';
+  if (AI_SLUGS.has(slug)) return 'mcp';
   if (CTX_SLUGS.has(slug)) return 'ctx';
   return 'sdk';
 }

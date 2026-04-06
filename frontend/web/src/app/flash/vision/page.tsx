@@ -100,7 +100,7 @@ export default function VisionPage() {
             VAEA is the infrastructure layer that makes flash loans actually usable — not just for hardcore Solana devs, but for anyone who needs instant capital.
           </p>
           <p>
-            We aggregate liquidity from three lending protocols — Marginfi, Kamino, and Jupiter Lend — and expose it through a single SDK (TypeScript and Rust) and an MCP server for AI agents. The Smart Router automatically selects the cheapest source with sufficient liquidity. Anyone can execute a flash loan in three lines of code.
+            We aggregate liquidity from three lending protocols — Marginfi, Kamino, and Jupiter Lend — and expose it through a single SDK (TypeScript and Rust) and native plugins for AI agents. The Smart Router automatically selects the cheapest source with sufficient liquidity. Anyone can execute a flash loan in three lines of code.
           </p>
           <p>
             But the real innovation is <strong>CTX — our Zero-CPI verification standard</strong>. On Solana, verifying a flash loan from another program normally requires a cross-program invocation (CPI), which consumes one of the four available CPI depth levels. CTX eliminates this by letting your program read a PDA instead — zero CPI consumed. Your protocol can verify that a VAEA flash loan is active, see the exact amount and token borrowed, and even inspect transaction structure metadata (how many instructions, where borrow and repay sit in the TX) — all without calling our program.
@@ -129,7 +129,7 @@ export default function VisionPage() {
             AI agents are entering DeFi — systems that can reason, plan, and execute autonomously. They can spot arbitrage paths across 15 DEXes in milliseconds. But they have one critical limitation: <strong>they have no capital</strong>. A brain without hands.
           </p>
           <p>
-            Flash loans are the perfect answer. They give AI agents instant access to capital with zero risk — borrow, execute, repay, atomically. That{"'"}s why we built the <strong>MCP server</strong>: any AI agent can discover liquidity, plan routes, and build flash loan transactions. The agent brings the intelligence. VAEA provides the capital.
+            Flash loans are the perfect answer. They give AI agents instant access to capital with zero risk — borrow, execute, repay, atomically. That{"'"}s why we built <strong>native plugins for Solana Agent Kit and GOAT SDK</strong> — one line of code gives any AI agent access to aggregated flash loans. The agent discovers capacity, checks profitability, and builds an atomic transaction. It brings the intelligence. VAEA provides the capital.
           </p>
           <p>
             We believe DeFi is heading toward <strong>AI agents operating as autonomous economic actors</strong>, executing strategies at machine speed, with flash loans as their source of capital. That future needs plumbing. That{"'"}s what we{"'"}re building.

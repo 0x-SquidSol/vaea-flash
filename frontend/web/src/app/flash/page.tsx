@@ -234,7 +234,7 @@ const agent = new SolanaAgentKit(wallet, RPC_URL, options)
               <br />Flash loan aggregator across Marginfi, Kamino and Jupiter Lend.
             </p>
             <div className="hero-buttons" style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-              <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 AI Plugins</Link>
+              <Link href="/flash/docs/ai-overview" className="btn btn-dark">🤖 AI Plugins</Link>
               <Link href="/flash/docs" className="btn btn-ghost">SDK Docs</Link>
               <a href="#simulator" className="btn btn-ghost">Simulate ↓</a>
             </div>
@@ -806,7 +806,7 @@ const agent = new SolanaAgentKit(wallet, RPC_URL, options)
             3 protocols. 60+ tokens. One infrastructure.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/flash/docs/mcp-introduction" className="btn btn-dark">🤖 AI Plugins</Link>
+            <Link href="/flash/docs/ai-overview" className="btn btn-dark">🤖 AI Plugins</Link>
             <Link href="/flash/docs/ctx-introduction" className="btn btn-ghost">🔐 CTX for Protocols</Link>
             <Link href="/flash/docs" className="btn btn-ghost">🛠️ SDK for Developers</Link>
           </div>

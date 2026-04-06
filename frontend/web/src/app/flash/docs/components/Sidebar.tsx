@@ -1,6 +1,6 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
-import { SDK_NAV, CTX_NAV, MCP_NAV, getTrackForSlug } from '../nav';
+import { SDK_NAV, CTX_NAV, AI_NAV, getTrackForSlug } from '../nav';
 import type { DocTrack, NavGroup } from '../nav';
 
 export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -10,7 +10,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const activeTrack = getTrackForSlug(current);
 
   const switchTrack = (track: DocTrack) => {
-    const nav = track === 'mcp' ? MCP_NAV : track === 'ctx' ? CTX_NAV : SDK_NAV;
+    const nav = track === 'mcp' ? AI_NAV : track === 'ctx' ? CTX_NAV : SDK_NAV;
     const firstSlug = nav[0]?.pages[0]?.slug;
     if (firstSlug) {
       router.push(`/flash/docs/${firstSlug}`);
@@ -18,7 +18,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     }
   };
 
-  const groups: NavGroup[] = activeTrack === 'mcp' ? MCP_NAV : activeTrack === 'ctx' ? CTX_NAV : SDK_NAV;
+  const groups: NavGroup[] = activeTrack === 'mcp' ? AI_NAV : activeTrack === 'ctx' ? CTX_NAV : SDK_NAV;
 
   return (
     <aside className="docs-no-scrollbar" style={{
