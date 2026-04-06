@@ -564,7 +564,7 @@ This repository is public and source-available under **[BSL-1.1](LICENSE)** (Bus
 
 I'm going to be transparent about this, because I know it matters to the community.
 
-Putting MIT or Apache on the public repo while keeping the core private would be **open-source theater** — it looks open, but the most critical piece (the Smart Router, the VTE, the scanner) isn't included. I don't want to pretend. BSL-1.1 is honest: you can read everything, use the SDK, integrate the CTX crate, build on top of VAEA — but you can't fork it to run a competing flash loan aggregator service. That's the only restriction.
+Putting MIT or Apache on the public repo while keeping the core private would be **open-source theater** — it looks open, but the most critical piece (the Smart Router, the VTE, the scanner) isn't included. I don't want to pretend. BSL-1.1 is honest: you can read everything, use the SDK, integrate the CTX crate, build on top of VAEA — but you can't take our code and use it to build a competing service. Anyone is free to build their own flash loan aggregator from scratch — we welcome competition. We just ask that you don't use our work to do it.
 
 ### What's public vs private
 
@@ -602,13 +602,9 @@ VAEA is an infrastructure layer. The goal is to build a sustainable business tha
 
 ### What you CANNOT do
 
-- ❌ Operate a standalone, production-grade flash loan aggregator that directly competes with VAEA Flash (during the BSL period)
+- ❌ Take VAEA's source code to build and operate a competing flash loan aggregator service (during the BSL period)
 
-That's the only restriction. Everything else is permitted.
-
-### A note on being a solo founder
-
-I'm building VAEA as a solo founder — not because I don't value teams, but because I wanted every technical decision aligned with the vision before bringing people on. I've been an entrepreneur for 10 years. If VAEA gets funded, the first hire will be engineers, and the first expense will be a security audit. The BSL license protects the runway needed to make that happen responsibly.
+To be clear: **we do not block competition.** Anyone is free to build their own flash loan aggregator from scratch. What we protect is our code — not the idea. That's the only restriction. Everything else is permitted.
 
 <p align="center">
   <a href="https://vaea.fi">Website</a> ·

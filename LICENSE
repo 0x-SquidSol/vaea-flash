@@ -8,7 +8,7 @@ Parameters
 
 Licensor: VAEA Protocol
 Licensed Work: VAEA Flash Protocol
-Additional Use Grant: Integration and SDK usage are always permitted. You may use, copy, modify, and distribute the Licensed Work for any purpose EXCEPT operating a standalone, production-grade flash loan service or aggregator that directly competes with VAEA Flash.
+Additional Use Grant: Integration and SDK usage are always permitted. You may use, copy, modify, and distribute the Licensed Work for any purpose EXCEPT using the Licensed Work (or substantial portions of it) to build and operate a flash loan aggregator service that competes with VAEA Flash. Building a competing service from scratch, without using VAEA's code, is expressly permitted.
 Change Date: 2030-03-27
 Change License: Apache License, Version 2.0
 
