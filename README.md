@@ -554,11 +554,61 @@ vaea-flash/
 
 ---
 
-## License
+## License & Open-Source Philosophy
 
-VAEA Flash is licensed under **BSL-1.1**. Free to use, integrate, and build on. Restriction: cannot operate a competing flash loan aggregator service during the BSL period. **Change Date: March 27, 2030** — converts to MIT.
+### TL;DR
 
----
+This repository is public and source-available under **[BSL-1.1](LICENSE)** (Business Source License). It automatically converts to **Apache 2.0** on **March 27, 2030**. The routing engine (backend/core) is in a separate private repository.
+
+### Why BSL-1.1 and not MIT / Apache?
+
+I'm going to be transparent about this, because I know it matters to the community.
+
+Putting MIT or Apache on the public repo while keeping the core private would be **open-source theater** — it looks open, but the most critical piece (the Smart Router, the VTE, the scanner) isn't included. I don't want to pretend. BSL-1.1 is honest: you can read everything, use the SDK, integrate the CTX crate, build on top of VAEA — but you can't fork it to run a competing flash loan aggregator service. That's the only restriction.
+
+### What's public vs private
+
+| Component | Repo | License | Why |
+|:--|:--|:--|:--|
+| On-chain program | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Full source, auditable by anyone |
+| SDK (TypeScript + Rust) | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Developers need to read and trust the code |
+| MCP Server | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | AI agent builders need to inspect tools |
+| CTX Crate | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Protocols need to verify what they integrate |
+| Frontend | `vaea-flash` (this repo) | BSL-1.1 → Apache 2.0 | Transparency |
+| **Smart Router / VTE** | `vaea-core` (private) | Proprietary | Core competitive advantage |
+| **Scanner** | `vaea-core` (private) | Proprietary | Core competitive advantage |
+| **API backend** | `vaea-core` (private) | Proprietary | Core competitive advantage |
+
+### The business reasoning
+
+This is the same model used by many successful Solana projects. Jupiter keeps its routing engine private. Jito keeps its block engine private. Helius keeps its indexer private. They all have public SDKs and open interfaces, but the core infrastructure that makes them competitive stays proprietary — and nobody considers them bad actors for it.
+
+VAEA is an infrastructure layer. The goal is to build a sustainable business that can fund long-term development, audits, and a team — not to release everything on day one and hope for donations. The BSL-1.1 license ensures that the code is **readable, auditable, and forkable for non-competing use** while protecting the business model during the critical growth phase.
+
+### The path to full open-source
+
+1. **March 27, 2030** — BSL automatically converts to Apache 2.0. Everything in this repo becomes fully permissive. No action required, no governance vote, no "maybe." It's written in the license.
+2. **Before 2030** — As the ecosystem matures and VAEA establishes its position, I intend to progressively open more components. The on-chain program is the first candidate for an earlier MIT/Apache release — likely after the first formal security audit.
+3. **The audit** — The first investment from any funding will be a professional security audit of the on-chain program. Until then, the program is deployed on mainnet for our own SDK and MCP to function, but **we explicitly recommend against using the CTX crate in production until the audit is complete**.
+
+### What you CAN do
+
+- ✅ Read and audit all public source code
+- ✅ Use the SDK to build bots, scripts, and applications
+- ✅ Use the MCP server with any AI agent
+- ✅ Integrate the CTX crate in your Solana program
+- ✅ Fork and modify for internal use, research, or education
+- ✅ Contribute improvements via pull requests
+
+### What you CANNOT do
+
+- ❌ Operate a standalone, production-grade flash loan aggregator that directly competes with VAEA Flash (during the BSL period)
+
+That's the only restriction. Everything else is permitted.
+
+### A note on being a solo founder
+
+I'm building VAEA as a solo founder — not because I don't value teams, but because I wanted every technical decision aligned with the vision before bringing people on. I've been an entrepreneur for 10 years. If VAEA gets funded, the first hire will be engineers, and the first expense will be a security audit. The BSL license protects the runway needed to make that happen responsibly.
 
 <p align="center">
   <a href="https://vaea.fi">Website</a> ·
