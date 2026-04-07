@@ -228,17 +228,19 @@ export async function pollBundleStatus(
       const data = await res.json();
       if (data.result?.value?.[0]) {
         const status = data.result.value[0];
-        if (status.confirmation_status === 'confirmed' || status.confirmation_status === 'finalized') {
-          // Return the first TX signature
-          return status.transactions?.[0] ?? bundleId;
-        }
         if (status.err) {
           throw new Error(`Jito bundle failed: ${JSON.stringify(status.err)}`);
+        }
+        if (status.confirmation_status === 'confirmed' || status.confirmation_status === 'finalized') {
+          if (!status.transactions || status.transactions.length === 0) {
+            throw new Error(`Jito bundle ${bundleId} confirmed but no transaction signatures returned`);
+          }
+          return status.transactions[0];
         }
       }
     } catch (err: any) {
       // Network errors during polling are not fatal — just retry
-      if (err.message?.includes('bundle failed')) throw err;
+      if (err.message?.includes('bundle failed') || err.message?.includes('no transaction signatures')) throw err;
     }
 
     await new Promise(resolve => setTimeout(resolve, pollInterval));
