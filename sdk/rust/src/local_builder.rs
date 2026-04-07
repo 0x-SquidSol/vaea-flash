@@ -289,7 +289,10 @@ pub fn local_build(params: LocalBuildParams) -> Result<LocalBuildResult, String>
     let fee_bps = params.tier.fee_bps();
     let decimals_factor = 10u64.pow(decimals as u32);
     let amount_native = (params.amount * decimals_factor as f64) as u64;
-    let expected_fee_native = amount_native * fee_bps as u64 / 10_000;
+    let expected_fee_native = (amount_native as u128)
+        .checked_mul(fee_bps as u128)
+        .and_then(|v| v.checked_div(10_000))
+        .ok_or_else(|| "Fee calculation overflow".to_string())? as u64;
 
     let flash_state = derive_flash_state(&params.payer, &token_mint);
     let source_tier = params.tier as u8;
