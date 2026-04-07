@@ -510,15 +510,18 @@ export class VaeaFlash {
    * ```
    */
   async borrowLocal(params: BorrowParams): Promise<TransactionInstruction[]> {
+    if (!this.wallet) {
+      throw new VaeaError('API_ERROR', 'Wallet is required for borrowLocal().');
+    }
+
     const { localBuild } = await import('./local-builder');
 
     const result = localBuild({
-      payer: this.wallet?.publicKey ?? PublicKey.default,
+      payer: this.wallet.publicKey,
       token: params.token,
       amount: params.amount,
       source: this.source,
     });
-
     const userIxs = await params.onFunds([]);
     return [result.beginFlash, ...userIxs, result.endFlash];
   }
